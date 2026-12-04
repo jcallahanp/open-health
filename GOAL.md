@@ -85,6 +85,11 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
   day's sums/averages from them (both apps send only new records, so a resend or edit must not double count); wearable
   body readings are one row per source and minute (partial unique index on `ingest:` entry_ids); `ingest_log.ignored`;
   failed ingest tokens rate-limited 30 per 10 min per IP; demo ingest 403. docs/DESIGN.md updated.
+- 2026-12-04: chunk 8 checker fixes: ingest keying rules (docs/DESIGN.md "Wearable ingest"): HC daily totals keyed by
+  local day with their span (migration 0006 `start_ms`/`end_ms`; cover -> replace, disjoint -> add, overlap -> larger),
+  HAE samples keyed by timestamp without source (latest export authoritative), HAE sleep segments stored and nights
+  rebuilt by time; body streamed with a 5 MB cap. Guide: HAE date range Default; HC steps/active calories 15-min buckets
+  with "Count overlapping apps once".
 
 ## Open questions
 

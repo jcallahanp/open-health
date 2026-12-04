@@ -131,6 +131,91 @@ await check("ingest_resend", async () => {
 	return "resend of every fixture: no table changes; incremental payload (edit + new record) -> steps 8900";
 });
 
+// Health Connect "Daily" resolution: one total per local day, no metadata.id; the oldest day of the app's 48 h window
+// starts at the window start, not midnight (HC Webhook HealthConnectManager.readDailyStepsData, issue #72).
+const hcDay = (steps, kcal = []) => JSON.stringify({ timestamp: "2026-11-29T12:00:00Z", app_version: "0", timezone: "America/Los_Angeles",
+	steps: steps.map(([s, e, count]) => ({ count, start_time: s, end_time: e })), ...(kcal.length ? { active_calories: kcal.map(([s, e, calories]) => ({ calories, start_time: s, end_time: e })) } : {}) });
+const LA = (d) => `${d}-08:00`;
+
+await check("ingest_hc_daily_gap", async () => {
+	const a = await post(HC, hcDay([[LA("2026-11-25T00:00:00"), LA("2026-11-25T22:00:00"), 5000], [LA("2026-11-28T10:00:00"), LA("2026-11-28T10:15:00"), 300]],
+		[[LA("2026-11-25T00:00:00"), LA("2026-11-25T22:00:00"), 300]]));
+	// After a sync gap: the 25th again, from the window start (09:00) to midnight, plus later days and two 15-min buckets.
+	const gap = hcDay([[LA("2026-11-25T09:00:00"), LA("2026-11-26T00:00:00"), 4000], [LA("2026-11-26T00:00:00"), LA("2026-11-27T00:00:00"), 6000],
+		[LA("2026-11-27T00:00:00"), LA("2026-11-27T09:00:00"), 1500], [LA("2026-11-28T10:00:00"), LA("2026-11-28T10:15:00"), 350], [LA("2026-11-28T10:15:00"), LA("2026-11-28T10:30:00"), 100]],
+		[[LA("2026-11-25T09:00:00"), LA("2026-11-26T00:00:00"), 200]]);
+	const b = await post(HC, gap), c = await post(HC, gap);
+	want(a.status === 200 && b.status === 200 && c.status === 200, "daily payloads -> 200", [a.text, b.text, c.text]);
+	sent.ok += 3;
+	let d = await days("2026-11-25", "2026-11-28");
+	want(d["2026-11-25"].steps === 5000 && near(d["2026-11-25"].active_kcal, 300), "same day from a later window start: overlapping totals keep the larger (5000, not 5000 + 4000; kcal 300, not 500)", d["2026-11-25"]);
+	want(d["2026-11-26"].steps === 6000 && d["2026-11-27"].steps === 1500 && d["2026-11-28"].steps === 450, "full day 6000, partial today 1500, 15-min buckets replaced by start (350 + 100)", [d["2026-11-26"].steps, d["2026-11-27"].steps, d["2026-11-28"].steps]);
+	// One payload with a changed-day full read and the window's partial read of the same day; and a later, disjoint part of the 27th.
+	const e = await post(HC, hcDay([[LA("2026-11-25T00:00:00"), LA("2026-11-26T00:00:00"), 5200], [LA("2026-11-25T09:00:00"), LA("2026-11-26T00:00:00"), 4000],
+		[LA("2026-11-27T12:00:00"), LA("2026-11-28T00:00:00"), 2500]]));
+	want(e.status === 200, "-> 200", e.text);
+	sent.ok++;
+	d = await days("2026-11-25", "2026-11-27");
+	want(d["2026-11-25"].steps === 5200, "full-day total replaces the stored one; the partial row in the same payload does not undo it", d["2026-11-25"].steps);
+	want(d["2026-11-27"].steps === 4000, "disjoint parts of one day add up (00:00-09:00 1500 + 12:00-24:00 2500)", d["2026-11-27"].steps);
+	return "HC daily totals keyed by local day: gap overlap 5000 (not 9000), kcal 300 (not 500), resend unchanged, full day 5200 wins, disjoint 1500 + 2500, 15-min buckets by start";
+});
+
+// Health Auto Export: the same hour exported again with another source text is one value, not two.
+const hae = (metrics) => JSON.stringify({ data: { metrics } });
+await check("ingest_hae_source_change", async () => {
+	const a = await post(AH, hae([{ name: "step_count", units: "count", data: [
+		{ date: "2026-11-14 09:00:00 -0800", qty: 580, source: "iPhone" }, { date: "2026-11-14 10:00:00 -0800", qty: 50, source: "iPhone" }] }]));
+	const b = await post(AH, hae([{ name: "step_count", units: "count", data: [{ date: "2026-11-14 09:00:00 -0800", qty: 630, source: "Apple Watch|iPhone" }] }]));
+	const two = hae([{ name: "step_count", units: "count", data: [
+		{ date: "2026-11-15 08:00:00 -0800", qty: 100, source: "iPhone" }, { date: "2026-11-15 08:00:00 -0800", qty: 200, source: "Apple Watch" }] },
+		{ name: "resting_heart_rate", units: "count/min", data: [{ date: "2026-11-15 00:00:00 -0800", qty: 60, source: "Apple Watch" }, { date: "2026-11-15 00:00:00 -0800", qty: 62, source: "Other Watch" }] }]);
+	const c = await post(AH, two), e = await post(AH, two);
+	want([a, b, c, e].every((x) => x.status === 200), "-> 200", [a.text, b.text, c.text, e.text]);
+	sent.ok += 4;
+	const d = await days("2026-11-14", "2026-11-15");
+	want(d["2026-11-14"].steps === 680, "09:00 re-exported as 'Apple Watch|iPhone' 630 replaces 'iPhone' 580: 630 + 50", d["2026-11-14"].steps);
+	want(d["2026-11-15"].steps === 300 && d["2026-11-15"].resting_hr === 61, "two sources at one timestamp in one export: steps summed (300), resting HR averaged (61); resend unchanged", d["2026-11-15"]);
+	return "HAE keyed by timestamp: source change 580 -> 630 (+50 = 680, not 1260); same-timestamp sources in one export 100 + 200 = 300, rhr 61";
+});
+
+// Health Auto Export sleep without summaries, one night split over two syncs.
+await check("ingest_sleep_split", async () => {
+	const seg = (a, b, value) => ({ startDate: `${a} -0800`, endDate: `${b} -0800`, date: `${a} -0800`, qty: 0, value, source: "Sample Watch" });
+	const first = hae([{ name: "sleep_analysis", units: "hr", data: [seg("2026-11-16 23:30:00", "2026-11-17 01:30:00", "Core"),
+		seg("2026-11-17 01:30:00", "2026-11-17 02:30:00", "Deep"), seg("2026-11-17 02:30:00", "2026-11-17 03:00:00", "REM")] }]);
+	const second = hae([{ name: "sleep_analysis", units: "hr", data: [seg("2026-11-17 03:00:00", "2026-11-17 03:15:00", "Awake"),
+		seg("2026-11-17 03:15:00", "2026-11-17 05:15:00", "Core"), seg("2026-11-17 05:15:00", "2026-11-17 06:30:00", "REM")] }]);
+	const a = await post(AH, first);
+	let d = (await days("2026-11-17", "2026-11-17"))["2026-11-17"];
+	want(a.status === 200 && near(d.sleep_h, 3.5) && d.wake_time === "03:00", "first part: 3.5 h, wake 03:00", d);
+	const b = await post(AH, second), c = await post(AH, first);
+	want(b.status === 200 && c.status === 200, "-> 200", [b.text, c.text]);
+	sent.ok += 3;
+	d = (await days("2026-11-17", "2026-11-17"))["2026-11-17"];
+	want(near(d.sleep_h, 6.75) && near(d.light_h, 4) && near(d.deep_h, 1) && near(d.rem_h, 1.75) && near(d.awake_h, 0.25) && d.bed_time === "23:30" && d.wake_time === "06:30",
+		"second part merged by time: 6.75 h 23:30 -> 06:30 (not the later 3.25 h part); resending the first part keeps it", d);
+	return "night split over two syncs: 3.5 h + 3.25 h -> 6.75 h (light 4, deep 1, rem 1.75, awake 0.25), 23:30 -> 06:30";
+});
+
+await check("ingest_stream_cap", async () => {
+	// Chunked body, no content-length, that never ends after 6 MB: the server must answer 413 without waiting for the end.
+	const chunk = new Uint8Array(256 * 1024).fill(32);
+	let sentBytes = 0;
+	const body = new ReadableStream({ async pull(c) { if (sentBytes < 6 * 1024 * 1024) { c.enqueue(chunk); sentBytes += chunk.byteLength; } else await new Promise(() => {}); } });
+	const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 15000);
+	let status = "timeout";
+	try {
+		const r = await fetch(BASE + HC, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body, duplex: "half", signal: ac.signal });
+		status = r.status;
+		await r.text().catch(() => {});
+	} catch (e) { status = ac.signal.aborted ? "timeout (body read whole before the size check)" : String(e); }
+	clearTimeout(timer); ac.abort();
+	want(status === 413, "unending chunked body -> 413 once past 5 MB", status);
+	sent.err++;
+	return "chunked body without content-length: 413 after 5 MB, read stops";
+});
+
 await check("ingest_errors", async () => {
 	const nj = await post(HC, "this is not json");
 	const arr = await post(HC, "[1,2]");
@@ -190,7 +275,9 @@ await check("favicon_settings", async () => {
 	want(ing.indexOf("Authorization") > -1 && (ing.indexOf("?token") === -1 || ing.indexOf("Authorization") < ing.indexOf("?token")), "Bearer header shown before ?token=");
 	want(/REST API/.test(ing) && /JSON/.test(ing) && /Health Auto Export/.test(ing) && /HC Webhook/.test(ing) && ing.includes(`${BASE}${AH}`) && ing.includes(`${BASE}${HC}`),
 		"step-by-step for Health Auto Export and HC Webhook with both URLs");
-	return "/favicon.ico SVG, icon linked on /, /console, /settings; settings ingest steps, Bearer first";
+	want(/Date range <strong>Default<\/strong>/.test(ing) && !/Since last sync/.test(ing) && /Resolution <strong>15 min<\/strong>/.test(ing) && /Count overlapping apps once/.test(ing),
+		"guide: HAE date range Default (not Since last sync); HC steps/active calories 15 min + Count overlapping apps once");
+	return "/favicon.ico SVG, icon linked on /, /console, /settings; settings ingest steps, Bearer first, HAE Default range, HC 15 min deduped";
 });
 
 await check("ingest_ratelimit", async () => {

@@ -80,7 +80,7 @@ with the same `entry_id` returns the existing rows and writes nothing).
   added in migration 0003). One lab report = one entry_id over one row per marker; value_text as printed (`<5`), value
   its number.
 - `ingest_log(id, received_at, source, records, error, ignored)` (ignored added in migration 0005)
-- `ingest_samples(source, kind, key, date, value)` (migration 0005): wearable records behind the daily sums/averages; see Wearable ingest.
+- `ingest_samples(source, kind, key, date, value, start_ms, end_ms)` (migrations 0005, 0006): wearable records behind the daily sums/averages; see Wearable ingest.
 
 ## MCP tools (v1)
 
@@ -130,12 +130,31 @@ concurrent calls never share a number.
   exactly 00:00:00 are day (or hour) buckets HAE grouped on the phone's calendar and keep their written date.
 - Daily values (`daily_metrics`): steps and active kcal are sums, resting HR, HRV and VO2 max averages over the day's vendor
   records. Both apps send only what is new since their last sync, so each vendor record is kept in `ingest_samples`
-  (migration 0005; key = HC `metadata.id`, else the record's start/time; HAE: date + source) and the touched days are
-  rebuilt from all their records. A resend replaces its own rows: idempotent. An edited HC record (same id) replaces the
-  old one. Only the columns the payload carries are written (`COALESCE`), so a hand-typed value is replaced only by a
-  vendor value that is present. `daily_metrics.source` = last writer.
+  (migration 0005; `start_ms`/`end_ms` span columns in 0006) and the touched days are rebuilt from all their records.
+  Only the columns the payload carries are written (`COALESCE`), so a hand-typed value is replaced only by a vendor value
+  that is present. `daily_metrics.source` = last writer. Keying rules (one stored row per key; a resend is idempotent):
+  - HC raw record (has `metadata.id`): key = the id; an edit (same id) replaces the old one.
+  - HC N-minute bucket (no id, 1/5/15 min long and aligned to the epoch; the app never clamps a bucket): key = start time;
+    a rebuilt bucket replaces the old one (the app's own contract, `ChangeTracking.kt` `bucketItems`).
+  - HC daily total (no id, any other span; resolution "Daily", the app's default for steps / active calories): key =
+    `day:<local date of start_time>`, with its span. The app starts each day's row at local midnight, except the oldest
+    day of its 48 h lookback window, which starts at the window start (`readDailyStepsData`, issue #72); a changed-day
+    re-read covers the full day. The start always lies inside the day it counts. A later total for the same day:
+    covers the stored span -> replaces it; lies inside it -> ignored; disjoint -> added; partly overlapping -> the larger
+    value is kept (the overlap is unknown; exact when nothing was walked after the earlier sync). Same rule inside one
+    payload and in the SQL upsert. The guide recommends 15-min buckets with "Count overlapping apps once" (HC aggregate,
+    phone + watch counted once, exact replacement); Daily works but the oldest day after a >1 day gap can be partial.
+  - HAE (Health Auto Export): key = the record's instant, source not included (the source text can change between exports,
+    "iPhone" -> "Apple Watch|iPhone", for the same value). The latest export is authoritative for a timestamp. Several
+    records with one timestamp in one export are different sources: summed (steps, active kcal) or averaged (HR, HRV,
+    VO2). The guide recommends date range "Default" (yesterday + today, sent in full each time).
 - Sleep: one night per date (the local wake date): sleep_h = deep + rem + light (+ unstaged asleep), awake_h, bed/wake
   time. It replaces the stored night when it is the same night (same bed time) or longer, so a nap never overwrites it.
+  HAE unsummarized segments are kept in `ingest_samples` (kind `sleep_<stage>`, key = start ms, span), and a payload's
+  nights are rebuilt from its segments plus the stored ones within 12 h (runs with gaps under 2 h), so a night sent in
+  two syncs is merged by time and keeps the earlier bed time. HC sends whole sessions; HAE summarized sends whole nights.
+- Body size: read as a stream with a byte counter; past 5 MB the read is cancelled and 413 returned (also without
+  content-length, e.g. chunked).
 - Body readings: weight (lb -> kg; kg; g), body fat %, BP as `body_readings` with source `apple_health` | `health_connect`,
   one row per source and local minute (entry_id `ingest:<source>:<measured_at>`, partial unique index), so weight + body
   fat at the same minute are one row and a resend updates instead of adding. The day's latest reading also sets

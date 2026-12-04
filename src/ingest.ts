@@ -2,9 +2,10 @@
 // POST /ingest/health-connect (HC Webhook app, JSON). Payload formats and their sources: docs/DESIGN.md "Wearable ingest".
 // - Auth: the ingest token (settings), as `Authorization: Bearer <token>` or `?token=`; SHA-256 compared in constant time.
 //   Failed attempts limited per IP (KV counter, only written on a failure). Demo mode: 403 (read-only demo).
-// - Body <= 5 MB (413), JSON (400). One pass over the payload, then one atomic db.batch.
+// - Body <= 5 MB (413, counted while streaming), JSON (400). One pass over the payload (plus one read of stored sleep
+//   segments when an HAE payload has some), then one atomic db.batch.
 // - Daily values: steps / active kcal summed, resting HR / HRV / VO2 max averaged over the day's records
-//   (ingest_samples, keyed by vendor record, so a resend changes nothing); sleep per night; weight and body fat as body
+//   (ingest_samples, keyed per docs/DESIGN.md "Keying rules", so a resend changes nothing); sleep per night; weight and body fat as body
 //   readings (one per source and minute) plus the day's latest as the daily value. Only fields the payload carries are
 //   written. Unknown metrics are counted and ignored. Every authorised request is recorded in ingest_log.
 import { isDemo } from "./auth";
@@ -54,9 +55,10 @@ export async function ingest(request: Request, env: Env, source: Source) {
 		return json(status, { error });
 	};
 
-	if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES) return refuse(413, "Body larger than 5 MB. Export fewer days per request (or turn on batch requests).");
-	const raw = await request.arrayBuffer();
-	if (raw.byteLength > MAX_BYTES) return refuse(413, "Body larger than 5 MB. Export fewer days per request (or turn on batch requests).");
+	const tooBig = "Body larger than 5 MB. Export fewer days per request (or turn on batch requests).";
+	if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES) return refuse(413, tooBig);
+	const raw = await readCapped(request);
+	if (!raw) return refuse(413, tooBig);
 	let body: any;
 	try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { return refuse(400, "Body is not JSON. Choose the JSON export format."); }
 	if (!body || typeof body !== "object" || Array.isArray(body)) return refuse(400, "Body must be a JSON object.");
@@ -68,6 +70,7 @@ export async function ingest(request: Request, env: Env, source: Source) {
 	const p = new Parsed(timezone);
 	if (source === "apple_health") parseAppleHealth(body.data, p);
 	else parseHealthConnect(body, p);
+	if (p.segs.length) await segmentNights(env, source, p);
 
 	const stmts = writes(env, source, p);
 	stmts.push(log(p.records, p.ignored, null));
@@ -78,6 +81,25 @@ export async function ingest(request: Request, env: Env, source: Source) {
 		written: { samples: p.samples.size, days: p.days().length, nights: p.nights.size, readings: p.readings.size },
 		ignored: { count: p.ignored, unknown: Object.fromEntries(p.unknown), skipped: p.skipped },
 	});
+}
+
+// The body, read as a stream with a byte counter: null (and the read cancelled) once it passes 5 MB, so a chunked
+// body without content-length is never buffered whole.
+async function readCapped(request: Request): Promise<Uint8Array | null> {
+	if (!request.body) return new Uint8Array(0);
+	const reader = request.body.getReader(), parts: Uint8Array[] = [];
+	let n = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		n += value.byteLength;
+		if (n > MAX_BYTES) { await reader.cancel().catch(() => {}); return null; }
+		parts.push(value);
+	}
+	const out = new Uint8Array(n);
+	let at = 0;
+	for (const x of parts) { out.set(x, at); at += x.byteLength; }
+	return out;
 }
 
 function bearer(request: Request) {
@@ -95,8 +117,27 @@ async function tokenOk(env: Env, token: string | null) {
 
 // --- What a payload holds, in stored form ---
 
+// A stored ingest_samples row: kind, key, date, value, start_ms, end_ms (span only for HC daily totals and sleep segments).
+type Row = [string, string, string, number, number | null, number | null];
+const ADDITIVE = new Set<string>(["steps", "active_kcal"]);
+
+// Two totals for the same day (or two copies of a sleep segment), each with the span it covers: the one covering the
+// other wins; disjoint spans add up; overlapping partial spans keep the larger value (the overlap is unknown).
+// The SQL upsert in writes() applies the same rule against the stored row.
+function spanMerge(a: Row, b: Row): Row {
+	const [as, ae] = [a[4]!, a[5]!], [bs, be] = [b[4]!, b[5]!];
+	const span = (v: number): Row => [b[0], b[1], b[2], v, Math.min(as, bs), Math.max(ae, be)];
+	if (bs <= as && be >= ae) return b;
+	if (as <= bs && ae >= be) return a;
+	if (bs >= ae || be <= as) return span(a[3] + b[3]);
+	return span(Math.max(a[3], b[3]));
+}
+
 class Parsed {
-	samples = new Map<string, [SampleKind, string, string, number]>(); // kind|key -> [kind, key, date, value]
+	samples = new Map<string, Row>(); // kind|key -> row
+	same = new Map<string, number>(); // kind|key -> how many records were combined into it (HAE, same timestamp)
+	segs: Seg[] = []; // HAE sleep segments of this payload (nights built in segmentNights, with the stored ones)
+	segRows: Row[] = [];
 	readings = new Map<string, Reading>(); // local measured_at -> values (one row per minute)
 	nights = new Map<string, Night>(); // date -> the longest sleep ending that day
 	kinds = new Set<string>(); // daily_metrics columns this payload fills from samples
@@ -110,10 +151,23 @@ class Parsed {
 	skip() { this.skipped++; this.ignored++; }
 	ignore(name: string, n: number) { this.unknown.set(name, (this.unknown.get(name) ?? 0) + n); this.ignored += n; this.records += n; }
 
-	sample(kind: SampleKind, key: string, date: string | null, v: unknown) {
+	// how: "replace" = a later record with the key replaces it; "combine" = records with the same key in one payload are
+	// different sources at one timestamp (summed, or averaged for HR/HRV/VO2), and the payload's value replaces the
+	// stored one; a span = a daily total merged with spanMerge.
+	sample(kind: SampleKind, key: string, date: string | null, v: unknown, how: "replace" | "combine" | [number, number] = "replace") {
 		const [lo, hi] = BOUNDS[kind];
 		if (!date || typeof v !== "number" || !Number.isFinite(v) || v < lo || v > hi) return this.skip();
-		this.samples.set(`${kind}|${key}`, [kind, key, date, v]);
+		const id = `${kind}|${key}`, had = this.samples.get(id);
+		let row: Row = [kind, key, date, v, null, null];
+		if (Array.isArray(how)) {
+			row = [kind, key, date, v, how[0], how[1]];
+			if (had) row = spanMerge(had, row);
+		} else if (how === "combine" && had) {
+			const n = this.same.get(id) ?? 1;
+			row[3] = ADDITIVE.has(kind) ? had[3] + v : (had[3] * n + v) / (n + 1);
+			this.same.set(id, n + 1);
+		}
+		this.samples.set(id, row);
 		this.kinds.add(kind);
 	}
 	reading(at: string | null, r: Reading) {
@@ -182,8 +236,10 @@ function parseAppleHealth(data: any, p: Parsed) {
 			const f = kind === "active_kcal" && units === "kj" ? 1 / 4.184 : 1;
 			for (const r of rows) {
 				p.records++;
+				// Keyed by the instant alone: the source text can change between exports ("iPhone" -> "Apple Watch|iPhone")
+				// for the same value, so the latest export is authoritative for a timestamp.
 				const t = haeTime(r?.date, p), q = num(r?.qty);
-				p.sample(kind, `${r?.date}|${r?.source ?? ""}`, t?.day ?? null, q === undefined ? q : q * f);
+				p.sample(kind, t ? new Date(t.ms).toISOString() : "", t?.day ?? null, q === undefined ? q : q * f, "combine");
 			}
 		} else if (name === "weight_body_mass") {
 			const f = units === "kg" ? 1 : units === "lb" || units === "lbs" ? KG_PER_LB : units === "g" ? 0.001 : NaN;
@@ -236,12 +292,30 @@ function haeSleep(rows: any[], units: string, p: Parsed) {
 			awake_h: awake, bed_time: hm(start?.local ?? null), wake_time: hm(end?.local ?? null),
 		} : null);
 	}
-	// Segments: one night = a run of segments with gaps under 2 hours.
-	segs.sort((a, b) => a.start - b.start);
-	let run: Seg[] = [], end = -Infinity;
+	p.segs.push(...segs);
+}
+
+// Unsummarized sleep segments are kept (ingest_samples kind 'sleep_<stage>', key = start ms, span), so a night sent
+// in two syncs is rebuilt from all its segments: this payload's plus the stored ones within 12 h. One night = a run
+// of segments with gaps under 2 hours; only runs holding a segment of this payload are written.
+async function segmentNights(env: Env, source: Source, p: Parsed) {
+	const H = 3600000, lo = Math.min(...p.segs.map((x) => x.start)) - 12 * H, hi = Math.max(...p.segs.map((x) => x.end)) + 12 * H;
+	const { results } = await env.DB.prepare(`SELECT kind, start_ms, end_ms FROM ingest_samples WHERE source = ?1 AND date BETWEEN ?2 AND ?3
+AND kind GLOB 'sleep_*' AND end_ms >= ?4 AND start_ms <= ?5`).bind(source, p.local(lo).slice(0, 10), p.local(hi + 24 * H).slice(0, 10), lo, hi)
+		.all<{ kind: string; start_ms: number; end_ms: number }>();
+	const all = new Map<string, Seg & { mine: boolean }>();
+	for (const r of results) all.set(`${r.kind}|${r.start_ms}`, { start: r.start_ms, end: r.end_ms, stage: r.kind.slice(6) as Stage, mine: false });
+	for (const s of p.segs) {
+		const k = `sleep_${s.stage}|${s.start}`, had = all.get(k);
+		all.set(k, { ...s, end: had && had.end > s.end ? had.end : s.end, mine: true });
+		p.segRows.push([`sleep_${s.stage}`, String(s.start), p.local(s.end).slice(0, 10), round((s.end - s.start) / H, 4), s.start, s.end]);
+	}
+	const segs = [...all.values()].sort((a, b) => a.start - b.start);
+	let run: (Seg & { mine: boolean })[] = [], end = -Infinity;
 	for (const s of [...segs, null]) {
-		if (!s || s.start > end + 2 * 3600000) {
-			if (run.length) p.night(nightOf(run.filter((x) => x.stage !== "inbed"), p)); // "In Bed" alone says nothing about sleep
+		if (!s || s.start > end + 2 * H) {
+			// "In Bed" alone says nothing about sleep
+			if (run.some((x) => x.mine)) p.night(nightOf(run.filter((x) => x.stage !== "inbed"), p));
 			run = []; end = -Infinity;
 		}
 		if (s) { run.push(s); end = Math.max(end, s.end); }
@@ -270,6 +344,7 @@ const HC_SAMPLES: Record<string, { kind: SampleKind; value: (r: any) => unknown;
 	vo2_max: { kind: "vo2max", value: (r) => r.ml_per_kg_per_min, time: "time" },
 };
 const HC_META = new Set(["timestamp", "app_version", "timezone"]);
+const BUCKET_MS = [1, 5, 15].map((m) => m * 60000); // HC Webhook bucket resolutions (DataResolution.kt)
 
 function parseHealthConnect(body: any, p: Parsed) {
 	for (const [name, rows] of Object.entries<any>(body)) {
@@ -279,10 +354,20 @@ function parseHealthConnect(body: any, p: Parsed) {
 		if (s) {
 			for (const r of rows) {
 				p.records++;
-				const t = isoTime(r?.[s.time], p);
-				// Raw records carry metadata.id (an edit is resent with the same id); N-minute or daily buckets do not
-				// and are keyed by their start, so a rebuilt bucket replaces the old one.
-				p.sample(s.kind, String(r?.metadata?.id ?? r?.[s.time]), t ? t.local.slice(0, 10) : null, num(s.value(r ?? {})));
+				const t = isoTime(r?.[s.time], p), e = isoTime(r?.end_time, p), id = r?.metadata?.id, v = num(s.value(r ?? {}));
+				const date = t ? t.local.slice(0, 10) : null;
+				if (id != null) {
+					// Raw record: an edit is resent with the same metadata.id.
+					p.sample(s.kind, String(id), date, v);
+				} else if (t && e && e.ms > t.ms && !BUCKET_MS.some((b) => e.ms - t.ms === b && t.ms % b === 0)) {
+					// Daily total (resolution "Daily"): its start is local midnight, or the start of the app's 48 h lookback
+					// window for the oldest day (issue #72), so the day is the local date of the start and one row per day
+					// is kept; a later total for that day replaces or merges with it by span (spanMerge).
+					p.sample(s.kind, `day:${date}`, date, v, [t.ms, e.ms]);
+				} else {
+					// N-minute bucket (1, 5 or 15 min, aligned to the epoch, never clamped): a rebuilt bucket replaces the old one.
+					p.sample(s.kind, String(r?.[s.time]), date, v);
+				}
 			}
 		} else if (name === "weight") {
 			for (const r of rows) { p.records++; p.reading(isoTime(r?.time, p)?.local ?? null, { weight_kg: num(r?.kilograms) === undefined ? NaN : round(r.kilograms, 2) }); }
@@ -338,11 +423,19 @@ function writes(env: Env, source: Source, p: Parsed) {
 
 	// 1. Vendor records, then each touched day's totals / averages rebuilt from all its records (only the columns this
 	//    payload carries; a day without such records keeps what it had).
+	//    Rows with a span (HC daily totals, sleep segments) merge with the stored row as spanMerge does.
 	const samples = [...p.samples.values()];
-	for (const part of chunks(samples)) {
-		out.push(db.prepare(`INSERT INTO ingest_samples (source, kind, key, date, value)
-SELECT ?1, json_extract(j.value, '$[0]'), json_extract(j.value, '$[1]'), json_extract(j.value, '$[2]'), json_extract(j.value, '$[3]') FROM json_each(?2) j WHERE true
-ON CONFLICT (source, kind, key) DO UPDATE SET date = excluded.date, value = excluded.value`).bind(source, JSON.stringify(part)));
+	for (const part of chunks([...samples, ...p.segRows])) {
+		const x = (i: number) => `json_extract(j.value, '$[${i}]')`, o = "ingest_samples", n = "excluded";
+		out.push(db.prepare(`INSERT INTO ingest_samples (source, kind, key, date, value, start_ms, end_ms)
+SELECT ?1, ${[0, 1, 2, 3, 4, 5].map(x).join(", ")} FROM json_each(?2) j WHERE true
+ON CONFLICT (source, kind, key) DO UPDATE SET date = ${n}.date,
+  value = CASE WHEN ${n}.start_ms IS NULL OR ${o}.start_ms IS NULL OR (${n}.start_ms <= ${o}.start_ms AND ${n}.end_ms >= ${o}.end_ms) THEN ${n}.value
+    WHEN ${o}.start_ms <= ${n}.start_ms AND ${o}.end_ms >= ${n}.end_ms THEN ${o}.value
+    WHEN ${n}.start_ms >= ${o}.end_ms OR ${n}.end_ms <= ${o}.start_ms THEN ${o}.value + ${n}.value
+    ELSE MAX(${o}.value, ${n}.value) END,
+  start_ms = CASE WHEN ${n}.start_ms IS NULL OR ${o}.start_ms IS NULL THEN ${n}.start_ms ELSE MIN(${n}.start_ms, ${o}.start_ms) END,
+  end_ms = CASE WHEN ${n}.end_ms IS NULL OR ${o}.end_ms IS NULL THEN ${n}.end_ms ELSE MAX(${n}.end_ms, ${o}.end_ms) END`).bind(source, JSON.stringify(part)));
 	}
 	const kinds = (Object.keys(SAMPLE_COLS) as SampleKind[]).filter((k) => p.kinds.has(k));
 	if (kinds.length) {

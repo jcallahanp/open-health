@@ -96,7 +96,7 @@ ${steps([
 		`URL: ${val(ahUrl)}`,
 		`Headers: add one. Key <code>Authorization</code>, value <code>Bearer &lt;token&gt;</code>: ${val(header)}`,
 		"Export format <strong>JSON</strong>. Data type <strong>Health Metrics</strong>; pick Step Count, Active Energy, Resting Heart Rate, Heart Rate Variability, Sleep Analysis, Weight (Body Mass), Body Fat Percentage, Blood Pressure, VO2 Max.",
-		"Summarize data <strong>on</strong> (one value per day). Date range <strong>Since last sync</strong> (or Previous 7 days; a resend changes nothing).",
+		"Summarize data <strong>on</strong>. Date range <strong>Default</strong> (yesterday and today, sent in full each time; a resend changes nothing, a newer export replaces the older values).",
 		"Sync interval: every hour or a few times a day. Turn on <strong>Batch requests</strong> for large exports (each request must stay under 5 MB).",
 		"Run it once by hand. The result shows under Latest data on the dashboard.",
 	])}</details>
@@ -107,7 +107,7 @@ ${steps([
 		`Webhooks → add a webhook. URL: ${val(hcUrl)}`,
 		`Delivery format <strong>JSON</strong> (the default). Custom header: name <code>Authorization</code>, value <code>Bearer &lt;token&gt;</code>: ${val(header)}`,
 		"Pick a sync interval (for example every hour), then tap <strong>Test</strong> or sync now.",
-		"Steps from several apps are added up as Health Connect sends them; to avoid double counting keep <strong>Count overlapping apps once</strong> on (Data types → resolution).",
+		"Data types → Steps and Active calories → Resolution <strong>15 min</strong>, and turn on <strong>Count overlapping apps once</strong>. Each 15-minute total then comes from Health Connect with a phone and a watch counted once, and a later sync replaces it exactly. (Daily also works; after a sync gap of more than a day, the oldest day can come in partial.)",
 	])}</details>
 </section>`;
 

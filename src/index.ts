@@ -1,7 +1,8 @@
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
-import { defaultHandler, html, isDemo, isLocal, isOwner, localBypass, signin, signout } from "./auth";
+import { dashboard } from "./dashboard";
+import { defaultHandler, isDemo, isLocal, isOwner, localBypass, signin, signout } from "./auth";
 import { DEMO_DEFAULTS, demoSeed, localNow } from "./demo-seed.js";
 import { registerTools } from "./tools";
 
@@ -53,9 +54,8 @@ export default {
 
 		if (path === "/") {
 			if (!(await isOwner(env, request))) return Response.redirect(`${url.origin}/signin`, 302);
-			return html(`<div class="c"><div style="font-size:20px;font-weight:700">open-health</div>
-<div>${isDemo(env) ? "Demo: fake data." : "Signed in."} The dashboard arrives in a later version.</div>
-<div class="m">MCP endpoint: ${url.origin}/mcp</div>${isDemo(env) ? "" : `<a href="/signout">Sign out</a>`}</div>`);
+			if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+			return dashboard(env, url, { demo: isDemo(env), signOut: !isDemo(env) && !localBypass(env, url) });
 		}
 
 		return providerFor(url).fetch(request, env, ctx);

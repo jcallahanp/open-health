@@ -37,7 +37,7 @@ export const workoutKind: Kind = {
 
 const num = (v: number) => String(round(v, 2));
 // One set as text, e.g. "warmup 60 kg x 5", "140 kg x 1 @ RPE 8", "60 s", "5000 m in 1500 s".
-function setText(r: Record<string, any>, u: "kg" | "lb") {
+export function setText(r: Record<string, any>, u: "kg" | "lb") {
 	const parts: string[] = [];
 	if (r.weight_kg != null && r.weight_kg > 0) parts.push(`${num(fromKg(r.weight_kg, u)!)} ${u}${r.reps != null ? ` x ${r.reps}` : ""}`);
 	else if (r.reps != null) parts.push(`${r.reps} reps`);
@@ -81,7 +81,7 @@ const sig = (r: Record<string, any>) => JSON.stringify([lc(r.exercise), ...SET_C
 const sameMultiset = (a: string[], b: string[]) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 
 // Epley estimated one-rep max; a single is its own weight.
-const epley = (kg: number, reps: number) => (reps === 1 ? kg : kg * (1 + reps / 30));
+export const epley = (kg: number, reps: number) => (reps === 1 ? kg : kg * (1 + reps / 30));
 
 // --- Schemas ---
 

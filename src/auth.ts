@@ -20,7 +20,7 @@ const enc = new TextEncoder();
 const b64url = (b: ArrayBuffer | Uint8Array) =>
 	btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-const esc = (s: string) =>
+export const esc = (s: string) =>
 	s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 
 export function sameOrigin(request: Request) {
@@ -100,9 +100,9 @@ export async function isOwner(env: Env, request: Request) {
 
 // --- Pages ---
 
-const noStore = { "cache-control": "private, no-store", "x-robots-tag": "noindex" };
+export const noStore = { "cache-control": "private, no-store", "x-robots-tag": "noindex" };
 // Every HTML page: never shown inside a frame (clickjacking of the passphrase and consent forms).
-const noFrame = { "content-security-policy": "frame-ancestors 'none'", "x-frame-options": "DENY" };
+export const noFrame = { "content-security-policy": "frame-ancestors 'none'", "x-frame-options": "DENY" };
 const STYLE = `<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#121418;color:#f1f2f4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .c{background:#23272e;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:14px;max-width:360px;margin:16px}
 input{height:44px;border-radius:10px;border:1px solid #3a404a;background:#16191e;color:inherit;padding:0 12px;font:inherit}

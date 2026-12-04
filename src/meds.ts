@@ -13,7 +13,7 @@ import {
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 type Row = Record<string, any>;
 const norm = (x: unknown) => String(x ?? "").trim().replace(/\s+/g, " ");
-const lc = (x: unknown) => norm(x).toLowerCase();
+export const lc = (x: unknown) => norm(x).toLowerCase();
 
 export const medKind: Kind = {
 	table: "med_log",
@@ -86,7 +86,7 @@ function showRow(r: Row, anchor: string = r.start) {
 const protocolRows = (name?: string) => (name
 	? env.DB.prepare("SELECT * FROM med_protocol WHERE lower(name) = ? ORDER BY start, id").bind(lc(name))
 	: env.DB.prepare("SELECT * FROM med_protocol ORDER BY lower(name), start, id")).all<Row>().then((r) => r.results);
-const byName = (rows: Row[]) => {
+export const byName = (rows: Row[]) => {
 	const m = new Map<string, Row[]>();
 	for (const r of rows) m.set(lc(r.name), [...(m.get(lc(r.name)) ?? []), r]);
 	return m;

@@ -44,7 +44,8 @@ Everything except `/healthz`, OAuth endpoints and the sign-in forms needs the ow
 ## Demo mode
 
 - `DEMO_MODE=1` var: no sign-in anywhere, a banner "Demo: fake data", seeded fake data.
-- `npm run demo`: applies D1 migrations to a local database, seeds it with `scripts/seed.mjs` (~60 days
+- `npm run demo`: applies D1 migrations to its own local database (`.wrangler/demo-state`, never the
+  `npm run dev` one in `.wrangler/state`; `scripts/seed.mjs` refuses that dir), seeds it with `scripts/seed.mjs` (~60 days
   of fake data ending today), starts `wrangler dev` with `DEMO_MODE=1` on port 8787, prints
   the dashboard, console and MCP URLs. Needs no Cloudflare account. Re-runnable.
 - Seed generator `src/demo-seed.js` (plain JS, shared by Node and the Worker): wipes every table, then
@@ -132,6 +133,16 @@ concurrent calls never share a number.
   confirming before deletes.
 - `AGENTS.md`: same, for other agents; plus how to connect each client (Claude, ChatGPT, Cursor,
   Claude Code, Claude Desktop via URL).
+
+## Dashboard (`/`)
+
+Server-rendered HTML (src/dashboard.ts) + a few lines of inline JS (bloodwork marker trend), no build step.
+`?range=today|7|30|90` (links). Left panel: Today list (weigh-in, lifts, meds, calories left), latest data per
+source, MCP URL. Cards: Nutrition, Sleep & recovery, Lifts (today's or next routine, week volume, main-lift e1RM
+per session), Weight + blood pressure, Meds (today, 7-day dots, adherence %), Bloodwork (latest per marker, tap for
+trend). One `db.batch` per render (header `server-timing: d1;desc="1 batch, N statements"`); logic reused from the
+tool modules. Next routine = what followed the latest run of routines last time; a training day = that weekday
+trained in 2+ of the last 4 weeks. All stored text escaped.
 
 ## Free-tier budget
 

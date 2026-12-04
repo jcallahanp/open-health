@@ -13,8 +13,9 @@ case "$CHUNK" in
   3) CHECKS="typecheck workouts" ;;
   4) CHECKS="typecheck migration4 meds" ;;
   5) CHECKS="typecheck seed" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed" ;;
-  *) echo "usage: $0 <1|2|3|4|5|all>"; exit 2 ;;
+  6) CHECKS="typecheck seedmorning dashboard" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard" ;;
+  *) echo "usage: $0 <1|2|3|4|5|6|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
 
@@ -176,10 +177,10 @@ check_session() {
   # Tamper a middle character (the last base64url one may carry only padding bits) with one that surely differs.
   local i=$(( ${#ck} - 10 )) c; c=${ck:$i:1}; [ "$c" = A ] && c=B || c=A
   bad=$(curl -s -o /dev/null -w '%{http_code}' -H "Cookie: ${ck:0:$i}$c${ck:$((i+1))}" "$BASE/")
-  if [[ "$r" == "302 "*"/signin" ]] && [ "$w" = 403 ] && [ -n "$ck" ] && echo "$home" | grep -q "Signed in" && [ "$bad" = 302 ]; then
-    pass session "/ signed out -> /signin; wrong passphrase 403; right -> __Host-oh_session; / with it says Signed in; tampered cookie -> 302"
+  if [[ "$r" == "302 "*"/signin" ]] && [ "$w" = 403 ] && [ -n "$ck" ] && echo "$home" | grep -q 'data-card="nutrition"' && [ "$bad" = 302 ]; then
+    pass session "/ signed out -> /signin; wrong passphrase 403; right -> __Host-oh_session; / with it shows the dashboard; tampered cookie -> 302"
   else
-    fail session "signed-out '/'='$r' wrong=$w cookie=$([ -n "$ck" ] && echo set || echo none) home-signed-in=$(echo "$home" | grep -c 'Signed in') tampered=$bad"
+    fail session "signed-out '/'='$r' wrong=$w cookie=$([ -n "$ck" ] && echo set || echo none) home-dashboard=$(echo "$home" | grep -c 'data-card="nutrition"') tampered=$bad"
   fi
 }
 
@@ -326,6 +327,73 @@ check_seed() {
   start_dev seed --var LOCAL_NO_AUTH:1 || { fail seed "wrangler dev did not start ($TMP/seed-dev.log)"; return; }
   local out
   out=$(node checks/chunk5.mjs "$BASE" "$today" 2>&1) || FAILED=1
+  echo "$out"
+  stop_dev
+}
+
+check_seedmorning() {
+  # Morning events after wake time; seed and demo persist dirs never touch the npm run dev database.
+  node --no-warnings checks/seed-morning.mjs || FAILED=1
+  local a b c
+  node scripts/seed.mjs --persist-to >/dev/null 2>&1; a=$?
+  node scripts/seed.mjs --persist-to .wrangler/state --print >/dev/null 2>&1; b=$?
+  c=$(grep -c -- '--persist-to "$STATE"' scripts/demo.sh)
+  if [ "$a" != 0 ] && [ "$b" != 0 ] && [ "$c" = 3 ] && grep -q '^STATE=.wrangler/demo-state$' scripts/demo.sh && grep -q 'DEMO_STATE = ".wrangler/demo-state"' scripts/seed.mjs; then
+    pass seedmorning "--persist-to without a value refused; .wrangler/state refused; demo.sh migrates, seeds and serves .wrangler/demo-state; seed default .wrangler/demo-state"
+  else
+    fail seedmorning "no-value exit=$a dev-state exit=$b demo.sh persist uses=$c (want 3)"
+  fi
+}
+
+check_dashboard() {
+  # 1. Normal auth: signed out -> /signin; signed in -> 200 with every card, headers.
+  AUTH_UP=""
+  start_dev dash-auth || { fail dashboard "wrangler dev did not start ($TMP/dash-auth-dev.log)"; return; }
+  local r ck code hdrs missing="" id
+  r=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE/")
+  ck=$(curl -s -o /dev/null -D - -X POST "$BASE/signin" -H "Origin: $BASE" --data-urlencode "passphrase=$PASSPHRASE" \
+    | sed -n 's/^set-cookie: *\(__Host-oh_session=[^;]*\).*/\1/Ip' | tr -d '\r')
+  code=$(curl -s -D "$TMP/dash.hdrs" -o "$TMP/dash.html" -w '%{http_code}' -H "Cookie: $ck" "$BASE/")
+  for id in today nutrition sleep lifts weight meds labs; do grep -q "data-card=\"$id\"" "$TMP/dash.html" || missing="$missing $id"; done
+  hdrs=""
+  grep -qi '^cache-control: private, no-store' "$TMP/dash.hdrs" || hdrs="$hdrs cache-control"
+  grep -qi "^content-security-policy: frame-ancestors 'none'" "$TMP/dash.hdrs" || hdrs="$hdrs csp"
+  grep -qi '^x-frame-options: DENY' "$TMP/dash.hdrs" || hdrs="$hdrs xfo"
+  grep -qi '^x-robots-tag: noindex' "$TMP/dash.hdrs" || hdrs="$hdrs robots"
+  local st; st=$(sed -n 's/^server-timing: *d1;desc="\([^"]*\)".*/\1/Ip' "$TMP/dash.hdrs" | tr -d '\r')
+  if [[ "$r" == "302 "*"/signin" ]] && [ "$code" = 200 ] && [ -z "$missing" ] && [ -z "$hdrs" ] && grep -q 'href="/signout"' "$TMP/dash.html" && ! grep -q "Demo: fake data" "$TMP/dash.html"; then
+    pass dashboard "signed-out / -> 302 /signin; signed-in / 200 with every card on an empty DB (empty states), sign-out link, no demo banner; headers no-store, frame-ancestors none, DENY, noindex; D1: $st"
+  else
+    fail dashboard "signed-out='$r' signed-in=$code missing:[${missing# }] headers-missing:[${hdrs# }]"
+  fi
+  stop_dev
+
+  # 2. Escaping: a meal and a medication named like markup are shown as text; a bad range falls back to Today.
+  start_dev dash-xss --var LOCAL_NO_AUTH:1 || { fail dashboard_escape "wrangler dev did not start"; return; }
+  local x='<script>alert(1)</script>' html bad
+  call_tool "$BASE/mcp" log_meal "$(jq -nc --arg d "$x" '{description:$d,meal_type:"lunch",kcal:500,protein_g:30,carbs_g:50,fat_g:15}')" >/dev/null
+  call_tool "$BASE/mcp" update_med_protocol "$(jq -nc --arg d "\"><img src=x onerror=alert(2)>" '{name:$d,dose:1,unit:"mg"}')" >/dev/null
+  html=$(curl -s "$BASE/")
+  bad=$(curl -s "$BASE/?range=%3Cscript%3Ealert(3)%3C/script%3E")
+  if echo "$html" | grep -qF '&lt;script&gt;alert(1)&lt;/script&gt;' && ! echo "$html" | grep -qF '<script>alert(1)' \
+     && echo "$html" | grep -qF '&quot;&gt;&lt;img src=x onerror=alert(2)&gt;' && ! echo "$html" | grep -qF '<img src=x' \
+     && ! echo "$bad" | grep -qF 'alert(3)' && echo "$bad" | grep -q 'href="/?range=today" aria-current'; then
+    pass dashboard_escape "meal '<script>alert(1)</script>' and med '\"><img onerror>' rendered escaped; ?range=<script> ignored (Today)"
+  else
+    fail dashboard_escape "escaped-meal=$(echo "$html" | grep -cF '&lt;script&gt;alert(1)') raw-meal=$(echo "$html" | grep -cF '<script>alert(1)') raw-img=$(echo "$html" | grep -cF '<img src=x') bad-range-echo=$(echo "$bad" | grep -cF 'alert(3)')"
+  fi
+  stop_dev
+
+  # 3. Demo: seeded fake data, every card filled in every range, one D1 batch per render.
+  local persist="$TMP/state-dash-demo" out
+  CI=1 npx wrangler d1 migrations apply DB --local --persist-to "$persist" >"$TMP/dash-demo-migrate.log" 2>&1 || { fail dashboard_demo "migrations failed"; return; }
+  node scripts/seed.mjs --persist-to "$persist" >"$TMP/dash-demo-seed.log" 2>&1 || { fail dashboard_demo "seed failed"; return; }
+  PORT=$(free_port); BASE="http://localhost:$PORT"
+  setsid bash -c 'echo $$ > "$0"; exec "$@"' "$TMP/pgid" \
+    npx wrangler dev --infer-origin-from-routes=false --ip 127.0.0.1 --port "$PORT" --persist-to "$persist" --var DEMO_MODE:1 >"$TMP/dash-demo-dev.log" 2>&1 &
+  sleep 1; DEV_PGID=$(cat "$TMP/pgid")
+  for _ in $(seq 1 120); do curl -s -m 5 -o /dev/null "$BASE/healthz" && break; sleep 1; done
+  out=$(node checks/chunk6.mjs "$BASE" 2>&1) || FAILED=1
   echo "$out"
   stop_dev
 }

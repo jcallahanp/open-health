@@ -74,6 +74,10 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
   cycle anchored at the start of the unbroken run, new cycle after a stop). A stop never deletes rows that already
   started. docs/DESIGN.md updated.
 
+- 2026-12-04 (chunk 6): the demo keeps its own local database (`.wrangler/demo-state`) so `npm run demo` never
+  wipes the `npm run dev` one. Dashboard range toggle is plain links (`?range=`), one D1 batch per render.
+  docs/DESIGN.md updated.
+
 ## Open questions
 
 - None blocking.

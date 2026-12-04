@@ -57,11 +57,11 @@ const GOAL_RANGE: Record<string, [number, number]> = {
 // Daily total column for each nutrition goal.
 const GOAL_COL: Record<string, MealNum> = { kcal: "kcal", protein: "protein_g", carbs: "carbs_g", fat: "fat_g", fiber: "fiber_g", sugar: "sugar_g", sodium: "sodium_mg" };
 
-type GoalRow = { id: number; metric: string; target: number; since: string };
+export type GoalRow = { id: number; metric: string; target: number; since: string };
 const allGoals = (until: string) =>
 	env.DB.prepare("SELECT id, metric, target, since FROM goals WHERE since <= ? ORDER BY since, id").bind(until).all<GoalRow>().then((r) => r.results);
 // Goals in force on day d: per metric the row with the latest since <= d, unless that row removed it (target 0).
-function goalsOn(rows: GoalRow[], d: string) {
+export function goalsOn(rows: GoalRow[], d: string) {
 	const g: Record<string, GoalRow> = {};
 	for (const r of rows) if (r.since <= d) g[r.metric] = r;
 	return Object.fromEntries(Object.entries(g).filter(([, r]) => r.target > 0));

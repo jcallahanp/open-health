@@ -5,7 +5,7 @@
 // only shift by date.
 //
 // Persona (invented, no real person): a recreational lifter in their 30s on a 4-day upper/lower
-// split (Mon Lower A, Tue Upper, Thu Lower B, Fri Upper), recomp goal (~186 -> ~180 lb, strength
+// split (Mon Lower A, Tue Upper, Thu Lower B, Fri Upper), recomp goal (~192 -> ~186 lb, strength
 // up), eats 3-4 meals a day, wears a watch, takes Vitamin D, creatine and magnesium, had two blood
 // draws six weeks apart.
 //
@@ -38,7 +38,8 @@ const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
 const round = (v, p = 0) => Math.round(v * 10 ** p) / 10 ** p;
 const round5 = (v) => Math.round(v / 5) * 5;
 const pad = (n) => String(n).padStart(2, "0");
-const hm = (min) => `${pad(Math.floor(min / 60) % 24)}:${pad(Math.round(min) % 60)}`;
+// Minutes after midnight as HH:MM (rounded first, so 419.7 is 07:00, not 06:00).
+const hm = (min) => { const m = Math.round(min); return `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`; };
 
 export const addDays = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const daysApart = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
@@ -91,11 +92,26 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 	// --- Goals (one change mid-range) ---
 	const mid = addDays(start, 30);
 	out.push(...inserts("goals", [
-		...[["kcal", 2500], ["protein", 180], ["carbs", 270], ["fat", 75], ["fiber", 30], ["steps", 9000], ["sleep", 7.5], ["weight", kg(178)]]
+		...[["kcal", 2500], ["protein", 180], ["carbs", 270], ["fat", 75], ["fiber", 30], ["steps", 9000], ["sleep", 7.5], ["weight", kg(184)]]
 			.map(([metric, target]) => ({ metric, target, since: start })),
 		{ metric: "kcal", target: 2350, since: mid },
 		{ metric: "carbs", target: 235, since: mid },
 	]));
+
+	// --- Sleep, computed first: the morning events of each day (weigh-in, breakfast, morning supplement) happen after
+	// that day's wake time. Minutes after midnight of the day before (bed time is the evening before). ---
+	function sleepOf(i) {
+		const d = dates[i], r = rng(`metrics-${i}`), weekend = weekday(d) >= 5;
+		// Bed time is the evening before; later after Fri and Sat.
+		const bedMin = (weekday(addDays(d, -1)) >= 4 && weekday(addDays(d, -1)) <= 5 ? 23 * 60 + 35 : 22 * 60 + 50) + 20 * gauss(r);
+		const asleep = Math.max(5.4, Math.min(8.9, (weekend ? 7.6 : 7.0) + 0.45 * gauss(r)));
+		const awake = round(between(r, 0.3, 0.7), 2);
+		const deep = round(asleep * between(r, 0.14, 0.2), 2), rem = round(asleep * between(r, 0.2, 0.25), 2);
+		const light = round(asleep - deep - rem, 2);
+		return { r, bedMin, awake, deep, rem, light, wakeMin: bedMin + (asleep + awake) * 60 };
+	}
+	// Wake time of day i in minutes after its own midnight.
+	const wakeOn = dates.map((_, i) => sleepOf(i).wakeMin - 1440);
 
 	// --- Training: weeks from the Monday on or before start; the 4th-last week is a deload ---
 	const firstMon = addDays(start, -weekday(start));
@@ -256,7 +272,7 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 		if (skipDays.has(i)) return;
 		const wd = weekday(d);
 		const day = [
-			["breakfast", between(r, 7 * 60 + 10, 8 * 60 + 40), pick(r, foods.breakfast)],
+			["breakfast", wakeOn[i] + between(r, 30, 70), pick(r, foods.breakfast)],
 			["lunch", between(r, 12 * 60, 13 * 60 + 20), pick(r, foods.lunch)],
 			["snack", between(r, 15 * 60 + 20, 16 * 60 + 40), pick(r, foods.snack)],
 			["dinner", between(r, 18 * 60 + 20, 19 * 60 + 50), wd >= 5 && r() < 0.5 ? pick(r, foods.weekend) : pick(r, foods.dinner)],
@@ -282,10 +298,10 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 	let bodyN = 0;
 	dates.forEach((d, i) => {
 		const x = i / (DAYS - 1), r = rng(`body-${i}`);
-		const t = hm(between(r, 6 * 60 + 25, 7 * 60 + 40));
+		const t = hm(wakeOn[i] + between(r, 4, 20)); // soon after waking
 		const weigh = rb() < 0.86 || i >= DAYS - 2;
 		if (weigh && done(d, t)) {
-			const lb = 186.4 - 6.2 * x + 0.6 * gauss(r) + 0.4 * Math.sin(i * 0.9);
+			const lb = 191.8 - 6.2 * x + 0.6 * gauss(r) + 0.4 * Math.sin(i * 0.9);
 			body.push({ entry_id: `demo-body-${++bodyN}`, measured_at: `${d}T${t}`, weight_kg: kg(lb), body_fat_pct: round(18.6 - 1.5 * x + 0.35 * gauss(r), 1), systolic: null, diastolic: null, pulse: null, source: "scale", created_at: created(d, t) });
 		}
 		const bt = hm(between(r, 20 * 60 + 15, 21 * 60 + 15));
@@ -299,15 +315,8 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 	const metrics = [], gapDays = new Set([11, 29, 44]);
 	dates.forEach((d, i) => {
 		if (gapDays.has(i)) return;
-		const r = rng(`metrics-${i}`), x = i / (DAYS - 1), wd = weekday(d), lift = trained.has(d);
-		const weekend = wd >= 5;
-		// Bed time is the evening before; later after Fri and Sat.
-		const bedMin = (weekday(addDays(d, -1)) >= 4 && weekday(addDays(d, -1)) <= 5 ? 23 * 60 + 35 : 22 * 60 + 50) + 20 * gauss(r);
-		const asleep = Math.max(5.4, Math.min(8.9, (weekend ? 7.6 : 7.0) + 0.45 * gauss(r)));
-		const awake = round(between(r, 0.3, 0.7), 2);
-		const deep = round(asleep * between(r, 0.14, 0.2), 2), rem = round(asleep * between(r, 0.2, 0.25), 2);
-		const light = round(asleep - deep - rem, 2);
-		const wakeMin = bedMin + (asleep + awake) * 60;
+		const x = i / (DAYS - 1), wd = weekday(d), lift = trained.has(d), weekend = wd >= 5;
+		const { r, bedMin, awake, deep, rem, light, wakeMin } = sleepOf(i);
 		const wake = hm(wakeMin);
 		if (!done(d, wake)) return;
 		let steps = (weekend ? (wd === 5 ? 11500 : 6800) : 8600) + (lift ? 1200 : 0) + 1700 * gauss(r);
@@ -341,7 +350,7 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 	dates.forEach((d, i) => {
 		const r = rng(`meds-${i}`), lastWeek = i >= DAYS - 7;
 		const due = [
-			["Vitamin D3", 2000, "IU", between(r, 7 * 60 + 20, 8 * 60 + 40)],
+			["Vitamin D3", 2000, "IU", wakeOn[i] + between(r, 35, 80)], // with breakfast, after waking
 			...(daysApart(creatineStart, d) % 2 === 0 ? [["Creatine", d >= creatineChange ? 5 : 3, "g", between(r, 12 * 60 + 5, 13 * 60 + 20)]] : []),
 			...(weekday(d) <= 4 ? [["Magnesium glycinate", 200, "mg", between(r, 21 * 60 + 20, 22 * 60 + 20)]] : []),
 		];
@@ -371,7 +380,7 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 		["Creatinine", "mg/dL", 0.7, 1.3, "Kidney", ["1.08", "1.16"]],
 		["TSH", "mIU/L", 0.4, 4.5, "Thyroid", ["1.9", "2.1"]],
 		["Vitamin D, 25-OH", "ng/mL", 30, 100, "Vitamins", ["34", "41"]],
-		["hs-CRP", "mg/L", 0, 3, "Inflammation", ["0.6", "<0.3"]],
+		["hs-CRP", "mg/L", 0, 3, "Inflammation", ["0.9", "<0.3"]],
 	];
 	const labs = [];
 	for (const [d, n] of draws) {

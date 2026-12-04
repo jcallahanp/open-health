@@ -4,7 +4,7 @@
 // - Form posts must be same-origin (Origin header, or Sec-Fetch-Site when Origin is absent).
 // - Session cookie "<payload>.<HMAC-SHA256>" signed with a key derived from the passphrase, so
 //   changing the passphrase signs everyone out and there is no second secret.
-import { FAVICON_LINK } from "./layout";
+import { errorPage, simplePage } from "./layout";
 import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 
 const SESSION = "__Host-oh_session";
@@ -104,25 +104,20 @@ export async function isOwner(env: Env, request: Request) {
 export const noStore = { "cache-control": "private, no-store", "x-robots-tag": "noindex" };
 // Every HTML page: never shown inside a frame (clickjacking of the passphrase and consent forms).
 export const noFrame = { "content-security-policy": "frame-ancestors 'none'", "x-frame-options": "DENY" };
-const STYLE = `<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#121418;color:#f1f2f4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.c{background:#23272e;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:14px;max-width:360px;margin:16px}
-input{height:44px;border-radius:10px;border:1px solid #3a404a;background:#16191e;color:inherit;padding:0 12px;font:inherit}
-button{border:0;border-radius:10px;height:44px;padding:0 18px;background:#4f8cff;color:#fff;font:inherit;font-weight:600;cursor:pointer}
-.e{color:#ff7a85}.m{color:#9aa1ab;font-size:14px}a{color:#9aa1ab}</style>`;
-
-export function html(body: string, status = 200, headers: Record<string, string> = {}) {
-	return new Response(
-		`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>open-health</title><meta name="color-scheme" content="dark">${FAVICON_LINK}${STYLE}</head><body>${body}</body></html>`,
-		{ status, headers: { "content-type": "text/html; charset=utf-8", ...noStore, ...noFrame, ...headers } },
-	);
+export function html(body: string, status = 200, headers: Record<string, string> = {}, title = "open-health") {
+	return simplePage(title, body, status, headers);
 }
 
 // Form posts back to the same URL (action omitted), so /authorize keeps its query string.
+// The error sits right under the field and is tied to it (aria-describedby, aria-invalid).
 function passphraseForm(title: string, note: string, button: string, error = "", status = 200) {
-	return html(`<form class="c" method="post"><div style="font-size:20px;font-weight:700">${esc(title)}</div>
-<div class="m">${esc(note)}</div>${error ? `<div class="e">${esc(error)}</div>` : ""}
-<input type="password" name="passphrase" placeholder="Passphrase" autocomplete="current-password" required autofocus>
-<button type="submit">${esc(button)}</button></form>`, status);
+	const err = error ? ` aria-invalid="true" aria-describedby="pp-err"` : "";
+	return html(`<form class="c" method="post"><h1>${esc(title)}</h1>
+<p class="m">${esc(note)}</p>
+<div class="f"><label for="pp">Passphrase</label>
+<input id="pp" type="password" name="passphrase" autocomplete="current-password" required autofocus${err}>
+${error ? `<p class="fe" id="pp-err" role="alert">${esc(error)}</p>` : ""}</div>
+<button class="btn" type="submit">${esc(button)}</button></form>`, status, {}, title);
 }
 
 // --- /authorize (OAuth grant for MCP clients) ---
@@ -145,7 +140,7 @@ async function authorize(request: Request, env: ProviderEnv) {
 	try {
 		req = await env.OAUTH_PROVIDER.parseAuthRequest(request);
 	} catch (e: any) {
-		return new Response(`Invalid authorization request: ${e?.message ?? "error"}`, { status: 400, headers: noStore });
+		return errorPage(400, `This sign-in link from your AI app is not valid (${e?.message ?? "error"}). Start the connection again from the app.`);
 	}
 	if (isDemo(env)) return grant(env, req);
 
@@ -158,20 +153,24 @@ async function authorize(request: Request, env: ProviderEnv) {
 		passphraseForm("Connect to open-health", `"${name}" wants to read and write your health data. Access will be sent to ${host}. Allow only if you recognise that address. Enter your passphrase to allow it.`, "Allow", error, status);
 
 	if (request.method === "GET") return page();
-	if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-	if (!sameOrigin(request)) return new Response("Forbidden: cross-site form post.", { status: 403, headers: noStore });
+	if (request.method !== "POST") return errorPage(405);
+	if (!sameOrigin(request)) return errorPage(403, "Forbidden: cross-site form post.");
 	const form = await request.formData();
 	const ok = await verify(env, request, String(form.get("passphrase") ?? ""), page);
 	if (ok !== "ok") return ok;
 	return grant(env, req);
 }
 
+// 404: a styled page for browsers, plain text for API clients.
+export const notFound = (request: Request) =>
+	(request.headers.get("accept") ?? "").includes("text/html") ? errorPage(404) : new Response("Not found", { status: 404, headers: noStore });
+
 // The OAuth provider's defaultHandler: everything that is not /mcp or a provider endpoint.
 export const defaultHandler = {
 	async fetch(request: Request, env: ProviderEnv) {
 		const url = new URL(request.url);
 		if (url.pathname === "/authorize") return authorize(request, env);
-		return new Response("Not found", { status: 404 });
+		return notFound(request);
 	},
 };
 
@@ -188,8 +187,8 @@ export async function signin(request: Request, env: Env) {
 	const page = (error = "", status = 200) => passphraseForm("Sign in", "Enter your open-health passphrase.", "Sign in", error, status);
 	if (isDemo(env)) return new Response(null, { status: 302, headers: { location: nextPage(request), ...noStore } });
 	if (request.method === "GET") return page();
-	if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-	if (!sameOrigin(request)) return new Response("Forbidden: cross-site form post.", { status: 403, headers: noStore });
+	if (request.method !== "POST") return errorPage(405);
+	if (!sameOrigin(request)) return errorPage(403, "Forbidden: cross-site form post.");
 	const form = await request.formData();
 	const ok = await verify(env, request, String(form.get("passphrase") ?? ""), page);
 	if (ok !== "ok") return ok;
@@ -201,9 +200,9 @@ export async function signin(request: Request, env: Env) {
 // GET shows a button; only a same-origin POST clears the session (no sign-out by link or image).
 export function signout(request: Request) {
 	if (request.method === "GET") {
-		return html(`<form class="c" method="post"><div style="font-size:20px;font-weight:700">Sign out?</div><button type="submit">Sign out</button><a href="/">Back</a></form>`);
+		return html(`<form class="c" method="post"><h1>Sign out?</h1><p class="m">You will need your passphrase to sign in again.</p><div class="acts"><button class="btn" type="submit">Sign out</button><a class="lk" href="/">Cancel</a></div></form>`, 200, {}, "Sign out");
 	}
-	if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-	if (!sameOrigin(request)) return new Response("Forbidden: sign out with the button.", { status: 403, headers: noStore });
+	if (request.method !== "POST") return errorPage(405);
+	if (!sameOrigin(request)) return errorPage(403, "Forbidden: sign out with the button.");
 	return new Response(null, { status: 303, headers: { location: "/signin", "set-cookie": setCookie("", 0), ...noStore } });
 }

@@ -7,7 +7,7 @@ import { exportData, settingsPage } from "./settings";
 import { defaultHandler, isDemo, isLocal, isOwner, localBypass, signin, signout } from "./auth";
 import { DEMO_DEFAULTS, demoSeed, localNow } from "./demo-seed.js";
 import { INGEST_ROUTES, ingest } from "./ingest";
-import { FAVICON_SVG } from "./layout";
+import { FAVICON_SVG, errorPage } from "./layout";
 import { registerTools } from "./tools";
 
 const VERSION = "0.1.0";
@@ -64,7 +64,7 @@ export default {
 		const page = { demo: isDemo(env), signOut: !isDemo(env) && !localBypass(env, url) };
 		if (path === "/") {
 			if (!(await isOwner(env, request))) return Response.redirect(`${url.origin}/signin`, 302);
-			if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+			if (request.method !== "GET" && request.method !== "HEAD") return errorPage(405);
 			return dashboard(env, url, page);
 		}
 		// Web MCP console: its RPC runs the same mcpHandler in-process (owner + same-origin only, src/console.ts).

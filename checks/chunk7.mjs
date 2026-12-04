@@ -57,6 +57,8 @@ if (MODE === "auth") {
 		want(h.includes('href="/console" aria-current="page"') && h.includes('href="/settings"') && h.includes('href="/signout"'), "shared header: Dashboard | Console | Settings, sign out");
 		want(h.includes(`${BASE}/mcp`) && h.includes("Streamable HTTP"), "endpoint + transport shown");
 		want(/"log_meal"/.test(h) && /"get_nutrition_summary"/.test(h) && /"get_exercise_history",\{"exercise":"Squat"\}/.test(h), "example calls");
+		want(h.includes("DEMO=false") && /if\(isWrite\(t\)&&!DEMO\)/.test(h) && /function missing\(\)/.test(h), "outside the demo, write examples only fill the form; required fields checked before sending");
+		want(/<h2 class="ct">Tools<\/h2>/.test(h) && !/>TOOLS</.test(h), "sentence-case card titles (h2)");
 		const d = await (await get("/")).text();
 		want(d.includes('href="/" aria-current="page"') && d.includes('href="/console"'), "dashboard has the same header");
 		return "200, CSP default-src none + frame-ancestors none, shared header on / and /console, example calls";
@@ -149,26 +151,42 @@ if (MODE === "auth") {
 			return JSON.parse(out)[0].results[0]?.value ?? null;
 		};
 		const tokenOf = (html) => /<div class="once"[\s\S]*?<code>([A-Za-z0-9_-]{40,})<\/code>/.exec(html)?.[1];
+		const flashOf = (r) => (r.headers.getSetCookie?.() ?? []).map((c) => /^__Host-oh_token_flash=([^;]*)/.exec(c)?.[1]).find((v) => v !== undefined);
 		const before = await (await get("/settings")).text();
 		want(before.includes("No token yet") && before.includes(">Generate token<"), "no token at first");
 		const x = await form({ action: "token" }, { origin: "https://evil.example" });
 		want(x.status === 403, "cross-site rotate -> 403", x.status);
+		// Generate: POST -> 303 /settings with a one-time flash cookie (POST-redirect-GET); the token is in no URL.
 		const r1 = await form({ action: "token" });
-		const h1 = await r1.text(), t1 = tokenOf(h1);
-		want(r1.status === 200 && t1 && h1.includes("shown only once"), "generate shows the token once", r1.status);
+		const f1 = flashOf(r1);
+		want(r1.status === 303 && /^\/settings(#ingest)?$/.test(r1.headers.get("location") ?? "") && f1 && /HttpOnly/.test(r1.headers.getSetCookie().join(";")), "generate -> 303 /settings + HttpOnly flash cookie", [r1.status, r1.headers.get("location")]);
+		const g1 = await get("/settings", { cookie: `${COOKIE}; __Host-oh_token_flash=${f1}` });
+		const h1 = await g1.text(), t1 = tokenOf(h1);
+		want(g1.status === 200 && t1 === f1 && h1.includes("shown only once"), "the GET after the redirect shows the token once", g1.status);
+		want((g1.headers.getSetCookie?.() ?? []).some((c) => /^__Host-oh_token_flash=;.*Max-Age=0/.test(c)), "that GET clears the flash cookie");
 		const sha = (t) => createHash("sha256").update(t).digest("hex");
 		const s1 = hashIn();
 		want(s1 === sha(t1) && !JSON.stringify(s1).includes(t1), "stored = SHA-256 of the token (token itself not stored)", s1);
-		const again = await (await get("/settings")).text();
-		want(!again.includes(t1) && /A token is set/.test(again) && again.includes(">Rotate token<"), "reload never shows the token again");
+		// Reload (GET, the flash is gone): the token is not shown and NOT regenerated.
+		for (const path of ["/settings", "/settings#ingest", "/settings?saved=1"]) {
+			const again = await (await get(path)).text();
+			want(!again.includes(t1) && /A token is set/.test(again) && again.includes(">Rotate token<"), `reload ${path} never shows the token again`);
+		}
+		want(hashIn() === s1, "token_not_regenerated_on_get: reloads leave the stored hash unchanged", hashIn());
+		// Rotate needs confirmation: a POST without confirm=1 changes nothing and asks first.
 		const r2 = await form({ action: "token" });
-		const t2 = tokenOf(await r2.text());
-		want(t2 && t2 !== t1, "rotate gives a new token");
+		want(r2.status === 303 && r2.headers.get("location") === "/settings?rotate=1#ingest" && !flashOf(r2), "rotate without confirm -> 303 to the confirm box, no new token", [r2.status, r2.headers.get("location")]);
+		want(hashIn() === s1, "rotate_needs_confirmation: unconfirmed rotate left the hash unchanged");
+		const ask = await (await get("/settings?rotate=1")).text();
+		want(ask.includes("Rotate token?") && /name="confirm" value="1"/.test(ask) && /Apps using it stop syncing/.test(ask) && ask.includes('href="/settings#ingest">Cancel<'), "confirm box: question, consequence, confirm + cancel");
+		const r3 = await form({ action: "token", confirm: "1" });
+		const t2 = flashOf(r3);
+		want(r3.status === 303 && t2 && t2 !== t1, "confirmed rotate -> 303 + a new token in the flash", r3.status);
 		const s2 = hashIn();
 		want(s2 === sha(t2) && s2 !== sha(t1), "rotate replaced the hash: the old token no longer matches", s2);
 		const exp = await (await get("/export")).text();
 		want(!exp.includes(s2) && !exp.includes("ingest_token_hash"), "export leaves out the token hash");
-		return "generate -> token shown once, SHA-256 stored; reload hides it; rotate -> new hash, old token's hash gone; cross-site 403; not in export";
+		return "generate -> 303 + one-time HttpOnly flash; next GET shows it once and clears it; SHA-256 stored; reloads hide it and keep the hash (not regenerated on GET); rotate without confirm -> confirm box, nothing changed; confirmed rotate -> new hash; cross-site 403; not in export";
 	});
 }
 
@@ -209,7 +227,8 @@ if (MODE === "demo") {
 		const s = await call("get_settings");
 		want(s.data?.timezone === "America/New_York", "settings unchanged", s.data);
 		const c = await get("/console");
-		want(c.status === 200 && (await c.text()).includes("none (demo mode)"), "console open in demo");
+		const ch = c.status === 200 ? await c.text() : "";
+		want(ch.includes("none (demo mode)") && ch.includes("DEMO=true"), "console open in demo (examples run at once there)");
 		return "page read-only with note; save + token 403; console open without sign-in";
 	});
 }

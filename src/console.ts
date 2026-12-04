@@ -5,7 +5,7 @@
 // It needs the owner (session, demo mode or the local no-auth bypass) AND a same-origin request, and runs the message
 // in-process through the SAME MCP handler Claude uses at /mcp. Nothing goes over the network to /mcp.
 import { esc, isOwner, noStore, toSignin } from "./auth";
-import { FAVICON_LINK, TOPBAR_CSS, topbar } from "./layout";
+import { FAVICON_LINK, TOKENS_CSS, TOPBAR_CSS, errorPage, topbar } from "./layout";
 
 export type Handler = (request: Request, env: Env, ctx: ExecutionContext) => Promise<Response>;
 
@@ -23,11 +23,11 @@ const rpcError = (id: unknown, code: number, message: string, status: number) =>
 export async function consolePage(request: Request, env: Env, o: { demo: boolean; signOut: boolean }) {
 	const url = new URL(request.url);
 	if (request.method !== "GET" && request.method !== "HEAD") {
-		return new Response("Method not allowed", { status: 405, headers: { allow: "GET", ...PRIVATE } });
+		return errorPage(405, undefined, { allow: "GET", ...PRIVATE });
 	}
 	if (!(await isOwner(env, request))) return toSignin(url, "console");
 	const auth = o.demo ? "none (demo mode)" : o.signOut ? "owner session (console) · OAuth (AI apps)" : "local no-auth (localhost)";
-	const page = PAGE.replace("{{TOPBAR}}", () => topbar("console", o)).replace("{{ENDPOINT}}", () => esc(`${url.origin}/mcp`)).replace("{{AUTH}}", () => auth);
+	const page = PAGE.replace("{{TOPBAR}}", () => topbar("console", o)).replace("{{ENDPOINT}}", () => esc(`${url.origin}/mcp`)).replace("{{AUTH}}", () => auth).replace("{{DEMO}}", () => String(o.demo));
 	return new Response(page, {
 		headers: { "content-type": "text/html; charset=utf-8", ...PRIVATE, "content-security-policy": PAGE_CSP, "x-frame-options": "DENY" },
 	});
@@ -88,9 +88,8 @@ export async function consoleRpc(request: Request, env: Env, ctx: ExecutionConte
 	return json(out, res.status);
 }
 
-const CSS = `*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#121418;color:#f1f2f4;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.35}
-a{color:#ff8f9c}
+const CSS = `${TOKENS_CSS}
+body{line-height:1.35}
 ${TOPBAR_CSS}
 .wrap{max-width:1440px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:16px}
 h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}
@@ -99,16 +98,18 @@ h2{margin:0;font-size:20px;font-weight:700;font-family:ui-monospace,SFMono-Regul
 .strip{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:#9aa1ab;background:#1a1d22;border-radius:16px;padding:12px 16px}
 .strip b{color:#f1f2f4;font-weight:600}.strip code{color:#f1f2f4;overflow-wrap:anywhere}
 .ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ex .k{margin-right:4px}
-.exb{border:0;border-radius:12px;height:38px;padding:0 14px;background:#23272e;color:#f1f2f4;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.exb{border:0;border-radius:12px;min-height:var(--tap);padding:0 14px;background:#23272e;color:#f1f2f4;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .exb:hover{background:#2c3038}.exb:disabled{opacity:.5;cursor:default}
 .cols{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
 .card{background:#23272e;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.ct{margin:0;font-size:12px;letter-spacing:.06em;color:#9aa1ab;font-weight:600}
 .k{font-size:12px;color:#9aa1ab}
 input,select,textarea{background:#1d2026;color:#f1f2f4;border:1px solid #2c3038;border-radius:10px;font:inherit;padding:8px 10px;width:100%}
 textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;min-height:96px;resize:vertical}
-input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #6c8cff;outline-offset:1px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--focus);outline-offset:1px}
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--err)}
+.fe{color:var(--err);font-size:13px;font-weight:600}
+.note-w{background:rgba(242,184,75,.10);border:1px solid rgba(242,184,75,.4);color:#f8dca6;border-radius:12px;padding:10px 12px;font-size:13px}
 .tl{display:flex;flex-direction:column;gap:2px;max-height:68vh;overflow:auto;margin:0 -8px;padding:0 8px}
 .ti{border:0;background:transparent;color:#f1f2f4;text-align:left;font:inherit;padding:8px 10px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
 .ti:hover{background:#1d2026}.ti[aria-pressed=true]{background:#1d2026;box-shadow:inset 3px 0 0 #ff5c70}
@@ -121,14 +122,12 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,sum
 .f .k{font-family:Inter,system-ui,sans-serif;font-weight:400}
 .req{color:#ff5c70}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.btn{border:0;border-radius:12px;height:42px;padding:0 22px;background:#ff5c70;color:#fff;font:inherit;font-weight:600;cursor:pointer}
-.btn:disabled{opacity:.6;cursor:default}
-.sm{border:0;background:#1d2026;color:#c9ced6;border-radius:8px;height:26px;padding:0 9px;font:inherit;font-size:12px;cursor:pointer;align-self:flex-start}
+.sm{border:0;background:#1d2026;color:#c9ced6;border-radius:8px;min-height:36px;padding:0 12px;font:inherit;font-size:12px;cursor:pointer;align-self:flex-start}
 .chk{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:#c9ced6;cursor:pointer}.chk input{width:auto}
 .pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
 pre{margin:0;background:#1d2026;border-radius:12px;padding:12px 14px;overflow:auto;font-size:12px;line-height:1.45;max-height:460px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 details>pre{margin-top:6px}
-summary{cursor:pointer;font-size:13px;font-weight:600;color:#c9ced6;padding:2px 0}
+summary{cursor:pointer;font-size:13px;font-weight:600;color:#c9ced6;min-height:var(--tap);display:flex;align-items:center}
 .empty{color:#9aa1ab;font-size:13px;padding:22px 0;text-align:center}
 .err{color:#f2b84b;font-size:13px;white-space:pre-wrap}.err:empty{display:none}
 .hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
@@ -148,7 +147,7 @@ const EXAMPLES: [string, string, Record<string, unknown>][] = [
 
 // Browser code: builds every node with textContent (tool output is never parsed as HTML).
 const JS = `(function(){
-var RPC="/console/rpc",EX=${JSON.stringify(EXAMPLES)},pv=null,nid=1,tools=[],cur=null,hist=[],raw=false;
+var RPC="/console/rpc",DEMO={{DEMO}},EX=${JSON.stringify(EXAMPLES)},pv=null,nid=1,tools=[],cur=null,hist=[],raw=false;
 var WRITE=/^(log_|set_|update_|delete_|create_|edit_)/;
 function $(id){return document.getElementById(id);}
 function el(t,a,c){var e=document.createElement(t);if(a)for(var k in a){var v=a[k];if(v==null||v===false)continue;if(k==="text")e.textContent=v;else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v);}
@@ -211,25 +210,36 @@ function select(t){cur=t;raw=false;drawList();var d=clear($("detail"));
   if(t.description)d.appendChild(el("p",{class:"desc",text:t.description}));
   var fs=fields(),form=el("div",{class:"fs",id:"form"});
   if(!fs.length)form.appendChild(el("div",{class:"k",text:"This tool takes no arguments."}));
-  fs.forEach(function(f){var s=unwrap(f.s),inp=input(f);
-    var kids=[el("label",{for:"f_"+f.k},[f.k,f.req?el("span",{class:"req",text:" *"}):null," ",el("span",{class:"k",text:typeLabel(f.s)})]),inp];
+  fs.forEach(function(f){var s=unwrap(f.s),inp=input(f);if(f.req)inp.setAttribute("aria-required","true");
+    var kids=[el("label",{for:"f_"+f.k},[f.k,f.req?el("span",{class:"req",text:" *"}):null," ",el("span",{class:"k",text:typeLabel(f.s)})]),inp,el("div",{class:"fe",id:"e_"+f.k,hidden:true})];
     if(f.kind==="json")kids.push(el("button",{type:"button",class:"sm",onclick:function(){inp.value=JSON.stringify(skel(s),null,2);inp.focus();}},["Insert skeleton"]));
     if(s.description)kids.push(el("div",{class:"k",text:s.description}));
     form.appendChild(el("div",{class:"f"},kids));});
   var rawBox=el("textarea",{id:"raw",spellcheck:"false",style:"display:none;min-height:180px","aria-label":"Raw JSON arguments"});
   var cb=el("input",{type:"checkbox",id:"rawcb",onchange:function(){setRaw(cb.checked);}});
   var run=el("button",{type:"button",class:"btn",id:"run",onclick:go},["Run"]);
+  if(fs.some(function(f){return f.req;}))form.insertBefore(el("div",{class:"k",text:"* required"}),form.firstChild);
+  d.appendChild(el("div",{class:"note-w",id:"wnote",hidden:true}));
   d.appendChild(form);d.appendChild(rawBox);
   d.appendChild(el("div",{class:"row",style:"justify-content:space-between"},[el("label",{class:"chk",for:"rawcb"},[cb,"Raw JSON arguments"]),run]));
   d.appendChild(el("div",{class:"err",id:"ferr"}));
   clear($("result")).appendChild(el("div",{class:"empty",text:"Run the tool to see the JSON-RPC request and response."}));}
 function setRaw(on,value){raw=on;$("rawcb").checked=on;if(on)$("raw").value=value!==undefined?value:JSON.stringify(collect().args,null,2);$("form").style.display=on?"none":"";$("raw").style.display=on?"":"none";}
+// Required fields are checked before sending: a message beside each empty one, focus on the first.
+function missing(){var first=null;fields().forEach(function(f){var inp=$("f_"+f.k),m=$("e_"+f.k);if(!inp||!m)return;var empty=f.req&&inp.value.trim()==="";
+  m.hidden=!empty;m.textContent=empty?"Enter "+f.k+": it is required.":"";
+  if(empty){inp.setAttribute("aria-invalid","true");inp.setAttribute("aria-describedby","e_"+f.k);if(!first)first=inp;}else{inp.removeAttribute("aria-invalid");inp.removeAttribute("aria-describedby");}});
+  return first;}
 function go(){var args,e=$("ferr");e.textContent="";
-  if(raw){try{args=JSON.parse($("raw").value||"{}");}catch(x){e.textContent="Raw JSON: "+x.message;return;}if(!args||typeof args!=="object"||Array.isArray(args)){e.textContent="Raw JSON must be an object";return;}}
-  else{var c=collect();if(c.errs.length){e.textContent=c.errs.join("\\n");return;}args=c.args;}
+  if(raw){try{args=JSON.parse($("raw").value||"{}");}catch(x){e.textContent="Raw JSON: "+x.message;return;}if(!args||typeof args!=="object"||Array.isArray(args)){e.textContent="Raw JSON must be an object";return;}
+    var need=((cur.inputSchema||{}).required||[]).filter(function(k){return args[k]===undefined||args[k]==="";});
+    if(need.length){e.textContent="Required: "+need.join(", ")+". Add "+(need.length>1?"them":"it")+" to the raw JSON.";$("raw").focus();return;}}
+  else{var first=missing();if(first){e.textContent="Fill in the required fields marked above.";first.focus();return;}var c=collect();if(c.errs.length){e.textContent=c.errs.join("\\n");return;}args=c.args;}
   var b=$("run");b.disabled=true;b.textContent="Running…";
   return rpc("tools/call",{name:cur.name,arguments:args}).then(function(r){record(r);show(r);b.disabled=false;b.textContent="Run";return r;});}
 function example(x){var t=tools.filter(function(t){return t.name===x[1];})[0];if(!t)return;select(t);setRaw(true,JSON.stringify(x[2],null,2));
+  // Outside the demo a write example only fills the form: it would add fake data to the owner's real log.
+  if(isWrite(t)&&!DEMO){var w=$("wnote");w.hidden=false;w.textContent="This example writes to your real log. Nothing is sent yet: check or edit the values, then press Run. Delete it later with delete_entry.";$("run").focus();return;}
   // Stacked layout (phones): the result is far below, so bring it into view.
   var p=go();if(p&&window.matchMedia("(max-width:900px)").matches)p.then(function(){$("result").closest("section").scrollIntoView({block:"start"});});}
 function drawList(){var q=$("q").value.trim().toLowerCase(),ul=clear($("tools"));
@@ -238,7 +248,7 @@ function drawList(){var q=$("q").value.trim().toLowerCase(),ul=clear($("tools"))
   if(!shown.length)ul.appendChild(el("div",{class:"empty",text:tools.length?"No tool matches":"No tools"}));
   shown.forEach(function(t){
     ul.appendChild(el("button",{type:"button",class:"ti","aria-pressed":String(cur===t),title:t.description||t.name,onclick:function(){select(t);}},[
-      el("b",null,[el("i",{class:"dot",style:"background:"+(isWrite(t)?"#f2b84b":"#3ecf8e"),"aria-hidden":"true"}),t.name]),el("span",{text:(t.description||"").split(/\\.\\s|\\n/)[0]})]));});}
+      el("b",null,[el("i",{class:"dot",style:"background:"+(isWrite(t)?"#f2b84b":"#3ecf8e"),"aria-hidden":"true"}),t.name]),el("span",{text:(t.description||"").split(/(?<!\\be\\.g|\\bi\\.e)\\.\\s|\\n/)[0]})]));});}
 $("q").addEventListener("input",drawList);
 EX.forEach(function(x){$("ex").appendChild(el("button",{type:"button",class:"exb",disabled:true,onclick:function(){example(x);}},[el("i",{class:"dot",style:"background:"+(WRITE.test(x[1])?"#f2b84b":"#3ecf8e"),"aria-hidden":"true"}),x[0]]));});
 function list(cursor,acc){return rpc("tools/list",cursor?{cursor:cursor}:undefined).then(function(r){record(r);
@@ -260,12 +270,12 @@ const PAGE = `<!doctype html>
 <div class="strip" aria-label="Connection"><span>Server <b id="sv">…</b></span><span>Transport <b>Streamable HTTP</b></span><span>Endpoint <code>{{ENDPOINT}}</code></span><span>Protocol <b id="pv">…</b></span><span>Auth <b>{{AUTH}}</b></span><span id="st" role="status"></span></div>
 <div class="ex" id="ex"><span class="k">Try an example:</span></div>
 <div class="cols">
-<section class="card" aria-label="Tools"><div class="hd"><h3 class="ct">TOOLS</h3><span class="k" id="count">loading…</span></div>
+<section class="card" aria-label="Tools"><div class="hd"><h2 class="ct">Tools</h2><span class="k" id="count">loading…</span></div>
 <input id="q" type="search" placeholder="Search tools" aria-label="Search tools" autocomplete="off"><div class="tl" id="tools"></div></section>
 <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
 <section class="card" aria-label="Selected tool" id="detail"><div class="empty">Pick a tool from the list, or tap an example.</div></section>
-<section class="card" aria-label="Result"><div class="hd"><h3 class="ct">RESULT</h3></div><div id="result" style="display:flex;flex-direction:column;gap:10px"><div class="empty">Nothing run yet.</div></div></section>
+<section class="card" aria-label="Result"><div class="hd"><h2 class="ct">Result</h2></div><div id="result" style="display:flex;flex-direction:column;gap:10px"><div class="empty">Nothing run yet.</div></div></section>
 </div></div>
-<section class="card" aria-label="History"><div class="hd"><h3 class="ct">HISTORY</h3><span class="k" id="hn"></span></div><ol class="hist" id="hist"></ol></section>
+<section class="card" aria-label="History"><div class="hd"><h2 class="ct">History</h2><span class="k" id="hn"></span></div><ol class="hist" id="hist"></ol></section>
 </div>
 <script>${JS}</script></body></html>`;

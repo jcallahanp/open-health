@@ -39,7 +39,9 @@ Everything except `/healthz`, OAuth endpoints and the sign-in forms needs the ow
 - Console RPC and form posts: same-origin check (Origin or Sec-Fetch-Site), as in health-mcp.
 - `LOCAL_NO_AUTH=1` skips auth only when the request host is `localhost`/`127.0.0.1` (checks use it).
 - Ingest token: random 32 bytes, created on first need, stored hashed (SHA-256) in `settings`; shown
-  once in `/settings` with a rotate button.
+  once in `/settings` with a rotate button. Generate/rotate is POST-redirect-GET: the 303 carries the token in a one-time
+  HttpOnly `__Host-oh_token_flash` cookie (2 min) that the next GET shows and clears, so a reload never regenerates it.
+  Rotating an existing token needs a confirm step (`confirm=1`); without it the POST changes nothing.
 
 ## Demo mode
 
@@ -227,7 +229,10 @@ trained in 2+ of the last 4 weeks. All stored text escaped.
 - `/console/rpc`: owner + same-origin, `application/json`, <= 64 KB, one message, only initialize,
   notifications/initialized, tools/list, tools/call; run in-process by the same MCP handler as `/mcp`.
 - `/settings` posts (same-origin, form content types): save time zone + units; generate/rotate ingest token (shown once,
-  SHA-256 stored). Demo: read-only (403). `/export`: JSON of every table (attachment), `?format=csv&table=` from a fixed list.
+  SHA-256 stored, PRG + one-time flash, rotate confirmed). Demo: read-only (403).
+- UI: dark only. Shared design system in `src/layout.ts` (colour/type tokens, one `.btn`, `.ct` card titles, `topbar`,
+  `simplePage` for sign-in/consent/sign-out, `errorPage` for HTML 4xx). Console write examples only fill the form outside
+  demo mode; required fields are checked in the page before sending. `/export`: JSON of every table (attachment), `?format=csv&table=` from a fixed list.
 
 ## Free-tier budget
 

@@ -16,8 +16,9 @@ case "$CHUNK" in
   6) CHECKS="typecheck seedmorning dashboard" ;;
   7) CHECKS="typecheck console" ;;
   8) CHECKS="typecheck migration7 ingest" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 ingest" ;;
-  *) echo "usage: $0 <1|2|3|4|5|6|7|8|all>"; exit 2 ;;
+  8b) CHECKS="typecheck uiaudit dashboard console" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 ingest uiaudit" ;;
+  *) echo "usage: $0 <1|2|3|4|5|6|7|8|8b|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
 
@@ -396,7 +397,7 @@ check_dashboard() {
   for t in "119 79 Normal" "120 79 Elevated" "129 79 Elevated" "130 70 Stage 1" "120 80 Stage 1" "139 89 Stage 1" "140 70 Stage 2" "110 90 Stage 2"; do
     read -r sbp dbp want <<<"$t"; i=$((i + 1))
     call_tool "$BASE/mcp" log_body_reading "$(jq -nc --arg m "${yday}T08:$(printf %02d $i)" --argjson s "$sbp" --argjson d "$dbp" '{measured_at:$m,systolic:$s,diastolic:$d}')" >/dev/null
-    got=$(curl -s "$BASE/" | grep -o "$sbp / $dbp<small>mmHg</small></div><span class=\"pill [a-z]*\">[^<]*" | sed 's/.*">//')
+    got=$(curl -s "$BASE/" | grep -o "$sbp / $dbp</span><small>mmHg</small></div><span class=\"pill [a-z]*\">[^<]*" | sed 's/.*">//')
     [ "$got" = "$want" ] || bpbad="$bpbad $sbp/$dbp:want='$want',got='$got'"
   done
   if [ -z "$bpbad" ]; then pass dashboard_bp "BP pill = AHA category at the edges (119/79 Normal, 120-129/<80 Elevated, 130/x or x/80-89 Stage 1, 140/x or x/90 Stage 2)"
@@ -473,6 +474,45 @@ check_ingest() {
   stop_dev
   if [ "$a" = 403 ] && [ "$b" = 403 ]; then pass ingest_demo "DEMO_MODE=1: /ingest/apple-health and /ingest/health-connect -> 403"
   else fail ingest_demo "demo ingest -> $a / $b (want 403)"; fi
+}
+
+check_uiaudit() {
+  # Chunk 8b (UI audit fixes): styled error pages, sign-in form semantics, one primary button style with >= 4.5:1.
+  AUTH_UP=""
+  start_dev uiaudit || { fail uiaudit "wrangler dev did not start ($TMP/uiaudit-dev.log)"; return; }
+  local code page plain signin wrong signout bad=""
+  code=$(curl -s -o "$TMP/404.html" -w '%{http_code}' -H 'Accept: text/html' "$BASE/no-such-page")
+  page=$(cat "$TMP/404.html")
+  [ "$code" = 404 ] || bad="$bad 404-status=$code"
+  for want in '<header class="tb">' 'class="logo"' '<h1>Page not found</h1>' 'href="/">Go to the dashboard' 'href="/console"'; do
+    grep -qF "$want" "$TMP/404.html" || bad="$bad 404-missing:[$want]"
+  done
+  plain=$(curl -s -w ' %{http_code}' "$BASE/no-such-page")
+  [ "$plain" = "Not found 404" ] || bad="$bad api-404='$plain'"
+  signin=$(curl -s "$BASE/signin")
+  for want in '<h1>Sign in</h1>' '<label for="pp">Passphrase</label>' 'id="pp" type="password"' 'class="logo"' '<button class="btn" type="submit">Sign in</button>'; do
+    echo "$signin" | grep -qF "$want" || bad="$bad signin-missing:[$want]"
+  done
+  echo "$signin" | grep -q 'placeholder=' && bad="$bad signin-placeholder-as-label"
+  wrong=$(curl -s -X POST "$BASE/signin" -H "Origin: $BASE" --data-urlencode "passphrase=nope-$PASSPHRASE")
+  echo "$wrong" | grep -qF 'aria-invalid="true" aria-describedby="pp-err"' && echo "$wrong" | grep -qF '<p class="fe" id="pp-err" role="alert">Wrong passphrase.</p>' || bad="$bad signin-error-not-tied-to-field"
+  signout=$(curl -s "$BASE/signout")
+  echo "$signout" | grep -qF '<h1>Sign out?</h1>' && echo "$signout" | grep -qF 'class="btn"' || bad="$bad signout-page"
+  # One primary button style: no second (blue) primary, no white-on-pink; tokens give >= 4.5:1.
+  grep -qE '#4f8cff|background:#ff5c70;color:#fff' src/*.ts && bad="$bad second-primary-style"
+  local ratio
+  ratio=$(node -e '
+    const s=require("fs").readFileSync("src/layout.ts","utf8");
+    const tok=(n)=>new RegExp("--"+n+":(#[0-9a-f]{6})").exec(s)[1];
+    const L=(h)=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=0.03928?v/12.92:((v+0.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+    const a=L(tok("primary")),b=L(tok("on-primary"));console.log(((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2));')
+  node -e "process.exit($ratio >= 4.5 ? 0 : 1)" || bad="$bad primary-contrast=$ratio"
+  stop_dev
+  if [ -z "$bad" ]; then
+    pass uiaudit "HTML 404 = app header + logo + H1 'Page not found' + link home (API clients still get plain 404); sign-in has H1, visible label, logo, shared .btn, no placeholder label; wrong passphrase error tied to the field (aria-invalid + aria-describedby); sign-out page H1; one primary button style, contrast $ratio:1"
+  else
+    fail uiaudit "$bad"
+  fi
 }
 
 check_secrets() {

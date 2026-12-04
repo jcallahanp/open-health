@@ -96,6 +96,9 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
   rebuilt by time; body streamed with a 5 MB cap. Guide: HAE date range Default; HC steps/active calories 15-min buckets
   with "Count overlapping apps once".
 - 2026-12-04: dark-only UI. No light mode (John).
+- 2026-12-04 (chunk 8b): UI audit fixes. Ingest token via POST-redirect-GET with a one-time flash cookie; rotate needs a
+  confirm step. Shared tokens/components in `src/layout.ts`. Console write examples do not run on a real instance until
+  Run is pressed. docs/DESIGN.md updated.
 
 ## Open questions
 

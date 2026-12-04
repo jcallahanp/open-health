@@ -19,9 +19,12 @@ const post = async (path, body, h = { authorization: `Bearer ${token}` }) => {
 	let j = null; try { j = JSON.parse(t); } catch {}
 	return { status: r.status, body: j, text: t };
 };
+// Generate or (confirmed) rotate in /settings: POST -> 303 + one-time flash cookie -> the next GET shows the token once.
 const newToken = async () => {
-	const r = await fetch(`${BASE}/settings`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", origin: BASE }, body: "action=token" });
-	const m = /<div class="once"[\s\S]*?<code>([^<]+)<\/code>/.exec(await r.text());
+	const r = await fetch(`${BASE}/settings`, { method: "POST", redirect: "manual", headers: { "content-type": "application/x-www-form-urlencoded", origin: BASE }, body: "action=token&confirm=1" });
+	const flash = (r.headers.getSetCookie?.() ?? []).map((c) => /^(__Host-oh_token_flash=[^;]+)/.exec(c)?.[1]).find(Boolean);
+	const g = flash ? await fetch(`${BASE}/settings`, { headers: { cookie: flash } }) : null;
+	const m = g && /<div class="once"[\s\S]*?<code>([^<]+)<\/code>/.exec(await g.text());
 	if (!m) throw new Error(`no token on the settings page (HTTP ${r.status})`);
 	return m[1];
 };

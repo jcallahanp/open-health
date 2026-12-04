@@ -2,8 +2,8 @@
 // One D1 batch per render (all statements in one round trip); the numbers reuse the tool modules' logic
 // (goalsOn, dueOn/inEffect/anchorOf, flagOf, epley/setText). Every stored text is escaped with esc().
 import { esc, noFrame, noStore } from "./auth";
-import { FAVICON_LINK, TOPBAR_CSS, topbar } from "./layout";
-import { flagOf } from "./bloodwork";
+import { FAVICON_LINK, TOKENS_CSS, TOPBAR_CSS, topbar } from "./layout";
+import { flagOf, labNumber } from "./bloodwork";
 import { anchorOf, byName, dueOn, inEffect, lc } from "./meds";
 import { goalsOn, type GoalRow } from "./nutrition";
 import { addDays, fromKg, localTime, round } from "./util";
@@ -14,7 +14,7 @@ type U = "kg" | "lb";
 const RANGES: [string, string][] = [["today", "Today"], ["7", "7 days"], ["30", "30 days"], ["90", "90 days"]];
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const C = { text: "#f1f2f4", muted: "#9aa1ab", dim: "#757c87", track: "#31363e", green: "#3ecf8e", amber: "#f2b84b", blue: "#6c8cff", purple: "#b48cff", red: "#ef6f8c", accent: "#ff5c70", sand: "#e9c9a6", bar: "#4a505a" };
+const C = { text: "#f1f2f4", muted: "#9aa1ab", dim: "#8b929c", track: "#31363e", green: "#3ecf8e", amber: "#f2b84b", blue: "#6c8cff", purple: "#b48cff", red: "#ef6f8c", accent: "#ff5c70", sand: "#e9c9a6", bar: "#4a505a" };
 
 // --- Small formatting helpers ---
 
@@ -87,10 +87,10 @@ const meter = (v: number | null, goal: number | null, color: string) => {
 };
 const pill = (text: string, kind: "ok" | "warn" | "bad" | "info" | "off") => `<span class="pill ${kind}">${e(text)}</span>`;
 const stat = (k: string, v: string, unit = "", sub = "") =>
-	`<div class="st"><div class="k">${e(k)}</div><div class="v num">${v}${unit ? `<small>${e(unit)}</small>` : ""}</div>${sub ? `<div class="s num">${sub}</div>` : ""}</div>`;
+	`<div class="st"><div class="k">${e(k)}</div><div class="v num"><span class="n">${v}</span>${unit ? `<small>${e(unit)}</small>` : ""}</div>${sub ? `<div class="s num">${sub}</div>` : ""}</div>`;
 const empty = (t: string) => `<div class="empty">${e(t)}</div>`;
 const card = (id: string, cls: string, title: string, note: string, body: string) =>
-	`<section class="card ${cls}" id="${id}" data-card="${id}" aria-labelledby="${id}-h"><div class="hd"><h2 id="${id}-h">${e(title)}</h2><span class="note">${note}</span></div>${body}</section>`;
+	`<section class="card ${cls}" id="${id}" data-card="${id}" aria-labelledby="${id}-h"><div class="hd"><h2 class="ct" id="${id}-h">${e(title)}</h2><span class="note">${note}</span></div>${body}</section>`;
 
 // --- Data ---
 
@@ -166,7 +166,7 @@ ${parts.today}
 <section class="side-sec foot"><div class="sh">Connect your AI</div><div class="mono">${e(url.origin)}/mcp</div><a href="/settings#connect">How to connect</a></section>
 </aside>
 <main>
-<div class="top"><div><h1>${greet}</h1><div class="sub">${e(longDate(today))} · ${e(W.note)}</div></div>
+<div class="top"><div><h1>${greet}</h1><div class="sub">${e(longDate(today))} · ${e(W.isToday ? "today" : W.note)}</div></div>
 <nav class="seg" aria-label="Range">${nav}</nav></div>
 <div class="g">
 ${parts.nutrition}${parts.sleep}
@@ -256,7 +256,8 @@ function medDays(c: Ctx) {
 
 function todayList(c: Ctx) {
 	const { D, today, u } = c;
-	const tasks: { title: string; sub: string; done: boolean }[] = [];
+	// setup: nothing to track yet (no routine, no meds plan): no tick, a hint instead, and not counted in "x of y done".
+	const tasks: { title: string; sub: string; done: boolean; setup?: boolean }[] = [];
 
 	const w = weights(c), wt = w.get(today);
 	const prev = [...w].filter(([d]) => d < today).pop();
@@ -268,6 +269,8 @@ function todayList(c: Ctx) {
 	if (todaySets.length) {
 		const r = todaySets.find((s) => s.routine)?.routine;
 		tasks.push({ title: "Lifts", sub: `${r ? `${r} · ` : ""}${todaySets.length} sets done`, done: true });
+	} else if (!D.routines.length) {
+		tasks.push({ title: "Lifts", sub: "Not set up · ask your AI to create a routine", done: false, setup: true });
 	} else {
 		const next = nextRoutine(c);
 		tasks.push(trainingDay(c)
@@ -278,7 +281,8 @@ function todayList(c: Ctx) {
 	const M = medDays(c);
 	let due = 0, taken = 0;
 	for (const k of M.names.keys()) { const x = M.on(k, today); due += x.due; taken += Math.min(x.due, x.logs.length); }
-	tasks.push({ title: "Meds", sub: due ? `${taken} of ${due} taken` : "None due today", done: taken >= due });
+	if (!M.names.size) tasks.push({ title: "Meds", sub: "Not set up · ask your AI to add a medication or supplement", done: false, setup: true });
+	else tasks.push({ title: "Meds", sub: due ? `${taken} of ${due} taken` : "None due today", done: taken >= due });
 
 	const g = goalsToday(c), t = dayTotals(c).get(today);
 	const kcal = t?.kcal ?? 0, protein = t?.protein_g ?? 0;
@@ -288,21 +292,22 @@ function todayList(c: Ctx) {
 		tasks.push({
 			title: left > 0 ? `${num(left)} kcal left` : "Calories",
 			sub: left > 0 ? `${num(kcal)} of ${num(g.kcal.target)}${pr ? ` · ${num(pr)} g protein to go` : ""}` : `${num(kcal)} kcal · ${num(-left)} over goal`,
-			done: kcal >= 0.9 * g.kcal.target,
+			// Ticked when near the goal (90% to 105%); over it shows the amount over and no tick.
+			done: kcal >= 0.9 * g.kcal.target && kcal <= 1.05 * g.kcal.target,
 		});
 	} else tasks.push({ title: "Calories", sub: `${num(kcal)} kcal logged`, done: kcal > 0 });
 
-	const done = tasks.filter((x) => x.done).length;
-	const li = tasks.map((x) => `<li class="task${x.done ? " done" : ""}"><span class="tick" aria-hidden="true">${x.done ? "✓" : ""}</span><div><div class="tt">${e(x.title)}</div><div class="ts num">${e(x.sub)}</div></div><span class="sr">${x.done ? "done" : "to do"}</span></li>`).join("");
-	return `<section class="side-sec" aria-labelledby="today-h"><div class="sh"><span id="today-h">Today</span><span class="num">${done} of ${tasks.length} done</span></div><ul class="tasks" data-card="today">${li}</ul></section>`;
+	const done = tasks.filter((x) => x.done).length, tracked = tasks.filter((x) => !x.setup).length;
+	const li = tasks.map((x) => `<li class="task${x.done ? " done" : x.setup ? " setup" : ""}"><span class="tick" aria-hidden="true">${x.done ? "✓" : ""}</span><div><div class="tt">${e(x.title)}</div><div class="ts num">${e(x.sub)}</div></div><span class="sr">${x.done ? "done" : x.setup ? "not set up" : "to do"}</span></li>`).join("");
+	return `<section class="side-sec" aria-labelledby="today-h"><div class="sh"><span id="today-h">Today</span><span class="num">${done} of ${tracked} done</span></div><ul class="tasks" data-card="today">${li}</ul></section>`;
 }
 
 // Latest data per source: the last successful wearable push (ingest_log, local time) and the newest daily row or body
 // reading per source, whichever is later.
-const SOURCE_NAMES: Record<string, string> = { apple_health: "Apple Health", health_connect: "Health Connect" };
+const SOURCE_NAMES: Record<string, string> = { apple_health: "Apple Health", health_connect: "Health Connect", wearable: "Wearable", scale: "Scale", cuff: "Blood pressure cuff", manual: "Entered by hand" };
 function lastData(c: Ctx) {
 	const latest = new Map<string, string>();
-	const see = (s: string, at: string) => { const k = SOURCE_NAMES[s] ?? s; if (!latest.has(k) || at > latest.get(k)!) latest.set(k, at); };
+	const see = (s: string, at: string) => { const k = SOURCE_NAMES[s] ?? (s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ")); if (!latest.has(k) || at > latest.get(k)!) latest.set(k, at); };
 	for (const r of c.D.daily) see(r.source || "wearable", r.date);
 	for (const r of c.D.body) see(r.source || "manual", r.measured_at);
 	for (const r of c.D.pushes) { const ms = Date.parse(r.at); if (Number.isFinite(ms)) see(r.source, localTime(c.D.timezone, ms)); }
@@ -410,7 +415,7 @@ function lifts(c: Ctx) {
 			const top = g.reduce((b, s) => ((s.weight_kg ?? 0) > (b.weight_kg ?? 0) ? s : b), g[0]);
 			return `<li><span class="ln">${e(g[0].exercise)}</span><span class="lv num">${g.length} × </span><span class="lp num">${e(setText(top, u))}</span></li>`;
 		}).join("");
-		session = `<div class="sess"><div class="sn">${e(name)}</div><div class="k">Today · logged</div></div><ul class="list ex">${rows}</ul>`;
+		session = `<div class="sess"><div class="sn" title="${e(name)}">${e(name)}</div><div class="k">Today · logged</div></div><ul class="list ex">${rows}</ul>`;
 	} else {
 		const next = nextRoutine(c), r = D.routines.find((x) => x.name === next);
 		const items = r ? D.items.filter((i) => i.routine_id === r.id) : [];
@@ -420,8 +425,8 @@ function lifts(c: Ctx) {
 			return `${i.sets ?? 1} × ${reps}${load}${i.target_rpe ? ` · RPE ${numx(i.target_rpe, 1)}` : ""}`;
 		};
 		session = r
-			? `<div class="sess"><div class="sn">${e(r.name)}</div><div class="k">${trainingDay(c) ? "Next session · today" : "Next session"}</div></div><ul class="list ex">${items.map((i) => `<li><span class="ln">${e(i.exercise)}</span><span class="lp num">${e(plan(i))}</span></li>`).join("")}</ul>`
-			: empty("No routines yet. Ask your AI to create one (create_routine).");
+			? `<div class="sess"><div class="sn" title="${e(r.name)}">${e(r.name)}</div><div class="k">${trainingDay(c) ? "Next session · today" : "Next session"}</div></div><ul class="list ex">${items.map((i) => `<li><span class="ln">${e(i.exercise)}</span><span class="lp num">${e(plan(i))}</span></li>`).join("")}</ul>`
+			: empty("No routines yet. Ask your AI to create one, for example \"make me a 3-day full-body routine\".");
 	}
 
 	// Week volume: working sets and load x reps, Monday to today, against last week.
@@ -476,7 +481,7 @@ function weight(c: Ctx) {
 		const toGoal = g ? fromKg(last.kg, u)! - fromKg(g.target, u)! : null;
 		// Green when the change moves toward the weight goal (down when there is none), amber when away from it.
 		const good = (d: number) => (!d ? "" : (g ? Math.sign(fromKg(g.target, u)! - fromKg(first.kg, u)!) : -1) === Math.sign(d) ? "up" : "down");
-		wt = `<div class="row r3">${stat(inR[inR.length - 1] === today ? "Today" : `Latest · ${short(inR[inR.length - 1])}`, num(fromKg(last.kg, u), 1), u)}${stat("Change", `<span class="${good(ch)}">${inR.length > 1 ? signed(ch, 1) : "–"}</span>`, inR.length > 1 ? u : "", `since ${short(inR[0])}`)}${stat("Body fat", num(fat, 1), fat != null ? "%" : "", toGoal != null ? `${num(Math.abs(toGoal), 1)} ${u} ${toGoal > 0 ? "to" : "past"} goal` : "")}</div>
+		wt = `<div class="row r3">${stat(inR[inR.length - 1] === today ? "Today" : `Latest · ${short(inR[inR.length - 1])}`, num(fromKg(last.kg, u), 1), u, toGoal != null ? `${num(Math.abs(toGoal), 1)} ${u} ${toGoal > 0 ? "to" : "past"} goal` : "")}${stat("Change", `<span class="${good(ch)}">${inR.length > 1 ? signed(ch, 1) : "–"}</span>`, inR.length > 1 ? u : "", `since ${short(inR[0])}`)}${stat("Body fat", num(fat, 1), fat != null ? "%" : "")}</div>
 ${spark(series, { label: `Weight per day, ${W.note}`, goal: g ? fromKg(g.target, u) : null, h: 60, join: true })}`;
 	} else wt = empty("No weigh-ins in this range yet");
 
@@ -488,7 +493,7 @@ ${spark(series, { label: `Weight per day, ${W.note}`, goal: g ? fromKg(g.target,
 		// AHA categories (adults): Normal <120 and <80; Elevated 120-129 and <80; Stage 1 130-139 or 80-89; Stage 2 >=140 or >=90.
 		const cat = (s: number, d: number) => (s >= 140 || d >= 90 ? pill("Stage 2", "bad") : s >= 130 || d >= 80 ? pill("Stage 1", "warn") : s >= 120 ? pill("Elevated", "warn") : pill("Normal", "ok"));
 		const aS = avg(bp.map((r) => r.systolic)), aD = avg(bp.map((r) => r.diastolic));
-		bps = `<div class="bp"><div class="v num">${num(latestBp.systolic)} / ${num(latestBp.diastolic)}<small>mmHg</small></div>${cat(latestBp.systolic, latestBp.diastolic)}</div>
+		bps = `<div class="bp"><div class="v num"><span class="n">${num(latestBp.systolic)} / ${num(latestBp.diastolic)}</span><small>mmHg</small></div>${cat(latestBp.systolic, latestBp.diastolic)}</div>
 <div class="s num">${e(short(latestBp.measured_at.slice(0, 10)))}${bp.length ? ` · ${bp.length} reading${bp.length > 1 ? "s" : ""} in range, avg ${num(aS)} / ${num(aD)}` : " · none in this range"}</div>`;
 	} else bps = empty("No blood pressure readings yet");
 	return card("weight", "s4", "Weight", e(W.note), `${wt}<div class="div"></div><div class="k">Blood pressure</div>${bps}`);
@@ -496,7 +501,7 @@ ${spark(series, { label: `Weight per day, ${W.note}`, goal: g ? fromKg(g.target,
 
 function meds(c: Ctx) {
 	const { today, W } = c, M = medDays(c);
-	if (!M.names.size) return card("meds", "s4", "Meds", "today", empty("No medications or supplements yet. Ask your AI to add one (update_med_protocol)."));
+	if (!M.names.size) return card("meds", "s4", "Meds", "today", empty("No medications or supplements yet. Ask your AI to add one, for example \"I take 2,000 IU vitamin D3 every morning\"."));
 	const list: string[] = [];
 	for (const [k, name] of M.names) {
 		const x = M.on(k, today);
@@ -531,7 +536,7 @@ function meds(c: Ctx) {
 
 function bloodwork(c: Ctx) {
 	const labs = c.D.labs;
-	if (!labs.length) return card("labs", "s8", "Bloodwork", "", empty("No lab results yet. Ask your AI to log a report (log_bloodwork)."));
+	if (!labs.length) return card("labs", "s8", "Bloodwork", "", empty("No lab results yet. Give your AI a lab report and ask it to log the results."));
 	// Markers match case-insensitively, shown with their first-seen spelling (as get_bloodwork does).
 	const spelled = new Map<string, string>(), by = new Map<string, Row[]>();
 	for (const r of [...labs].sort((a, b) => a.id - b.id)) if (!spelled.has(lc(r.marker))) spelled.set(lc(r.marker), r.marker);
@@ -546,9 +551,9 @@ function bloodwork(c: Ctx) {
 	order.forEach((k, i) => {
 		const rs = by.get(k)!, r = rs[rs.length - 1], f = flagOf(r), name = spelled.get(k)!;
 		const p = f ? pill(PILL[f][0], PILL[f][1]) : pill("No range", "off");
-		tiles.push(`<button type="button" class="mk-t${f === "high" || f === "low" ? " flag" : ""}" data-panel="bw-${i}" aria-expanded="false" aria-controls="bw-${i}"><span class="gp">${e(r.grp ?? "")}</span><span class="mn">${e(name)}</span><span class="mv num">${e(r.value_text)}${r.unit ? `<small>${e(r.unit)}</small>` : ""}</span>${p}</button>`);
+		tiles.push(`<button type="button" class="mk-t${f === "high" || f === "low" ? " flag" : ""}" data-panel="bw-${i}" aria-expanded="false" aria-controls="bw-${i}"><span class="gp">${e(r.grp ?? "")}</span><span class="mn">${e(name)}</span><span class="mv num"><span class="n">${e(labText(r.value_text))}</span>${r.unit ? `<small>${e(r.unit)}</small>` : ""}</span>${p}</button>`);
 		const ref = r.ref_low != null || r.ref_high != null ? `reference ${r.ref_low ?? "–"} to ${r.ref_high ?? "–"}${r.unit ? ` ${r.unit}` : ""}` : "no reference range";
-		const hist = rs.map((x) => `<li><span class="lt num">${e(short(x.date))} ${e(x.date.slice(0, 4))}</span><span class="ln num">${e(x.value_text)}${x.unit ? ` ${e(x.unit)}` : ""}</span>${(() => { const fx = flagOf(x); return fx ? pill(PILL[fx][0], PILL[fx][1]) : ""; })()}</li>`).join("");
+		const hist = rs.map((x) => `<li><span class="lt num">${e(short(x.date))} ${e(x.date.slice(0, 4))}</span><span class="ln num">${e(labText(x.value_text))}${x.unit ? ` ${e(x.unit)}` : ""}</span>${(() => { const fx = flagOf(x); return fx ? pill(PILL[fx][0], PILL[fx][1]) : ""; })()}</li>`).join("");
 		panels.push(`<div class="bwp" id="bw-${i}" hidden><div class="mk"><strong>${e(name)}</strong><span class="note">${rs.length} test${rs.length > 1 ? "s" : ""} · ${e(ref)}${rs.length > 1 ? " · shaded band = reference range" : ""}</span></div>
 ${rs.length > 1 ? spark(rs.map((x) => x.value), { label: `${name} over time`, band: [r.ref_low, r.ref_high], h: 70 }) : ""}<ul class="list">${hist}</ul></div>`);
 	});
@@ -557,11 +562,13 @@ ${rs.length > 1 ? spark(rs.map((x) => x.value), { label: `${name} over time`, ba
 		`<div class="bw">${tiles.join("")}</div>${panels.join("")}`);
 }
 
+// A plain lab number gets thousands separators (123456.789 -> 123,456.789); "<5", "1,234" and text stay as written.
+const labText = (t: string) => (/^-?\d{4,}(\.\d+)?$/.test(t) ? labNumber(t).toLocaleString("en-US", { maximumFractionDigits: 6 }) : t);
+
 // --- Style and script ---
 
-const CSS = `*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#121418;color:${C.text};font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.35}
-a{color:#ff8f9c}.num{font-variant-numeric:tabular-nums}
+const CSS = `${TOKENS_CSS}
+body{line-height:1.35}.num{font-variant-numeric:tabular-nums}
 h1,h2{margin:0}ul{margin:0;padding:0;list-style:none}
 ${TOPBAR_CSS}
 .wrap{padding:16px 16px 48px}
@@ -574,7 +581,7 @@ main{flex:999 1 720px;min-width:0;padding:28px;display:flex;flex-direction:colum
 .task{display:flex;align-items:center;gap:12px;background:#1f2228;border-radius:16px;padding:10px 14px;min-height:62px}
 .task>div{flex:1;min-width:0}
 .tick{order:2;flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:700;border:2px solid #3a3f48}
-.task.done .tick{border:0;background:rgba(62,207,142,.14);color:${C.green}}
+.task.done .tick{border:0;background:rgba(62,207,142,.14);color:${C.green}}.task.setup .tick{border-style:dashed}.task.setup .tt{color:${C.muted}}
 .tt{font-size:14px;font-weight:600}.ts{font-size:12px;color:${C.muted};margin-top:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .src{display:flex;justify-content:space-between;font-size:13px;padding:3px 2px}.src i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}.src .num{color:${C.muted}}
@@ -582,48 +589,52 @@ main{flex:999 1 720px;min-width:0;padding:28px;display:flex;flex-direction:colum
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 h1{font-size:28px;font-weight:700;letter-spacing:-.01em}.sub{font-size:13px;color:${C.muted};margin-top:4px}
 .seg{display:inline-flex;background:#16181c;border-radius:14px;padding:4px;gap:2px}
-.seg a{border-radius:10px;padding:0 14px;height:36px;display:grid;place-items:center;color:${C.muted};font-size:13px;font-weight:600;text-decoration:none}
+.seg a{border-radius:10px;padding:0 14px;min-height:var(--tap);display:grid;place-items:center;color:${C.muted};font-size:13px;font-weight:600;text-decoration:none}
 .seg a[aria-current]{background:#2f343c;color:${C.text}}
-.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
 .s4{grid-column:span 4}.s8{grid-column:span 8}.s12{grid-column:span 12}
-.card{background:#23272e;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:#23272e;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0;container-type:inline-size}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-h2{font-size:12px;font-weight:600;letter-spacing:.06em;color:${C.muted};text-transform:uppercase}
 .note{font-size:12px;color:${C.muted}}
 .k{font-size:12px;color:${C.muted}}
-.row{display:flex;gap:20px;flex-wrap:wrap}.row.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.row.r4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.st .v{font-size:26px;font-weight:700;white-space:nowrap}.st small,.bp small,.mv small{font-size:12px;font-weight:500;color:${C.muted};margin-left:4px}
+.row{display:flex;gap:16px 24px;flex-wrap:wrap}.row.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.row.r4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.st{min-width:0;container-type:inline-size}.row:not(.r3):not(.r4)>.st{flex:1 1 140px}
+.st .v{font-size:clamp(15px,22cqi,26px)}
+.st .v,.bp .v{font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;min-width:0}
+.v .n,.mv .n{white-space:nowrap}
+.st small,.bp small,.mv small{font-size:12px;font-weight:500;color:${C.muted};white-space:nowrap}
 .st .s{font-size:12px;color:${C.muted};margin-top:2px}
 .up{color:${C.green}}.down{color:${C.amber}}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .bar{display:block;height:8px;border-radius:4px;background:${C.track};overflow:hidden}.bar>span{display:block;height:100%;border-radius:4px}
 .macs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.mk{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:5px;flex-wrap:wrap}
 .list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #2c3038;font-size:13px}
-.list .lt{color:${C.muted};flex:none;min-width:58px}.list .ln{flex:1;min-width:0;overflow-wrap:anywhere}.list .lv{color:${C.muted};flex:none}.list .lp{color:${C.muted};flex:none;text-align:right}
+.list .lt{color:${C.muted};flex:none;min-width:58px}.list .ln{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto}.list .lv{color:${C.muted};flex:none}.list .lp{color:${C.muted};flex:none;text-align:right}
 .list.ex .ln{font-weight:600}.list.meds .ln{font-weight:600}
-.sess{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sn{font-size:18px;font-weight:700}
+.sess{display:flex;flex-direction:column;gap:2px;min-width:0}.sn{font-size:18px;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word}
 .ch{width:100%;display:block}
 .stg{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
 .stl{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:${C.muted}}.stl i,.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
-.lift{display:flex;flex-direction:column;gap:4px;padding-top:8px;border-top:1px solid #2c3038}.lh{display:flex;justify-content:space-between;font-weight:600}.ls{font-size:12px;color:${C.muted}}
+.lift{display:flex;flex-direction:column;gap:4px;padding-top:8px;border-top:1px solid #2c3038}.lh{display:flex;justify-content:space-between;gap:12px;font-weight:600}.lh>.num{white-space:nowrap}.ls{font-size:12px;color:${C.muted}}
 .div{height:1px;background:#2c3038}
-.bp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bp .v{font-size:26px;font-weight:700}.s{font-size:12px;color:${C.muted}}
+.bp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bp .v{font-size:26px}.s{font-size:12px;color:${C.muted}}
 .pill{font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap;flex:none}
 .pill.ok{color:${C.green};background:rgba(62,207,142,.12)}.pill.warn{color:${C.amber};background:rgba(242,184,75,.13)}.pill.bad{color:${C.red};background:rgba(239,111,140,.14)}
-.pill.info{color:#9db3ff;background:rgba(108,140,255,.14)}.pill.off{color:${C.dim};background:#2a2e35}
-.adh{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;font-size:13px}.adh .ln{font-weight:600;overflow-wrap:anywhere}
+.pill.info{color:#9db3ff;background:rgba(108,140,255,.14)}.pill.off{color:${C.muted};background:#2a2e35}
+.adh{display:grid;grid-template-columns:minmax(7rem,1fr) auto 44px;gap:4px 10px;align-items:center;font-size:13px}.adh .ln{font-weight:600;overflow-wrap:break-word;hyphens:auto;min-width:0}
 .adh.hdr{font-size:11px;color:${C.muted}}.dots{display:grid;grid-template-columns:repeat(7,18px);gap:5px;text-align:center}.pc{text-align:right;color:${C.muted}}
-.dot{display:inline-block;width:18px;height:18px;border-radius:6px}.dot.ok{background:${C.green}}.dot.miss{background:${C.amber}}.dot.open{border:2px solid ${C.blue}}.dot.off{background:#2a2e35}
+.dot{display:inline-block;width:18px;height:18px;border-radius:6px}.dot.ok{background:${C.green}}.dot.miss{background:${C.amber}}.dot.open{border:2px solid ${C.blue}}.dot.off{background:#2a2e35;box-shadow:inset 0 0 0 1px #4a505a}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:${C.muted}}.legend i.dot{width:10px;height:10px;border-radius:3px;vertical-align:-1px}
 .bw{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
-.mk-t{border:0;cursor:pointer;font:inherit;text-align:center;background:#1d2026;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;color:${C.text}}
+.mk-t{border:0;cursor:pointer;font:inherit;text-align:left;background:#1d2026;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:${C.text};min-width:0}
 .mk-t.flag{box-shadow:inset 0 0 0 1.5px rgba(239,111,140,.5)}.mk-t[aria-expanded=true]{box-shadow:inset 0 0 0 2px ${C.blue}}
 .mk-t:focus-visible,.seg a:focus-visible{outline:2px solid ${C.accent};outline-offset:2px}
-.gp{font-size:10px;letter-spacing:.05em;color:${C.dim};text-transform:uppercase}.mn{font-size:12px;color:#c9ced6;min-height:30px;display:flex;align-items:center}.mv{font-size:17px;font-weight:700}
+.gp{font-size:12px;color:${C.muted}}.mn{font-size:12px;color:#c9ced6;min-height:30px;display:flex;align-items:center;overflow-wrap:break-word;max-width:100%}.mv{font-size:17px;font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;max-width:100%}
 .bwp{grid-column:1/-1;background:#1d2026;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .empty{font-size:13px;color:${C.muted};background:#1d2026;border-radius:12px;padding:14px}
 @media (max-width:1180px){.s4,.s8{grid-column:span 12}}
-@media (max-width:640px){.wrap{padding:14px 0 0}.shell{border-radius:0}main{padding:20px 16px}aside{padding:20px 16px}.cols{grid-template-columns:minmax(0,1fr)}.row.r4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{width:100%}.seg a{flex:1;padding:0 6px}h1{font-size:24px}.card{padding:16px}.st .v{font-size:22px}.side-sec.foot{margin-top:0}}`;
+@container (max-width:420px){.adh{grid-template-columns:minmax(0,1fr) auto}.adh .ln{grid-column:1/-1}.adh.hdr>span:first-child{display:none}}
+@media (max-width:640px){.wrap{padding:14px 0 0}.shell{border-radius:0}main{padding:20px 16px}aside{padding:20px 16px}.cols{grid-template-columns:minmax(0,1fr)}.row.r4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{width:100%}.seg a{flex:1;padding:0 6px}h1{font-size:24px}.card{padding:16px}.side-sec.foot{margin-top:0}}`;
 
 // Bloodwork: a marker tile opens its trend panel (one at a time), moved into the grid right after the tapped tile's row.
-const SCRIPT = `document.querySelectorAll(".mk-t").forEach(function(b){b.addEventListener("click",function(){var open=b.getAttribute("aria-expanded")==="true";document.querySelectorAll(".mk-t").forEach(function(x){x.setAttribute("aria-expanded","false");document.getElementById(x.dataset.panel).hidden=true});if(!open){b.setAttribute("aria-expanded","true");var p=document.getElementById(b.dataset.panel),end=b;document.querySelectorAll(".mk-t").forEach(function(x){if(x.offsetTop===b.offsetTop)end=x});end.after(p);p.hidden=false;p.scrollIntoView({block:"nearest",behavior:"smooth"})}})});`;
+const SCRIPT = `document.querySelectorAll(".mk-t").forEach(function(b){b.addEventListener("click",function(){var open=b.getAttribute("aria-expanded")==="true";document.querySelectorAll(".mk-t").forEach(function(x){x.setAttribute("aria-expanded","false");document.getElementById(x.dataset.panel).hidden=true});if(!open){b.setAttribute("aria-expanded","true");var p=document.getElementById(b.dataset.panel),end=b;document.querySelectorAll(".mk-t").forEach(function(x){if(x.offsetTop===b.offsetTop)end=x});end.after(p);p.hidden=false;p.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}})});`;

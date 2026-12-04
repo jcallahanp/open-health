@@ -99,6 +99,7 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
 - 2026-12-04 (chunk 8b): UI audit fixes. Ingest token via POST-redirect-GET with a one-time flash cookie; rotate needs a
   confirm step. Shared tokens/components in `src/layout.ts`. Console write examples do not run on a real instance until
   Run is pressed. docs/DESIGN.md updated.
+- 2026-12-04: hosted demo address: a free `*.workers.dev` dev URL for now. John's own health-mcp stays on health.myometric.app untouched. A myometric.app address for open-health may come later (John decides).
 
 ## Open questions
 

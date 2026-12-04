@@ -179,7 +179,7 @@ const ROT_JS = `(function(){var box=document.getElementById("rot"),row=document.
 function open(){box.hidden=false;row.hidden=true;document.getElementById("rot-go").focus()}
 document.getElementById("rot-open").addEventListener("click",function(e){e.preventDefault();open()});
 document.getElementById("rot-cancel").addEventListener("click",function(e){e.preventDefault();box.hidden=true;row.hidden=false;document.getElementById("rot-open").focus()});
-if(/[?&]rotate=1/.test(location.search)){history.replaceState(null,"","/settings#ingest");open()}})();`;
+if(/[?&]rotate=1/.test(location.search)){history.replaceState(null,"","/settings#ingest");open();addEventListener("load",open)}})();`;
 
 const CSS = `${TOKENS_CSS}
 ${TZ_CSS}

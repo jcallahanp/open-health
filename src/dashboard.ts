@@ -318,7 +318,7 @@ function lastData(c: Ctx) {
 	for (const r of c.D.daily) see(r.source || "wearable", r.date);
 	for (const r of c.D.body) see(r.source || "manual", r.measured_at);
 	for (const r of c.D.pushes) { const ms = Date.parse(r.at); if (Number.isFinite(ms)) see(r.source, localTime(c.D.timezone, ms)); }
-	if (!latest.size) return `<div class="ts">Nothing logged in the last weeks.</div>`;
+	if (!latest.size) return `<div class="ts">Nothing logged yet.</div>`;
 	return [...latest].sort((a, b) => (a[1] < b[1] ? 1 : -1)).slice(0, 4).map(([s, at]) => {
 		const d = at.slice(0, 10), when = d === c.today ? "today" : d === addDays(c.today, -1) ? "yesterday" : short(d);
 		const fresh = daysBetween(d, c.today) <= 1;
@@ -642,7 +642,7 @@ h1{font-size:28px;font-weight:700;letter-spacing:-.01em}.sub{font-size:13px;colo
 .empty{font-size:13px;color:${C.muted};background:#1d2026;border-radius:12px;padding:14px}
 @media (max-width:1180px){.s4,.s8{grid-column:span 12}}
 @container (max-width:420px){.adh{grid-template-columns:minmax(0,1fr) auto}.adh .ln{grid-column:1/-1}.adh.hdr>span:first-child{display:none}}
-@media (max-width:640px){.wrap{padding:14px 0 0}.shell{border-radius:0}main{padding:20px 16px}aside{padding:20px 16px}.cols{grid-template-columns:minmax(0,1fr)}.row.r4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{width:100%}.seg a{flex:1;padding:0 6px}h1{font-size:24px}.card{padding:16px}.side-sec.foot{margin-top:0}}`;
+@media (max-width:640px){.wrap{padding:14px 0 0}.tzw{margin:0 16px 14px}.shell{border-radius:0}main{padding:20px 16px}aside{padding:20px 16px}.cols{grid-template-columns:minmax(0,1fr)}.row.r4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{width:100%}.seg a{flex:1;padding:0 6px}h1{font-size:24px}.card{padding:16px}.side-sec.foot{margin-top:0}}`;
 
 // Bloodwork: a marker tile opens its trend panel (one at a time), moved into the grid right after the tapped tile's row.
 const SCRIPT = `document.querySelectorAll(".mk-t").forEach(function(b){b.addEventListener("click",function(){var open=b.getAttribute("aria-expanded")==="true";document.querySelectorAll(".mk-t").forEach(function(x){x.setAttribute("aria-expanded","false");document.getElementById(x.dataset.panel).hidden=true});if(!open){b.setAttribute("aria-expanded","true");var p=document.getElementById(b.dataset.panel),end=b;document.querySelectorAll(".mk-t").forEach(function(x){if(x.offsetTop===b.offsetTop)end=x});end.after(p);p.hidden=false;p.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}})});`;

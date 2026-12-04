@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 8b (UI audit fixes), then 9.
+**Now:** chunk 9 (agent guidance + README); independent UI re-audit for 8b running.
 
 ## Waiting on John
 

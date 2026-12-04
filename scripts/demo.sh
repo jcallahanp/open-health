@@ -8,7 +8,9 @@ PORT=${PORT:-8787}
 [ -d node_modules ] || npm install
 export CI=1 # no interactive prompts from wrangler
 npx wrangler d1 migrations apply DB --local
-npx wrangler d1 execute DB --local --file scripts/seed.sql
+# ~60 days of fake data ending today (wipes the local demo data first). DEMO_TZ / DEMO_UNITS change the
+# time zone (default America/New_York) and units (imperial | metric).
+node scripts/seed.mjs
 
 cat <<MSG
 

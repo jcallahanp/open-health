@@ -44,10 +44,17 @@ Everything except `/healthz`, OAuth endpoints and the sign-in forms needs the ow
 ## Demo mode
 
 - `DEMO_MODE=1` var: no sign-in anywhere, a banner "Demo: fake data", seeded fake data.
-- `npm run demo`: applies D1 migrations to a local database, seeds `scripts/seed.sql` (or a seed
-  script) with ~60 days of fake data, starts `wrangler dev` with `DEMO_MODE=1` on port 8787, prints
+- `npm run demo`: applies D1 migrations to a local database, seeds it with `scripts/seed.mjs` (~60 days
+  of fake data ending today), starts `wrangler dev` with `DEMO_MODE=1` on port 8787, prints
   the dashboard, console and MCP URLs. Needs no Cloudflare account. Re-runnable.
-- Hosted demo (later, John approves the public deploy): same, cron re-seeds daily.
+- Seed generator `src/demo-seed.js` (plain JS, shared by Node and the Worker): wipes every table, then
+  writes a deterministic fake persona (4-day upper/lower split with top singles, deload week; 3-4 meals
+  a day; morning weigh-ins trending down; wearable days; 3 supplements; two blood draws). All dates are
+  relative to today in the demo time zone. Defaults America/New_York + imperial; change with
+  `DEMO_TZ` / `DEMO_UNITS` (seed script) or `DEMO_DEFAULTS` (cron). `scripts/seed.mjs` only ever runs
+  `wrangler d1 execute --local`.
+- Hosted demo (later, John approves the public deploy): same; the hourly cron re-seeds once a day
+  when `DEMO_MODE=1` (settings `demo_seeded_on` = today's date), never otherwise.
 
 ## Data (D1, metric units stored; display per `settings.units`)
 

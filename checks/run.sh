@@ -12,8 +12,9 @@ case "$CHUNK" in
   2) CHECKS="typecheck tools" ;;
   3) CHECKS="typecheck workouts" ;;
   4) CHECKS="typecheck migration4 meds" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds" ;;
-  *) echo "usage: $0 <1|2|3|4|all>"; exit 2 ;;
+  5) CHECKS="typecheck seed" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed" ;;
+  *) echo "usage: $0 <1|2|3|4|5|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
 
@@ -284,6 +285,47 @@ check_meds() {
   else fail meds "tools/list got '$names', want '$want_tools'"; fi
   # One PASS/FAIL line per round-trip group (fake data only).
   out=$(node checks/chunk4.mjs "$BASE" 2>&1) || FAILED=1
+  echo "$out"
+  stop_dev
+}
+
+check_seed() {
+  # Demo seed (scripts/seed.mjs) into a fresh local DB, twice; then the tools on it (checks/chunk5.mjs).
+  AUTH_UP=""
+  stop_dev
+  local persist="$TMP/state-seed" now today yday c1 c2 latest bad="" names pii=""
+  now=$(node -e 'import("./src/demo-seed.js").then((m) => console.log(m.localNow("America/New_York")))')
+  today=${now:0:10}; yday=$(node -e 'import("./src/demo-seed.js").then((m) => console.log(m.addDays(process.argv[1], -1)))' "$today")
+  local tables="settings meals goals routines routine_items workout_sets body_readings daily_metrics med_protocol med_log bloodwork ingest_log"
+  local q="SELECT $(for t in $tables; do printf "(SELECT count(*) FROM %s) AS %s, " "$t" "$t"; done | sed 's/, $//')"
+  counts() { npx wrangler d1 execute DB --local --persist-to "$persist" --json --command "$q" 2>/dev/null | jq -c '.[0].results[0]'; }
+  CI=1 npx wrangler d1 migrations apply DB --local --persist-to "$persist" >"$TMP/seed-migrate.log" 2>&1 || { fail seed "migrations failed"; return; }
+  node scripts/seed.mjs --persist-to "$persist" --now "$now" >"$TMP/seed1.log" 2>&1 || { fail seed "first seed failed ($(tail -2 "$TMP/seed1.log" | tr '\n' ' '))"; return; }
+  c1=$(counts)
+  node scripts/seed.mjs --persist-to "$persist" --now "$now" >"$TMP/seed2.log" 2>&1 || { fail seed "second seed failed"; return; }
+  c2=$(counts)
+  for t in $tables; do [ "$(echo "$c1" | jq ".$t // 0")" -gt 0 ] || bad="$bad $t"; done
+  latest=$(npx wrangler d1 execute DB --local --persist-to "$persist" --json --command "SELECT substr(max(logged_at),1,10) AS meals, substr(max(measured_at),1,10) AS body_readings, max(date) AS daily_metrics, substr(max(taken_at),1,10) AS med_log FROM meals, body_readings, daily_metrics, med_log" 2>/dev/null | jq -c '.[0].results[0]')
+  local late=""; for t in meals body_readings daily_metrics med_log; do
+    case "$(echo "$latest" | jq -r ".$t")" in "$today"|"$yday") ;; *) late="$late $t" ;; esac
+  done
+  # Guard: only the local database can be seeded.
+  local guard; node scripts/seed.mjs --remote >/dev/null 2>&1; guard=$?
+  # No real-person data: no e-mail addresses or phone numbers, nor the git author's name, in the generator or its SQL.
+  node scripts/seed.mjs --print --now "$now" >"$TMP/seed.sql"
+  grep -qE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' "$TMP/seed.sql" src/demo-seed.js && pii="$pii email"
+  grep -qE '\(?[0-9]{3}\)?[ .-][0-9]{3}[ .-][0-9]{4}' "$TMP/seed.sql" src/demo-seed.js && pii="$pii phone"
+  for names in $(git config user.name 2>/dev/null); do
+    [ ${#names} -ge 3 ] && grep -qiw -- "$names" "$TMP/seed.sql" src/demo-seed.js && pii="$pii author-name"
+  done
+  if [ -z "$bad" ] && [ -n "$c1" ] && [ "$c1" = "$c2" ] && [ -z "$late" ] && [ "$guard" != 0 ] && [ -z "$pii" ]; then
+    pass seed "every table has rows $c1; second run same counts; latest meals/body/metrics/meds on $today or $yday; --remote refused; no e-mails, phones or author name"
+  else
+    fail seed "empty:[${bad# }] counts1=$c1 counts2=$c2 late:[${late# }] latest=$latest remote-exit=$guard pii:[${pii# }]"
+  fi
+  start_dev seed --var LOCAL_NO_AUTH:1 || { fail seed "wrangler dev did not start ($TMP/seed-dev.log)"; return; }
+  local out
+  out=$(node checks/chunk5.mjs "$BASE" "$today" 2>&1) || FAILED=1
   echo "$out"
   stop_dev
 }

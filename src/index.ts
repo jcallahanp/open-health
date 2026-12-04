@@ -2,6 +2,7 @@ import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { defaultHandler, html, isDemo, isLocal, isOwner, localBypass, signin, signout } from "./auth";
+import { DEMO_DEFAULTS, demoSeed, localNow } from "./demo-seed.js";
 import { registerTools } from "./tools";
 
 const VERSION = "0.1.0";
@@ -60,6 +61,13 @@ export default {
 		return providerFor(url).fetch(request, env, ctx);
 	},
 
-	// Hourly cron. Stub for now (the hosted demo will re-seed here).
-	async scheduled(_controller: ScheduledController, _env: Env, _ctx: ExecutionContext) {},
+	// Hourly cron. Demo mode only: re-seed the fake data once a day (the first run after midnight in the demo time zone),
+	// so the hosted demo always shows the last 60 days and visitors' writes are wiped. Never runs on a real instance.
+	async scheduled(_controller: ScheduledController, env: Env, _ctx: ExecutionContext) {
+		if (!isDemo(env)) return;
+		const now = localNow(DEMO_DEFAULTS.timezone);
+		const seeded = await env.DB.prepare("SELECT value FROM settings WHERE key = 'demo_seeded_on'").first<string>("value");
+		if (seeded === now.slice(0, 10)) return;
+		await env.DB.batch(demoSeed({ now }).map((sql) => env.DB.prepare(sql)));
+	},
 } satisfies ExportedHandler<Env>;

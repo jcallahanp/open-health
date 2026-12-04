@@ -1,0 +1,108 @@
+# Design (v1)
+
+Fixed by GOAL.md Decisions. Builders follow this; changing it needs a Decision line in GOAL.md.
+
+## Stack
+
+Only these. Same versions as `~/projects/health-mcp/package.json` unless a newer one is needed.
+
+- Cloudflare Workers, D1 (SQLite), KV (`OAUTH_KV` only), Cron Triggers.
+- `agents` (`createMcpHandler` from `agents/mcp/server`), `@modelcontextprotocol/server`,
+  `@cloudflare/workers-oauth-provider`, `hono` (optional), `zod`.
+- `wrangler` (dev, D1 migrations, deploy), `typescript`.
+- Checks: bash, curl, jq, node (no test framework unless a chunk needs one; `node:test` is fine).
+- Look up current library APIs with Context7 before using them; health-mcp shows working usage.
+
+## Routes
+
+| Route | Who | What |
+|---|---|---|
+| `/mcp` | OAuth bearer | MCP, Streamable HTTP |
+| `/authorize`, `/token`, `/register`, `/.well-known/*` | public | OAuth 2.1 provider (dynamic client registration) |
+| `/authorize` page | owner | Asks for `OWNER_PASSPHRASE`; on match, completes the grant |
+| `/signin`, `/signout` | owner | Browser session for dashboard and console (passphrase form) |
+| `/` | owner | Dashboard |
+| `/console`, `/console/rpc` | owner | Web MCP console (port of health-mcp `/console`) |
+| `/settings` | owner | Time zone, units, ingest token (show / rotate), CSV/JSON export |
+| `/ingest/apple-health`, `/ingest/health-connect` | ingest token | Wearable push (header `Authorization: Bearer <ingest token>` or `?token=`) |
+| `/export` | owner | JSON of all tables (CSV per table optional) |
+| `/healthz` | public | `{ok, version, demo}`; no data |
+
+Everything except `/healthz`, OAuth endpoints and the sign-in forms needs the owner. **No public data view.**
+
+## Auth
+
+- One secret: `OWNER_PASSPHRASE` (deploy button prompts for it via `.dev.vars.example`).
+- Cookie signing key derived from it (HMAC-SHA256 of a fixed label), so no second secret.
+  Changing the passphrase signs everyone out. Cookie `__Host-oh_session`, HttpOnly, Secure, SameSite=Lax, 30 days.
+- Passphrase compare in constant time. Failed attempts rate-limited per IP (KV counter, 10 per 10 min).
+- Console RPC and form posts: same-origin check (Origin or Sec-Fetch-Site), as in health-mcp.
+- `LOCAL_NO_AUTH=1` skips auth only when the request host is `localhost`/`127.0.0.1` (checks use it).
+- Ingest token: random 32 bytes, created on first need, stored hashed (SHA-256) in `settings`; shown
+  once in `/settings` with a rotate button.
+
+## Demo mode
+
+- `DEMO_MODE=1` var: no sign-in anywhere, a banner "Demo: fake data", seeded fake data.
+- `npm run demo`: applies D1 migrations to a local database, seeds `scripts/seed.sql` (or a seed
+  script) with ~60 days of fake data, starts `wrangler dev` with `DEMO_MODE=1` on port 8787, prints
+  the dashboard, console and MCP URLs. Needs no Cloudflare account. Re-runnable.
+- Hosted demo (later, John approves the public deploy): same, cron re-seeds daily.
+
+## Data (D1, metric units stored; display per `settings.units`)
+
+Times: `TEXT` local `YYYY-MM-DDTHH:MM` in the user's time zone (`settings.timezone`, default `UTC`);
+dates `YYYY-MM-DD`. Every logged row has `entry_id` (idempotency key, generated if absent; a retry
+with the same `entry_id` returns the existing rows and writes nothing).
+
+- `settings(key PK, value)`: timezone, units (`metric`|`imperial`), ingest_token_hash.
+- `meals(id, entry_id, logged_at, meal_type, description, kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg, notes, created_at)`
+- `goals(id, metric, target, since)` — metric in kcal/protein/carbs/fat/fiber/sugar/sodium/weight/steps/sleep; latest `since` <= day applies.
+- `routines(id, name UNIQUE, notes)`; `routine_items(id, routine_id, ord, exercise, sets, rep_min, rep_max, target_kg, target_rpe, rest_s, notes)`
+- `workout_sets(id, entry_id, date, routine, exercise, set_no, set_type, weight_kg, reps, rpe, duration_s, distance_m, notes, created_at)`
+- `body_readings(id, entry_id, measured_at, weight_kg, body_fat_pct, systolic, diastolic, pulse, source)`
+- `daily_metrics(date PK, steps, active_kcal, resting_hr, hrv_ms, sleep_h, deep_h, rem_h, light_h, awake_h, bed_time, wake_time, weight_kg, body_fat_pct, vo2max, source, updated_at)`
+- `med_protocol(id, name, dose, unit, schedule, days, start, end, notes)`
+- `med_log(id, entry_id, taken_at, name, dose, unit, notes)`
+- `bloodwork(id, entry_id, date, marker, value, value_text, unit, ref_low, ref_high, lab, grp)`
+- `ingest_log(id, received_at, source, records, error)`
+
+## MCP tools (v1)
+
+Server `instructions` explain units, time zone, idempotency and "the agent estimates macros".
+All tools read/write D1 only. Weights accept `unit` (`kg`|`lb`), default from settings.
+
+- Settings: `get_settings`, `set_settings`
+- Nutrition: `log_meal`, `get_meals`, `get_nutrition_summary`, `set_goal`, `get_goals`
+- Workouts: `create_routine` (upsert by name), `get_routines`, `delete_routine`, `log_workout`
+  (many sets per call), `get_workouts`, `get_exercise_history` (best sets, last session per exercise)
+- Body: `log_body_reading`, `get_body_readings`, `get_daily_metrics`
+- Meds: `get_med_protocol`, `update_med_protocol`, `log_medication`, `get_med_log`
+- Bloodwork: `log_bloodwork` (many markers per call), `get_bloodwork`
+- Corrections: `update_entry`, `delete_entry` (by kind + entry_id)
+
+Duplicate guard: same meal/medication/workout content within 2 h without `entry_id` returns
+`possible_duplicate` (nothing written) unless `force: true`.
+
+## Wearable ingest
+
+- Apple Health: Health Auto Export "REST API" automation JSON (`data.metrics[]` with `name`,
+  `units`, `data[]`; also `data.workouts[]`). Map step_count, active_energy, resting_heart_rate,
+  heart_rate_variability, sleep_analysis, weight_body_mass, body_fat_percentage, blood_pressure,
+  vo2_max into `daily_metrics` / `body_readings`. Units converted. Unknown metrics ignored, counted.
+- Health Connect: the JSON posted by `mcnaveen/health-connect-webhook` (verify its format from
+  the repo source). Same mapping.
+- Upsert by date (daily) or by source timestamp (readings); idempotent on resend. Body ≤ 5 MB.
+- Fixtures under `checks/fixtures/` written from the published formats (no real data).
+
+## Agent guidance (ships in repo)
+
+- `skills/open-health/SKILL.md` (Agent Skills format): when to call which tool, estimating macros,
+  confirming before deletes.
+- `AGENTS.md`: same, for other agents; plus how to connect each client (Claude, ChatGPT, Cursor,
+  Claude Code, Claude Desktop via URL).
+
+## Free-tier budget
+
+Workers Free: 10 ms CPU per request, 50 subrequests. D1 via binding. Keep tool handlers to a few
+queries (use `db.batch`). Ingest parses in one pass and writes with `db.batch`.

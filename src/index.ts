@@ -1,7 +1,9 @@
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
+import { consolePage, consoleRpc } from "./console";
 import { dashboard } from "./dashboard";
+import { exportData, settingsPage } from "./settings";
 import { defaultHandler, isDemo, isLocal, isOwner, localBypass, signin, signout } from "./auth";
 import { DEMO_DEFAULTS, demoSeed, localNow } from "./demo-seed.js";
 import { registerTools } from "./tools";
@@ -52,11 +54,17 @@ export default {
 		// Demo mode skips all auth; LOCAL_NO_AUTH=1 skips it for localhost requests only.
 		if (path === "/mcp" && (isDemo(env) || localBypass(env, url))) return mcpHandler(request, env, ctx);
 
+		const page = { demo: isDemo(env), signOut: !isDemo(env) && !localBypass(env, url) };
 		if (path === "/") {
 			if (!(await isOwner(env, request))) return Response.redirect(`${url.origin}/signin`, 302);
 			if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
-			return dashboard(env, url, { demo: isDemo(env), signOut: !isDemo(env) && !localBypass(env, url) });
+			return dashboard(env, url, page);
 		}
+		// Web MCP console: its RPC runs the same mcpHandler in-process (owner + same-origin only, src/console.ts).
+		if (path === "/console") return consolePage(request, env, page);
+		if (path === "/console/rpc") return consoleRpc(request, env, ctx, mcpHandler);
+		if (path === "/settings") return settingsPage(request, env, page);
+		if (path === "/export") return exportData(request, env);
 
 		return providerFor(url).fetch(request, env, ctx);
 	},

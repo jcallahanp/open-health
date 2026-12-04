@@ -14,8 +14,9 @@ case "$CHUNK" in
   4) CHECKS="typecheck migration4 meds" ;;
   5) CHECKS="typecheck seed" ;;
   6) CHECKS="typecheck seedmorning dashboard" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard" ;;
-  *) echo "usage: $0 <1|2|3|4|5|6|all>"; exit 2 ;;
+  7) CHECKS="typecheck console" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console" ;;
+  *) echo "usage: $0 <1|2|3|4|5|6|7|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
 
@@ -414,6 +415,38 @@ check_dashboard() {
   q=$(grep -cE 'FROM (workout_sets|body_readings|med_log) WHERE [a-z_]+ >= \? ORDER BY [a-z_]+ DESC, id DESC LIMIT' src/dashboard.ts)
   if [ "$q" = 3 ]; then pass dashboard_caps "workout sets, body readings and med log read newest first under their LIMIT (a cap drops the oldest rows)"
   else fail dashboard_caps "newest-first capped queries: $q of 3"; fi
+}
+
+check_console() {
+  # 1. Normal auth, empty DB: owner-only, same-origin, content-type, method allow-list, size; tools; settings; token; export.
+  AUTH_UP=""
+  start_dev console-auth || { fail console "wrangler dev did not start ($TMP/console-auth-dev.log)"; return; }
+  local ck out
+  ck=$(curl -s -o /dev/null -D - -X POST "$BASE/signin" -H "Origin: $BASE" --data-urlencode "passphrase=$PASSPHRASE" \
+    | sed -n 's/^set-cookie: *\(__Host-oh_session=[^;]*\).*/\1/Ip' | tr -d '\r')
+  [ -n "$ck" ] || { fail console "sign-in gave no cookie"; stop_dev; return; }
+  out=$(EXPECTED_TOOLS="$EXPECTED_TOOLS" node checks/chunk7.mjs "$BASE" auth "$ck" "$TMP/state-console-auth" 2>&1) || FAILED=1
+  echo "$out"
+  stop_dev
+
+  # 2. Demo (seeded): console open without sign-in, settings read-only, export of every table.
+  local persist="$TMP/state-console-demo"
+  CI=1 npx wrangler d1 migrations apply DB --local --persist-to "$persist" >"$TMP/console-demo-migrate.log" 2>&1 || { fail console_demo "migrations failed"; return; }
+  node scripts/seed.mjs --persist-to "$persist" >"$TMP/console-demo-seed.log" 2>&1 || { fail console_demo "seed failed"; return; }
+  PORT=$(free_port); BASE="http://localhost:$PORT"
+  setsid bash -c 'echo $$ > "$0"; exec "$@"' "$TMP/pgid" \
+    npx wrangler dev --infer-origin-from-routes=false --ip 127.0.0.1 --port "$PORT" --persist-to "$persist" --var DEMO_MODE:1 >"$TMP/console-demo-dev.log" 2>&1 &
+  sleep 1; DEV_PGID=$(cat "$TMP/pgid")
+  for _ in $(seq 1 120); do curl -s -m 5 -o /dev/null "$BASE/healthz" && break; sleep 1; done
+  out=$(EXPECTED_TOOLS="$EXPECTED_TOOLS" node checks/chunk7.mjs "$BASE" demo 2>&1) || FAILED=1
+  echo "$out"
+  stop_dev
+
+  # 3. Screenshots reviewed by the builder exist.
+  local missing="" f
+  for f in console-1440 console-390 settings-1440 settings-390; do [ -s "docs/screenshots/$f.png" ] || missing="$missing $f"; done
+  if [ -z "$missing" ]; then pass console_screens "docs/screenshots/console-{1440,390}.png and settings-{1440,390}.png present"
+  else fail console_screens "missing:$missing"; fi
 }
 
 check_secrets() {

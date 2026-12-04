@@ -63,7 +63,7 @@ Times: `TEXT` local `YYYY-MM-DDTHH:MM` in the user's time zone (`settings.timezo
 dates `YYYY-MM-DD`. Every logged row has `entry_id` (idempotency key, generated if absent; a retry
 with the same `entry_id` returns the existing rows and writes nothing).
 
-- `settings(key PK, value)`: timezone, units (`metric`|`imperial`), ingest_token_hash.
+- `settings(key PK, value)`: timezone, units (`metric`|`imperial`), ingest_token_hash, ingest_token_created (export leaves out the hash).
 - `meals(id, entry_id, logged_at, meal_type, description, kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg, notes, created_at)`
 - `goals(id, metric, target, since)` — metric in kcal/protein/carbs/fat/fiber/sugar/sodium/weight/steps/sleep; latest `since` <= day applies.
 - `routines(id, name UNIQUE, notes)`; `routine_items(id, routine_id, ord, exercise, sets, rep_min, rep_max, target_kg, target_rpe, rest_s, notes, duration_s)` (duration_s added in migration 0003: timed items, plank 3 x 60 s)
@@ -143,6 +143,15 @@ per session), Weight + blood pressure, Meds (today, 7-day dots, adherence %), Bl
 trend). One `db.batch` per render (header `server-timing: d1;desc="1 batch, N statements"`); logic reused from the
 tool modules. Next routine = what followed the latest run of routines last time; a training day = that weekday
 trained in 2+ of the last 4 weeks. All stored text escaped.
+
+## Console, settings, export (chunk 7)
+
+- Owner pages share one header (src/layout.ts): brand, Dashboard | Console | Settings, sign out. Signed out -> `/signin?next=`
+  (fixed list: console, settings) which returns there.
+- `/console/rpc`: owner + same-origin, `application/json`, <= 64 KB, one message, only initialize,
+  notifications/initialized, tools/list, tools/call; run in-process by the same MCP handler as `/mcp`.
+- `/settings` posts (same-origin, form content types): save time zone + units; generate/rotate ingest token (shown once,
+  SHA-256 stored). Demo: read-only (403). `/export`: JSON of every table (attachment), `?format=csv&table=` from a fixed list.
 
 ## Free-tier budget
 

@@ -176,9 +176,16 @@ export const defaultHandler = {
 
 // --- /signin and /signout (browser session) ---
 
+// Where sign-in returns to: ?next= names an owner page from a fixed list (never a free URL: no open redirect).
+const NEXT: Record<string, string> = { console: "/console", settings: "/settings", export: "/settings" };
+const nextPage = (request: Request) => NEXT[new URL(request.url).searchParams.get("next") ?? ""] ?? "/";
+// The redirect for a signed-out request to an owner page.
+export const toSignin = (url: URL, next?: string) =>
+	new Response(null, { status: 302, headers: { location: `${url.origin}/signin${next ? `?next=${next}` : ""}`, ...noStore } });
+
 export async function signin(request: Request, env: Env) {
 	const page = (error = "", status = 200) => passphraseForm("Sign in", "Enter your open-health passphrase.", "Sign in", error, status);
-	if (isDemo(env)) return new Response(null, { status: 302, headers: { location: "/", ...noStore } });
+	if (isDemo(env)) return new Response(null, { status: 302, headers: { location: nextPage(request), ...noStore } });
 	if (request.method === "GET") return page();
 	if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
 	if (!sameOrigin(request)) return new Response("Forbidden: cross-site form post.", { status: 403, headers: noStore });
@@ -187,7 +194,7 @@ export async function signin(request: Request, env: Env) {
 	if (ok !== "ok") return ok;
 	const payload = b64url(enc.encode(JSON.stringify({ e: Math.floor(Date.now() / 1000) + DAYS * 86400 })));
 	const sig = b64url(await crypto.subtle.sign("HMAC", await sessionKey(env), signed(payload)));
-	return new Response(null, { status: 303, headers: { location: "/", "set-cookie": setCookie(`${payload}.${sig}`, DAYS * 86400), ...noStore } });
+	return new Response(null, { status: 303, headers: { location: nextPage(request), "set-cookie": setCookie(`${payload}.${sig}`, DAYS * 86400), ...noStore } });
 }
 
 // GET shows a button; only a same-origin POST clears the session (no sign-out by link or image).

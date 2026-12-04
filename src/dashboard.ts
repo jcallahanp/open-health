@@ -2,6 +2,7 @@
 // One D1 batch per render (all statements in one round trip); the numbers reuse the tool modules' logic
 // (goalsOn, dueOn/inEffect/anchorOf, flagOf, epley/setText). Every stored text is escaped with esc().
 import { esc, noFrame, noStore } from "./auth";
+import { TOPBAR_CSS, topbar } from "./layout";
 import { flagOf } from "./bloodwork";
 import { anchorOf, byName, dueOn, inEffect, lc } from "./meds";
 import { goalsOn, type GoalRow } from "./nutrition";
@@ -156,13 +157,12 @@ export async function dashboard(env: Env, url: URL, o: { demo: boolean; signOut:
 	const nav = RANGES.map(([k, label]) => `<a href="/?range=${k}"${k === range ? ' aria-current="page"' : ""}>${label}</a>`).join("");
 	const sources = lastData(ctx);
 
-	const body = `${o.demo ? `<div class="demo" role="note"><strong>Demo: fake data.</strong> Generated sample data; it resets daily. No sign-in needed.</div>` : ""}
+	const body = `${topbar("dashboard", o)}
 <div class="wrap"><div class="shell">
 <aside>
-<div class="brand"><span class="logo" aria-hidden="true">oh</span><div><div class="bn">open-health</div><div class="bs">Your health log</div></div></div>
 ${parts.today}
 <section class="side-sec"><div class="sh">Latest data</div>${sources}</section>
-<section class="side-sec foot"><div class="sh">Connect your AI</div><div class="mono">${e(url.origin)}/mcp</div>${o.signOut ? `<a href="/signout">Sign out</a>` : ""}</section>
+<section class="side-sec foot"><div class="sh">Connect your AI</div><div class="mono">${e(url.origin)}/mcp</div><a href="/settings#connect">How to connect</a></section>
 </aside>
 <main>
 <div class="top"><div><h1>${greet}</h1><div class="sub">${e(longDate(today))} · ${e(W.note)}</div></div>
@@ -557,14 +557,11 @@ const CSS = `*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#121418;color:${C.text};font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.35}
 a{color:#ff8f9c}.num{font-variant-numeric:tabular-nums}
 h1,h2{margin:0}ul{margin:0;padding:0;list-style:none}
-.demo{background:#3a2a10;color:#f8dca6;text-align:center;padding:8px 16px;font-size:13px}
-.wrap{padding:24px 16px 48px}
+${TOPBAR_CSS}
+.wrap{padding:16px 16px 48px}
 .shell{max-width:1440px;margin:0 auto;background:#1a1d22;border-radius:28px;display:flex;flex-wrap:wrap;overflow:hidden}
 aside{flex:1 1 260px;max-width:100%;background:#16181c;padding:28px 20px;display:flex;flex-direction:column;gap:24px}
 main{flex:999 1 720px;min-width:0;padding:28px;display:flex;flex-direction:column;gap:20px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:44px;height:44px;border-radius:50%;border:3px solid ${C.accent};display:grid;place-items:center;font-weight:700;background:#23272e}
-.bn{font-size:17px;font-weight:700}.bs{font-size:12px;color:${C.muted}}
 .side-sec{display:flex;flex-direction:column;gap:8px}.side-sec.foot{margin-top:auto}
 .sh{display:flex;justify-content:space-between;font-size:13px;color:${C.muted}}
 .tasks{display:flex;flex-direction:column;gap:8px}
@@ -620,7 +617,7 @@ h2{font-size:12px;font-weight:600;letter-spacing:.06em;color:${C.muted};text-tra
 .bwp{grid-column:1/-1;background:#1d2026;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .empty{font-size:13px;color:${C.muted};background:#1d2026;border-radius:12px;padding:14px}
 @media (max-width:1180px){.s4,.s8{grid-column:span 12}}
-@media (max-width:640px){.wrap{padding:0}.shell{border-radius:0}main{padding:20px 16px}aside{padding:20px 16px}.cols{grid-template-columns:minmax(0,1fr)}.row.r4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{width:100%}.seg a{flex:1;padding:0 6px}h1{font-size:24px}.card{padding:16px}.st .v{font-size:22px}.side-sec.foot{margin-top:0}}`;
+@media (max-width:640px){.wrap{padding:14px 0 0}.shell{border-radius:0}main{padding:20px 16px}aside{padding:20px 16px}.cols{grid-template-columns:minmax(0,1fr)}.row.r4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{width:100%}.seg a{flex:1;padding:0 6px}h1{font-size:24px}.card{padding:16px}.st .v{font-size:22px}.side-sec.foot{margin-top:0}}`;
 
 // Bloodwork: a marker tile opens its trend panel (one at a time), moved into the grid right after the tapped tile's row.
 const SCRIPT = `document.querySelectorAll(".mk-t").forEach(function(b){b.addEventListener("click",function(){var open=b.getAttribute("aria-expanded")==="true";document.querySelectorAll(".mk-t").forEach(function(x){x.setAttribute("aria-expanded","false");document.getElementById(x.dataset.panel).hidden=true});if(!open){b.setAttribute("aria-expanded","true");var p=document.getElementById(b.dataset.panel),end=b;document.querySelectorAll(".mk-t").forEach(function(x){if(x.offsetTop===b.offsetTop)end=x});end.after(p);p.hidden=false;p.scrollIntoView({block:"nearest",behavior:"smooth"})}})});`;

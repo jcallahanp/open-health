@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 9 (agent guidance + README); independent UI re-audit for 8b running.
+**Now:** chunk 9 checker (stranger test) + 8b fix R1 (summary chevrons) running.
 
 ## Waiting on John
 

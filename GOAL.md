@@ -90,6 +90,7 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
   HAE samples keyed by timestamp without source (latest export authoritative), HAE sleep segments stored and nights
   rebuilt by time; body streamed with a 5 MB cap. Guide: HAE date range Default; HC steps/active calories 15-min buckets
   with "Count overlapping apps once".
+- 2026-12-04: dark-only UI. No light mode (John).
 
 ## Open questions
 

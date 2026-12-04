@@ -41,7 +41,7 @@ export function localTime(tz: string, ms = Date.now()) {
 export const localToday = (tz: string) => localTime(tz).slice(0, 10);
 export const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
-const realDate = (d: string) => {
+export const realDate = (d: string) => {
 	const t = Date.parse(`${d}T00:00:00Z`);
 	return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === d;
 };
@@ -66,7 +66,17 @@ export function entryTime(s: string | undefined, field: string, tz: string): { o
 // Upper bound (exclusive) for local times on or before date d: 'YYYY-MM-DDT..' sorts below 'YYYY-MM-DDU'.
 export const endOf = (d: string) => `${d}U`;
 
-export const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD");
+// A calendar date YYYY-MM-DD; impossible dates (2026-02-30, 2026-13-01) are refused by the schema.
+export const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD.")
+	.refine(realDate, "Not a real calendar date (e.g. 2026-02-30 does not exist). Use YYYY-MM-DD.").describe("YYYY-MM-DD");
+// A date for a new or corrected entry: a real date, not after today (local).
+export function entryDate(d: string | undefined, field: string, tz: string): { ok: string } | { error: string } {
+	const today = localToday(tz);
+	if (d === undefined) return { ok: today };
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !realDate(d)) return { error: `${field} '${d}' is not a real date. Use YYYY-MM-DD.` };
+	if (d > today) return { error: `${field} ${d} is in the future (today is ${today} in ${tz}). Log things when they happened.` };
+	return { ok: d };
+}
 // Date range (inclusive) with defaults; an error text when it is not usable.
 export function range(start: string | undefined, end: string | undefined, tz: string, defaultDays: number, maxDays = 366) {
 	const e = end ?? localToday(tz), s = start ?? addDays(e, -(defaultDays - 1));
@@ -102,12 +112,13 @@ export const minutesApart = (a: string, b: string) => Math.abs(Date.parse(`${a}:
 
 export type Field = {
 	col: string; // column in the table
-	type: "text" | "number" | "int" | "time" | "enum";
+	type: "text" | "number" | "int" | "time" | "date" | "enum";
 	values?: readonly string[]; // enum
 	min?: number; // number/int bounds (kg for weight fields)
 	max?: number;
 	required?: boolean; // cannot be cleared with null or ""
 	weight?: boolean; // a weight: given in `unit` (kg|lb), stored kg
+	perRow?: boolean; // multi-row kinds: a value of one row (a set), changed only when the selection is one row
 	about?: string; // shown in the tool description
 };
 export type Kind = {
@@ -118,6 +129,8 @@ export type Kind = {
 	check?: (row: Record<string, any>) => string | null;
 	// Warnings for a row that is stored but looks odd.
 	warn?: (row: Record<string, any>) => string[];
+	// Multi-row kinds (workout): update_entry/delete_entry may narrow an entry to rows by exercise and set_no.
+	multiRow?: boolean;
 	// A stored row as the tools return it.
 	show: (row: Record<string, any>, unit: "kg" | "lb") => Record<string, unknown>;
 };
@@ -136,6 +149,11 @@ export function cleanValue(name: string, f: Field, v: unknown, unit: "kg" | "lb"
 			if (typeof v !== "string") return { error: `${name} must be a local time YYYY-MM-DDTHH:MM.` };
 			const t = entryTime(v, name, tz);
 			return "error" in t ? t : { ok: t.ok };
+		}
+		case "date": {
+			if (typeof v !== "string") return { error: `${name} must be a date YYYY-MM-DD.` };
+			const d = entryDate(v, name, tz);
+			return "error" in d ? d : { ok: d.ok };
 		}
 		case "number":
 		case "int": {

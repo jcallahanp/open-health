@@ -79,7 +79,8 @@ All tools read/write D1 only. Weights accept `unit` (`kg`|`lb`), default from se
 - Body: `log_body_reading`, `get_body_readings`, `get_daily_metrics`
 - Meds: `get_med_protocol`, `update_med_protocol`, `log_medication`, `get_med_log`
 - Bloodwork: `log_bloodwork` (many markers per call), `get_bloodwork`
-- Corrections: `update_entry`, `delete_entry` (by kind + entry_id)
+- Corrections: `update_entry`, `delete_entry` (by kind + entry_id). A workout entry holds many sets:
+  `exercise` (+ `set_no`) narrows it to some sets; set fields (weight, reps, rpe, ...) change one set only.
 
 Duplicate guard: same meal/medication/workout/body reading content within 2 h without `entry_id` returns
 `possible_duplicate` (nothing written) unless `force: true`.

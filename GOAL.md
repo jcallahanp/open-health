@@ -59,6 +59,9 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
 - 2026-12-04 (chunk 2): `body_readings` gets `created_at` (migration 0002) so the 2-hour duplicate
   guard works for body readings like the other logged tables. docs/DESIGN.md updated.
 
+- 2026-12-04 (chunk 3): update_entry/delete_entry take optional `exercise` and `set_no` for kind `workout`
+  (one entry = many sets), so a single set can be fixed or removed. docs/DESIGN.md updated.
+
 ## Open questions
 
 - None blocking.

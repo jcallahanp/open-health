@@ -10,10 +10,11 @@ CHUNK=${1:-}
 case "$CHUNK" in
   1) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets" ;;
   2) CHECKS="typecheck tools" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools" ;;
-  *) echo "usage: $0 <1|2|all>"; exit 2 ;;
+  3) CHECKS="typecheck workouts" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts" ;;
+  *) echo "usage: $0 <1|2|3|all>"; exit 2 ;;
 esac
-EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry"
+EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history"
 
 FAILED=0
 pass() { echo "PASS $1: $2"; }
@@ -249,6 +250,19 @@ check_tools() {
   else fail tools "tools/list got '$names', want '$want_tools'"; fi
   # One PASS/FAIL line per round-trip group (fake data only).
   out=$(node checks/chunk2.mjs "$BASE" 2>&1) || FAILED=1
+  echo "$out"
+  stop_dev
+}
+
+check_workouts() {
+  AUTH_UP=""
+  start_dev workouts --var LOCAL_NO_AUTH:1 || { fail workouts "wrangler dev did not start ($TMP/workouts-dev.log)"; return; }
+  local names out
+  names=$(tool_names "$BASE/mcp")
+  if [ "$names" = "$want_tools" ]; then pass workouts "tools/list exactly: $names"
+  else fail workouts "tools/list got '$names', want '$want_tools'"; fi
+  # One PASS/FAIL line per round-trip group (fake data only).
+  out=$(node checks/chunk3.mjs "$BASE" 2>&1) || FAILED=1
   echo "$out"
   stop_dev
 }

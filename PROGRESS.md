@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 5 (seed data).
+**Now:** chunk 6 (dashboard).
 
 ## Waiting on John
 
@@ -32,3 +32,4 @@
 - 2026-12-04: chunk 4 recheck fix: restart of a plan stopped before it began = open-ended row from start, also on the plan's own start day (cancelled rows ignored and deleted); bloodwork marker lookup in chunks of 100 (150+ markers work); migration 0004 marks old stopped/cancelled rows stopped. 4 new checks (incl. migration4 via node:sqlite); `checks/run.sh all`: 52/52 PASS.
 - 2026-12-04: chunk 4 checks 1 PASS (3 defects), fix, recheck FAIL (3), fix, third check: all PASS except one taper edge case -> Known issues; chunk 4 marked Done.
 - 2026-12-04: chunk 5 built: src/demo-seed.js (plain JS, deterministic fake persona, 60 days ending today in America/New_York, imperial; every table; wipes first) + scripts/seed.mjs (local only, --remote refused; DEMO_TZ/DEMO_UNITS) used by npm run demo; demo cron re-seeds once a day when DEMO_MODE=1; package type module. `checks/run.sh 5`: 8/8 PASS; `all`: 59/59 PASS.
+- 2026-12-04: chunk 5 checker PASS (fresh clone: install 35s, demo ready 17s). Seed follow-ups folded into chunk 6: morning events before wake time; demo must use its own persist dir; change values that match the health-mcp mockup.

@@ -13,9 +13,7 @@
 
 ## Known issues (fix in chunk 10)
 
-- Ingest, phone time-zone change: HC daily rows overlap-merge into one span and a day left with no rows keeps its stale total (src/ingest.ts:382-385, 501-507); HAE day buckets re-sent after a zone change double count (src/ingest.ts:229,253). Likely fix: key day aggregates by vendor-local date, recompute days with no rows to empty.
-- Ingest, re-staged night that moves (23:00-07:00 -> 22:30-06:30) keeps old edges outside the new export (src/ingest.ts:335): a new sleep export for a night should replace that whole night's segments.
-- Migration 0007 doesn't recompute stored daily totals; old HC records with ids lack times.
+- None open (ingest items fixed in chunk 10b).
 
 ## Log
 
@@ -50,3 +48,4 @@
 - 2026-12-04: chunk 8b fix round 2: shared <summary> chevron in layout.ts (R1 Major); browser time zone prompt on dashboard + settings (one tap, never silent); rotate confirm opens in place, ?rotate=1 replaced in history (Back never re-asks, focus on Rotate); no chart with <2 points / no values (short line instead); Today rows = links + text status; desktop cards in two column stacks (no hole above Lifts); ChatGPT/Claude connect steps = AGENTS.md. Shots fix2-*.png, recheck report "Fix round 2": SHIP. `checks/run.sh all`: 113 PASS, exit 0.
 - 2026-12-04: 8b fix round 2 (774d289): SHIP, 113 PASS. Chunk 10 split into 10a/10b/10c. Orchestrator note: commit only named files while a builder runs (527c06e swept up WIP).
 - 2026-12-04: chunk 10a built: entry_id contract (omit on first send, reuse the returned id only to retry; ENTRY_ID_RULE in all 5 log_* descriptions, instructions, AGENTS.md, SKILL.md; log_bloodwork has no force); demo.sh URLs (/, /console, /settings, /mcp) after Ready, busy-port PORT hint, migration summary line, README port + harmless-warnings note; meds taper keeps a planned stop (reply changed), row before the first = created, later stop moves a planned stop (stop moved); README export wording; seed created_at real UTC (+ seed --print no longer truncated at 64 KB). New checks fixes10a (checks/chunk10a.mjs) + demo_friction (all but dup_guard FAIL on ef3d55b). `checks/run.sh all`: 120 PASS, exit 0.
+- 2026-12-04: chunk 10b built: ingest known issues fixed at the root. HC "Daily" totals keyed by phone-local date + zone (a NY resend replaces the LA day; days of different dates never merge; emptied days cleared, not stale); HAE all-midnight metrics = day buckets keyed `day:<date>` (zone change 5000+7000 -> 7000; day bucket and timed rows of a date replace each other); sleep export deletes every stored segment it overlaps and its night replaces the stored one (moved night 8 h to 06:30, not 8.5 h to 07:00); timeless pre-0007 HC records replaced by a full-day total; migration 0008 rebuilds daily totals. New checks ingest_hc_zone_change, ingest_hae_day_buckets, ingest_sleep_moved, ingest_hc_timeless, migration8 (all FAIL on fdeeac0). `checks/run.sh all`: 125 PASS; 2 FAIL (med_taper_repeat, med_change_on_stop_day) are from uncommitted chunk10a.mjs/meds.ts WIP of another session, not in this commit.

@@ -19,8 +19,9 @@ case "$CHUNK" in
   8b) CHECKS="typecheck uiaudit dashboard console" ;;
   9) CHECKS="typecheck guide demo" ;;
   10a) CHECKS="typecheck fixes10a demo guide meds seed" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 ingest uiaudit guide fixes10a" ;;
-  *) echo "usage: $0 <1|2|3|4|5|6|7|8|8b|9|10a|all>"; exit 2 ;;
+  10b) CHECKS="typecheck migration7 migration8 ingest" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 migration8 ingest uiaudit guide fixes10a" ;;
+  *) echo "usage: $0 <1|2|3|4|5|6|7|8|8b|9|10a|10b|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
 
@@ -313,6 +314,11 @@ check_migration4() {
 check_migration7() {
   # Migration 0007 on old ingest_samples keys (in-memory SQLite, fake rows): epoch spans, start:end keys.
   node --no-warnings checks/migration7.mjs || FAILED=1
+}
+
+check_migration8() {
+  # Migration 0008 (chunk 10b): daily totals rebuilt from ingest_samples after 0007 folded doubled rows (in-memory SQLite, fake rows).
+  node --no-warnings checks/migration8.mjs || FAILED=1
 }
 
 check_meds() {

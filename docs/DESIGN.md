@@ -84,7 +84,7 @@ to retry that same call.
   added in migration 0003). One lab report = one entry_id over one row per marker; value_text as printed (`<5`), value
   its number.
 - `ingest_log(id, received_at, source, records, error, ignored)` (ignored added in migration 0005)
-- `ingest_samples(source, kind, key, date, value, start_ms, end_ms)` (migrations 0005, 0006, 0007): wearable records behind the daily sums/averages; see Wearable ingest.
+- `ingest_samples(source, kind, key, date, value, start_ms, end_ms)` (migrations 0005, 0006, 0007, 0008): wearable records behind the daily sums/averages; see Wearable ingest.
 
 ## MCP tools (v1)
 
@@ -108,8 +108,9 @@ All tools read/write D1 only. Weights accept `unit` (`kg`|`lb`), default from se
   today when it started today), deletes rows planned after today and refuses an end before a row that already started;
   a stopped medication stays listed as stopped. A later call restarts it: a new open-ended row from start (end only when
   given), or the stopped row reopened when the restart falls inside it; a cancelled plan row (end = start - 1) is deleted.
-  A dose/schedule change (or notes) dated before a planned stop's last day keeps the stop (taper): the new row ends on
-  that day with stopped = 1, reply `changed`. A row added before the first row is `created`. A stop with a later end
+  A call dated inside a stopped row (on or before its last day) follows one rule, by what it gives: dose/schedule/notes
+  without end keeps the stop (taper): the new row ends on that day with stopped = 1, reply `changed` (same values again:
+  `unchanged`; dated on the last day: a one-day row); only name/start, or an end, reopens the row (`restarted`). A row added before the first row is `created`. A stop with a later end
   over a planned stop (last day today or later) moves it (`stop moved`); a stop already past stays `already_stopped`.
   Bloodwork marker-name lookups bind at most 100 parameters per query (D1 limit). log_medication on a paused day logs with a warning. get_med_log adherence per day: due
   (times_per_day on scheduled days), taken, missed (past days), left (today); adherence_pct = taken / (taken + missed).
@@ -139,24 +140,41 @@ concurrent calls never share a number.
   records. Both apps send only what is new since their last sync, so each vendor record is kept in `ingest_samples`
   (migration 0005; `start_ms`/`end_ms` span columns in 0006) and the touched days are rebuilt from all their records.
   Only the columns the payload carries are written (`COALESCE`), so a hand-typed value is replaced only by a vendor value
-  that is present. `daily_metrics.source` = last writer. Keying rules (migration 0007 re-keys older rows):
+  that is present. `daily_metrics.source` = last writer. A day whose last record of a metric was replaced (e.g. by a
+  day total dated another day) is cleared for that metric, not left stale. Keying rules (migration 0007 re-keys older
+  rows, 0008 rebuilds the daily totals from the re-keyed rows); general rule: every sample is identified by (source,
+  metric, start, end), except day aggregates (by the vendor-local date as sent) and sleep (by night); the newer export
+  wins; a day's total never exceeds what non-overlapping samples allow.
   - Every vendor sample is identified by (source, kind, start, end) in epoch ms, parsed from the payload's offset, so
     the same sample sent with `Z`, a local offset or after a phone time zone change is one sample. An instant has
     start = end. Stored `key` = `<start_ms>:<end_ms>`; exception: an HC raw record (`metadata.id`) is `id:<id>` (an edit
     is resent with the same id, possibly with other times). The newer export wins for an identical key.
+  - Day aggregates are keyed by the vendor-local calendar date as sent, so a resend for the same date after a phone
+    time zone change (another midnight instant) replaces the day. HAE: a metric whose entries are all at 00:00:00 as
+    written is day buckets, key `day:<date>`; a date sent as a day bucket replaces that date's timed rows of the metric
+    and timed samples replace its day bucket (changing the time grouping never counts a day twice). HC "Daily" totals
+    (no `metadata.id`, longer than 15 min, inside one phone day and touching its midnight; phone day = the date and
+    offset as written, or for `Z` times the payload's `timezone`): key `day:<date>@<zone>:<start>:<end>`, dated by that
+    date (not the owner's local date of the start). A payload's total for a date first replaces stored totals for that
+    date in another zone; totals of two different dates never replace or merge (each is its phone day's own total, even
+    when a zone change makes the spans overlap by a few hours). Totals of one date in one zone follow the span rules
+    below. Known limit: without a payload `timezone`, a DST-change day's two partial totals (offsets differ) count as
+    different zones and the later replaces the earlier.
   - HC steps / active kcal (raw records, 1/5/15-min buckets, "Daily" totals alike; a day's total starts at local
     midnight or at the app's 48 h window start, issue #72): dated by the local date of the start. A new span N against
     each stored (or earlier in the payload) span E of the same kind and source: N covers E (or equals it) -> E is
     replaced; E covers N -> N is dropped (already counted, e.g. a 5-min bucket inside a stored 15-min one); disjoint ->
     both kept; partial overlap -> one row over both spans with the larger value (the overlap is unknown; exact when
     nothing was walked after the earlier sync). A raw record first replaces its own id. So stored spans never overlap
-    and a day's sum never exceeds what non-overlapping samples allow. The guide recommends 15-min buckets with "Count
+    and a day's sum never exceeds what non-overlapping samples allow. HC raw records stored before migration 0007 have
+    no times: they stay counted, are replaced when their id is resent, and a full-day total for their date replaces them. The guide recommends 15-min buckets with "Count
     overlapping apps once" (HC aggregate, phone + watch counted once).
   - HC resting HR / HRV / VO2 max and all HAE metrics: instants, upserted by key (newer wins). HAE keys leave out the
     source (its text can change between exports, "iPhone" -> "Apple Watch|iPhone", for the same value); several records
     at one timestamp in one export are different sources: summed (steps, active kcal) or averaged (HR, HRV, VO2). The
-    guide recommends date range "Default" (yesterday + today, sent in full each time). HAE sends no end time, so
-    changing the automation's time grouping mid-day can count that day twice (known limit).
+    guide recommends date range "Default" (yesterday + today, sent in full each time). HAE sends no end time; day
+    buckets are told apart from hour buckets by every entry of the metric being at 00:00 (an hourly export always has
+    other hours).
   - Skipped (counted in `ignored.skipped`): times before 2000-01-01 or more than 24 h in the future; an HC span longer
     than 36 h (not a day's total; skipped rather than split, since how it spreads over days is unknown); end before start.
   - Payload names (metric, type, sleep stage) are looked up in Maps: `constructor`, `__proto__` etc. are unknown names.
@@ -164,10 +182,12 @@ concurrent calls never share a number.
   time. Overlapping segments count once: each moment goes to the strongest stage covering it (awake > deep > rem >
   light > asleep > in bed), so a night never exceeds its wall-clock span. The night replaces the stored one when it is
   the same night (same bed time) or longer, so a nap never overwrites it. HAE unsummarized segments are kept in
-  `ingest_samples` (kind `sleep_<stage>`, key `<start>:<end>`). A payload is authoritative for the stretches it covers
-  (its runs: segments with gaps under 2 h): stored segments inside a run are deleted and ones sticking out are cut at
-  the run's edges, so a re-staged night replaces the old staging. Its nights are rebuilt from its segments plus the
-  stored ones within 12 h, so a night sent in two syncs is merged by time and keeps the earlier bed time. HC sends whole
+  `ingest_samples` (kind `sleep_<stage>`, key `<start>:<end>`). A payload is authoritative for the nights it covers
+  (its runs: segments with gaps under 2 h): every stored segment overlapping a run is deleted whole, so a re-staged
+  night replaces the old staging and a night that moved (23:00-07:00 resent as 22:30-06:30) keeps no old edge; that
+  night then replaces the stored night for its date even when shorter. Its nights are rebuilt from its segments plus
+  the stored ones within 12 h that it does not overlap, so a night sent in two syncs is merged by time and keeps the
+  earlier bed time. HC sends whole
   sessions; HAE summarized sends whole nights.
 - Body size: read as a stream with a byte counter; past 5 MB the read is cancelled and 413 returned (also without
   content-length, e.g. chunked).

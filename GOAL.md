@@ -103,6 +103,9 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
   retry the same call (a fresh id per call turned off the duplicate guard). A dose change before a planned stop keeps the
   stop (taper); a later stop end moves a planned stop.
 - 2026-12-04: hosted demo address: a free `*.workers.dev` dev URL for now. John's own health-mcp stays on health.myometric.app untouched. A myometric.app address for open-health may come later (John decides).
+- 2026-12-04: ingest keying (chunk 10b): every sample by (source, metric, start, end), except day aggregates (by the
+  vendor-local date as sent, so a phone time zone change replaces a day instead of adding to it) and sleep (by night:
+  a new export replaces every stored segment it overlaps); newer export wins; migration 0008 rebuilds stored daily totals.
 
 ## Open questions
 

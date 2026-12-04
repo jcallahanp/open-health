@@ -25,7 +25,9 @@ const BOUNDS: Record<SampleKind, [number, number]> = {
 	steps: [0, 100000], active_kcal: [0, 10000], resting_hr: [20, 200], hrv_ms: [1, 400], vo2max: [10, 95],
 };
 type Reading = { weight_kg?: number; body_fat_pct?: number; systolic?: number; diastolic?: number };
-type Night = { date: string; sleep_h: number; deep_h: number | null; rem_h: number | null; light_h: number | null; awake_h: number | null; bed_time: string | null; wake_time: string | null };
+// force: the night was rebuilt from segments that replaced stored ones (a re-sent or re-staged night): it replaces the
+// stored night for its date even when shorter or with another bed time.
+type Night = { date: string; sleep_h: number; deep_h: number | null; rem_h: number | null; light_h: number | null; awake_h: number | null; bed_time: string | null; wake_time: string | null; force?: boolean };
 type Stage = "deep" | "rem" | "light" | "asleep" | "awake" | "inbed";
 type Seg = { start: number; end: number; stage: Stage };
 
@@ -120,19 +122,24 @@ async function tokenOk(env: Env, token: string | null) {
 
 // A stored ingest_samples row: kind, key, date, value, start_ms, end_ms (epoch ms; an instant has start = end).
 // key = "<start_ms>:<end_ms>" (the vendor sample's identity: source, kind, start, end), or "id:<metadata.id>" for a
-// Health Connect raw record (an edit is resent with the same id, possibly with other times).
+// Health Connect raw record (an edit is resent with the same id, possibly with other times), or a day aggregate keyed
+// by the vendor-local date as sent: HAE "day:<date>", HC "day:<date>@<zone>:<start_ms>:<end_ms>" (zone = the phone's
+// time zone or the offset as sent; a day can hold disjoint partial totals, see resolveSpans).
 type Row = [string, string, string, number, number, number];
 const ADDITIVE = new Set<string>(["steps", "active_kcal"]);
 const H = 3600000;
 const MIN_MS = Date.UTC(2000, 0, 1);
 const MAX_SPAN_MS = 36 * H; // a longer HC span is not a day's total: skipped
 const spanKey = (s: number, e: number) => `${s}:${e}`;
+const DAY_KEY = /^day:(\d{4}-\d{2}-\d{2})@(.+):(-?\d+):(-?\d+)$/; // HC day aggregate: date, zone, start, end
 
 class Parsed {
 	samples = new Map<string, Row>(); // kind|key -> row (upserted)
 	same = new Map<string, number>(); // kind|key -> how many records were combined into it (HAE, same timestamp)
 	spans: Row[] = []; // HC steps / active kcal with a span, in payload order (resolved against stored rows in resolveSpans)
 	dels: [string, string, string][] = []; // stored rows to delete: kind, key, date
+	dayOnly: [string, string][] = []; // HAE (kind, date) sent as a day bucket: the date's timed rows are deleted
+	timedOnly: [string, string][] = []; // HAE (kind, date) sent as timed samples: the date's day bucket is deleted
 	segs: Seg[] = []; // HAE sleep segments of this payload (nights built in segmentNights, with the stored ones)
 	readings = new Map<string, Reading>(); // local measured_at -> values (one row per minute)
 	nights = new Map<string, Night>(); // date -> the longest sleep ending that day
@@ -152,10 +159,10 @@ class Parsed {
 	// stored one; "span" = an HC step / energy span, resolved against overlapping spans in resolveSpans.
 	sample(kind: SampleKind, key: string, date: string | null, v: unknown, span: [number, number], how: "replace" | "combine" | "span" = "replace") {
 		const [lo, hi] = BOUNDS[kind];
-		if (!date || typeof v !== "number" || !Number.isFinite(v) || v < lo || v > hi) return this.skip();
+		if (!date || typeof v !== "number" || !Number.isFinite(v) || v < lo || v > hi) { this.skip(); return false; }
 		const row: Row = [kind, key, date, v, span[0], span[1]];
 		this.kinds.add(kind);
-		if (how === "span") { this.spans.push(row); return; }
+		if (how === "span") { this.spans.push(row); return true; }
 		const id = `${kind}|${key}`, had = this.samples.get(id);
 		if (how === "combine" && had) {
 			const n = this.same.get(id) ?? 1;
@@ -163,6 +170,7 @@ class Parsed {
 			this.same.set(id, n + 1);
 		}
 		this.samples.set(id, row);
+		return true;
 	}
 	reading(at: string | null, r: Reading) {
 		const ok = (v: number | undefined, lo: number, hi: number) => v === undefined || (Number.isFinite(v) && v >= lo && v <= hi);
@@ -215,7 +223,7 @@ function nightOf(segs: Seg[], p: Parsed): Night | null {
 
 // "yyyy-MM-dd HH:mm:ss Z" -> { ms, day }; day = the date as written when the time is midnight (a day or hour bucket
 // HAE already grouped on the phone's calendar), else the local date in the owner's time zone.
-function haeTime(v: unknown, p: Parsed): { ms: number; local: string; day: string } | null {
+function haeTime(v: unknown, p: Parsed): { ms: number; local: string; day: string; midnight: boolean } | null {
 	if (typeof v !== "string") return null;
 	const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?\s*(?:([+-])(\d{2}):?(\d{2})|Z)?$/.exec(v.trim());
 	if (!m) return null;
@@ -224,8 +232,8 @@ function haeTime(v: unknown, p: Parsed): { ms: number; local: string; day: strin
 	if (!Number.isFinite(ms) || +mo > 12 || +d > 31 || +hh > 23 || +mi > 59) return null;
 	if (sign) ms -= (sign === "-" ? -1 : 1) * (+oh * 60 + +om) * 60000;
 	if (!inRange(ms)) return null;
-	const local = p.local(ms);
-	return { ms, local, day: hh === "00" && mi === "00" && (ss ?? "00") === "00" ? `${y}-${mo}-${d}` : local.slice(0, 10) };
+	const local = p.local(ms), midnight = hh === "00" && mi === "00" && (ss ?? "00") === "00";
+	return { ms, local, day: midnight ? `${y}-${mo}-${d}` : local.slice(0, 10), midnight };
 }
 
 // Lookups by payload text are Maps, so a name like "constructor" or "__proto__" is just unknown.
@@ -243,14 +251,21 @@ function parseAppleHealth(data: any, p: Parsed) {
 		if (kind) {
 			// Energy may be exported in kJ (iPhone set to kilojoules).
 			const f = kind === "active_kcal" && units === "kj" ? 1 / 4.184 : 1;
-			for (const r of rows) {
+			const times = rows.map((r) => haeTime(r?.date, p));
+			// Every entry at 00:00:00 as written: day buckets (time grouping "Day"), keyed by the date as written, so a
+			// resend after a phone time zone change (another midnight instant) replaces the day instead of adding to it.
+			const daily = times.length > 0 && times.every((t) => t?.midnight);
+			rows.forEach((r, i) => {
 				p.records++;
-				// Keyed by the instant (epoch ms) alone: the source text can change between exports ("iPhone" ->
+				// Otherwise keyed by the instant (epoch ms) alone: the source text can change between exports ("iPhone" ->
 				// "Apple Watch|iPhone") for the same value, so the latest export is authoritative for a timestamp.
-				const t = haeTime(r?.date, p), q = num(r?.qty);
-				if (!t) { p.skip(); continue; }
-				p.sample(kind, spanKey(t.ms, t.ms), t.day, q === undefined ? q : q * f, [t.ms, t.ms], "combine");
-			}
+				const t = times[i], q = num(r?.qty);
+				if (!t) return p.skip();
+				// A date sent as a day bucket and as timed samples never counts both: the newer export's form replaces the other.
+				if (p.sample(kind, daily ? `day:${t.day}` : spanKey(t.ms, t.ms), t.day, q === undefined ? q : q * f, [t.ms, t.ms], "combine")) {
+					(daily ? p.dayOnly : p.timedOnly).push([kind, t.day]);
+				}
+			});
 		} else if (name === "weight_body_mass") {
 			const f = units === "kg" ? 1 : units === "lb" || units === "lbs" ? KG_PER_LB : units === "g" ? 0.001 : NaN;
 			for (const r of rows) {
@@ -307,9 +322,11 @@ function haeSleep(rows: any[], units: string, p: Parsed) {
 
 // Unsummarized sleep segments are kept (ingest_samples kind 'sleep_<stage>', key = start:end ms), so a night sent in
 // two syncs is rebuilt from all its segments. The payload is authoritative for the stretches it covers (its runs:
-// segments with gaps under 2 h): stored segments inside a run are deleted, ones sticking out are cut at the run's
-// edges, so a re-staged night replaces the old staging instead of adding to it. The payload's nights are then rebuilt
-// from its segments plus the remaining stored ones within 12 h; only runs holding a segment of this payload are written.
+// segments with gaps under 2 h): every stored segment overlapping a run is deleted whole (not cut at the run's edges),
+// so a re-staged night replaces the old staging and a night that moved (23:00-07:00 resent as 22:30-06:30) keeps no old
+// edge. Stored segments that only touch or sit near a run (the other part of a night split over two syncs) are kept.
+// The payload's nights are then rebuilt from its segments plus the remaining stored ones within 12 h; only runs holding
+// a segment of this payload are written, and a night that replaced stored segments replaces the stored night.
 const runsOf = <T extends Seg>(segs: T[]) => {
 	const out: T[][] = [];
 	let end = -Infinity;
@@ -327,17 +344,14 @@ async function segmentNights(env: Env, source: Source, p: Parsed) {
 AND kind GLOB 'sleep_*' AND end_ms >= ?4 AND start_ms <= ?5`).bind(source, p.local(lo).slice(0, 10), p.local(hi + 24 * H).slice(0, 10), lo, hi)
 		.all<{ kind: string; key: string; date: string; start_ms: number; end_ms: number }>();
 	const segRow = (s: Seg): Row => [`sleep_${s.stage}`, spanKey(s.start, s.end), p.local(s.end).slice(0, 10), round((s.end - s.start) / H, 4), s.start, s.end];
-	const all = new Map<string, Seg & { mine: boolean }>();
+	const all = new Map<string, Seg & { mine: boolean }>(), replaced: Seg[] = [];
+	const overlaps = (s: number, e: number) => ranges.some(([a, b]) => s < b && e > a);
 	for (const r of results) {
-		const stage = r.kind.slice(6) as Stage;
-		let pieces = [[r.start_ms, r.end_ms]];
-		for (const [a, b] of ranges) pieces = pieces.flatMap(([s, e]) => e <= a || s >= b ? [[s, e]] : [...(s < a ? [[s, a]] : []), ...(e > b ? [[b, e]] : [])]);
-		const cut = pieces.length !== 1 || pieces[0][0] !== r.start_ms || pieces[0][1] !== r.end_ms;
-		if (cut) p.dels.push([r.kind, r.key, r.date]);
-		for (const [s, e] of pieces) {
-			const seg = { start: s, end: e, stage, mine: false };
-			if (cut) { const row = segRow(seg); p.samples.set(`${row[0]}|${row[1]}`, row); }
-			all.set(`${r.kind}|${spanKey(s, e)}`, seg);
+		if (overlaps(r.start_ms, r.end_ms)) {
+			p.dels.push([r.kind, r.key, r.date]);
+			replaced.push({ start: r.start_ms, end: r.end_ms, stage: "asleep" });
+		} else {
+			all.set(`${r.kind}|${r.key}`, { start: r.start_ms, end: r.end_ms, stage: r.kind.slice(6) as Stage, mine: false });
 		}
 	}
 	for (const s of p.segs) {
@@ -346,7 +360,13 @@ AND kind GLOB 'sleep_*' AND end_ms >= ?4 AND start_ms <= ?5`).bind(source, p.loc
 		all.set(`${row[0]}|${row[1]}`, { ...s, mine: true });
 	}
 	// "In Bed" alone says nothing about sleep
-	for (const run of runsOf([...all.values()])) if (run.some((x) => x.mine)) p.night(nightOf(run.filter((x) => x.stage !== "inbed"), p));
+	for (const run of runsOf([...all.values()])) {
+		if (!run.some((x) => x.mine)) continue;
+		const n = nightOf(run.filter((x) => x.stage !== "inbed"), p);
+		const a = Math.min(...run.map((x) => x.start)), b = Math.max(...run.map((x) => x.end));
+		if (n && replaced.some((x) => x.start < b && x.end > a)) n.force = true;
+		p.night(n);
+	}
 }
 
 // HC steps / active kcal spans (raw records, 1/5/15-min buckets, daily totals) against the stored ones of this source,
@@ -354,33 +374,54 @@ AND kind GLOB 'sleep_*' AND end_ms >= ?4 AND start_ms <= ?5`).bind(source, p.loc
 // N covers E (or the same span) -> E is replaced; E covers N -> N is dropped (already counted); partial overlap -> one
 // row over both spans with the larger value (the overlap is unknown). A raw record replaces its own id first. So the
 // kept spans never overlap and a day's sum never exceeds what non-overlapping samples allow.
+// Day aggregates (key "day:<date>@<zone>:..."): a payload's total for a date first replaces the stored totals for that
+// date sent in another zone (phone time zone change: LA-midnight days resent with NY-midnight boundaries). Two days'
+// totals never replace or merge with each other (each is that phone day's own total), even when a zone change makes
+// their spans overlap by a few hours. A full-day total also replaces stored raw records of that date that have no
+// times (stored before migration 0007 gave records spans).
 async function resolveSpans(env: Env, source: Source, p: Parsed) {
 	const lo = Math.min(...p.spans.map((r) => r[4])), hi = Math.max(...p.spans.map((r) => r[5]));
 	const kinds = [...new Set(p.spans.map((r) => r[0]))];
+	const dayDates = [...new Set(p.spans.filter((r) => DAY_KEY.test(r[1])).map((r) => r[2]))];
 	const { results } = await env.DB.prepare(`SELECT kind, key, date, value, start_ms, end_ms FROM ingest_samples WHERE source = ?1
-AND kind IN (SELECT value FROM json_each(?2)) AND date BETWEEN ?3 AND ?4 AND end_ms >= ?5 AND start_ms <= ?6`)
-		.bind(source, JSON.stringify(kinds), p.local(lo - MAX_SPAN_MS).slice(0, 10), p.local(hi + MAX_SPAN_MS).slice(0, 10), lo, hi)
-		.all<{ kind: string; key: string; date: string; value: number; start_ms: number; end_ms: number }>();
-	const stored = new Set<Row>(), sets = new Map<string, Row[]>(kinds.map((k) => [k, []]));
+AND kind IN (SELECT value FROM json_each(?2)) AND date BETWEEN ?3 AND ?4 AND ((end_ms >= ?5 AND start_ms <= ?6) OR date IN (SELECT value FROM json_each(?7)))`)
+		.bind(source, JSON.stringify(kinds), p.local(lo - MAX_SPAN_MS).slice(0, 10), p.local(hi + MAX_SPAN_MS).slice(0, 10), lo, hi, JSON.stringify(dayDates))
+		.all<{ kind: string; key: string; date: string; value: number; start_ms: number | null; end_ms: number | null }>();
+	const stored = new Set<Row>(), sets = new Map<string, Row[]>(kinds.map((k) => [k, []])), timeless: Row[] = [];
 	for (const r of results) {
-		const row: Row = [r.kind, r.key, r.date, r.value, r.start_ms, r.end_ms];
+		const row: Row = [r.kind, r.key, r.date, r.value, r.start_ms ?? NaN, r.end_ms ?? NaN];
+		if (r.start_ms == null || r.end_ms == null) { timeless.push(row); continue; }
 		stored.add(row); sets.get(r.kind)!.push(row);
+	}
+	const drop = (set: Row[], i: number) => { const [e] = set.splice(i, 1); if (stored.has(e)) p.dels.push([e[0], e[1], e[2]]); };
+	// Zone change: this payload's zone for each (kind, date) it sends a day total for replaces the stored totals in another zone.
+	const zones = new Map<string, string>();
+	for (const n of p.spans) { const d = DAY_KEY.exec(n[1]); if (d) zones.set(`${n[0]}|${d[1]}`, d[2]); }
+	for (const [kind, set] of sets) {
+		for (let i = 0; i < set.length; i++) {
+			const d = DAY_KEY.exec(set[i][1]), z = d && zones.get(`${kind}|${d[1]}`);
+			if (z != null && z !== d![2]) drop(set, i--);
+		}
+	}
+	for (const r of timeless) {
+		if (p.spans.some((n) => n[0] === r[0] && n[2] === r[2] && DAY_KEY.test(n[1]) && n[5] - n[4] >= 23 * H)) p.dels.push([r[0], r[1], r[2]]);
 	}
 	// Half-open [start, end); an instant occupies 1 ms.
 	const span = (r: Row) => [r[4], Math.max(r[5], r[4] + 1)];
-	const drop = (set: Row[], i: number) => { const [e] = set.splice(i, 1); if (stored.has(e)) p.dels.push([e[0], e[1], e[2]]); };
 	for (let n of p.spans) {
 		const set = sets.get(n[0])!;
 		if (n[1].startsWith("id:")) { const i = set.findIndex((e) => e[1] === n[1]); if (i >= 0) drop(set, i); }
 		let keep = true;
 		for (let i = 0; i < set.length; i++) {
+			const dn = DAY_KEY.exec(n[1]), de = DAY_KEY.exec(set[i][1]);
+			if (dn && de && dn[1] !== de[1]) continue; // two days' own totals
 			const [es, ee] = span(set[i]), [ns, ne] = span(n);
 			if (ne <= es || ee <= ns) continue;
 			if (ns <= es && ee <= ne) { drop(set, i--); continue; }
 			if (es <= ns && ne <= ee) { keep = false; break; }
-			const e = set[i], s0 = Math.min(n[4], e[4]), e0 = Math.max(n[5], e[5]);
+			const e = set[i], s0 = Math.min(n[4], e[4]), e0 = Math.max(n[5], e[5]), d = dn ?? de;
 			drop(set, i);
-			n = [n[0], spanKey(s0, e0), p.local(s0).slice(0, 10), Math.max(n[3], e[3]), s0, e0];
+			n = [n[0], d ? `day:${d[1]}@${d[2]}:${s0}:${e0}` : spanKey(s0, e0), d ? d[1] : p.local(s0).slice(0, 10), Math.max(n[3], e[3]), s0, e0];
 			i = -1; // the merged span may now overlap rows already passed
 		}
 		if (keep) set.push(n);
@@ -395,7 +436,29 @@ AND kind IN (SELECT value FROM json_each(?2)) AND date BETWEEN ?3 AND ?4 AND end
 function isoTime(v: unknown, p: Parsed) {
 	if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}T/.test(v)) return null;
 	const ms = Date.parse(v);
-	return inRange(ms) ? { ms, local: p.local(ms) } : null;
+	return inRange(ms) ? { ms, local: p.local(ms), text: v } : null;
+}
+
+// A time on the phone's calendar: the date and offset as written when the text carries an offset, else (Z) the date in
+// the payload's `timezone` (the phone's), else in the owner's. midnight = 00:00:00 there.
+const validTz = (tz: unknown) => { try { return typeof tz === "string" && tz !== "" && !!new Intl.DateTimeFormat("en", { timeZone: tz }); } catch { return false; } };
+function phoneDay(t: { ms: number; text: string }, phoneTz: string | null, p: Parsed) {
+	const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?\s*([+-]\d{2}:?\d{2})$/.exec(t.text.trim());
+	if (m) return { date: m[1], midnight: m[2] === "00" && m[3] === "00" && +(m[4] ?? 0) === 0 && +(m[5] ?? 0) === 0, offset: m[6] };
+	const local = localTime(phoneTz ?? p.tz, t.ms);
+	return { date: local.slice(0, 10), midnight: local.endsWith("T00:00") && t.ms % 60000 === 0, offset: null };
+}
+const nextDate = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+
+// HC "Daily" resolution: one total per phone-calendar day, no metadata.id, from midnight (or the app's 48 h window
+// start, issue #72) to the next midnight (or now). Longer than a 15-min bucket, inside one phone day, touching its
+// midnight. Returns the date as sent and the zone (the payload's time zone, else the offset at the midnight), or null.
+function dayAggregate(t: { ms: number; text: string }, e: { ms: number; text: string }, phoneTz: string | null, p: Parsed) {
+	if (e.ms - t.ms <= 15 * 60000) return null;
+	const a = phoneDay(t, phoneTz, p), b = phoneDay(e, phoneTz, p);
+	const sameDay = b.midnight ? b.date === nextDate(a.date) : b.date === a.date;
+	if (!sameDay || !(a.midnight || b.midnight)) return null;
+	return { date: a.date, zone: phoneTz ?? (a.midnight ? a.offset : b.offset) ?? p.tz };
 }
 // Health Connect SleepSessionRecord stage constants (androidx), sent as their number in text; names also accepted.
 const HC_STAGE = new Map<string, Stage | null>(Object.entries({
@@ -412,6 +475,7 @@ const HC_SAMPLES = new Map<string, { kind: SampleKind; value: (r: any) => unknow
 const HC_META = new Set(["timestamp", "app_version", "timezone"]);
 
 function parseHealthConnect(body: any, p: Parsed) {
+	const phoneTz = validTz(body.timezone) ? body.timezone as string : null;
 	for (const [name, rows] of Object.entries<any>(body)) {
 		if (HC_META.has(name)) continue;
 		if (!Array.isArray(rows)) { p.ignore(name, 1); continue; }
@@ -422,10 +486,11 @@ function parseHealthConnect(body: any, p: Parsed) {
 				// Times parsed to epoch ms: the same sample sent with a UTC or a local offset is one sample.
 				const t = isoTime(r?.[s.time], p), e = r?.end_time == null ? t : isoTime(r.end_time, p), id = r?.metadata?.id, v = num(s.value(r ?? {}));
 				if (!t || !e || e.ms < t.ms || e.ms - t.ms > MAX_SPAN_MS) { p.skip(); continue; }
-				// A day's total (resolution "Daily") starts at local midnight or at the app's 48 h window start (issue #72),
-				// a bucket at its aligned start, a raw record when it began: the day is the local date of the start.
-				const key = id != null ? `id:${id}` : spanKey(t.ms, e.ms);
-				p.sample(s.kind, key, t.local.slice(0, 10), v, [t.ms, e.ms], ADDITIVE.has(s.kind) ? "span" : "replace");
+				// A day's total (resolution "Daily") is dated by the phone's calendar date as sent, so after a phone time zone
+				// change the day it names is the day it replaces; a bucket or raw record by the owner's local date of its start.
+				const day = id == null && ADDITIVE.has(s.kind) ? dayAggregate(t, e, phoneTz, p) : null;
+				const key = id != null ? `id:${id}` : day ? `day:${day.date}@${day.zone}:${t.ms}:${e.ms}` : spanKey(t.ms, e.ms);
+				p.sample(s.kind, key, day?.date ?? t.local.slice(0, 10), v, [t.ms, e.ms], ADDITIVE.has(s.kind) ? "span" : "replace");
 			}
 		} else if (name === "weight") {
 			for (const r of rows) { p.records++; p.reading(isoTime(r?.time, p)?.local ?? null, { weight_kg: num(r?.kilograms) === undefined ? NaN : round(r.kilograms, 2) }); }
@@ -488,6 +553,13 @@ function writes(env: Env, source: Source, p: Parsed) {
 		out.push(db.prepare(`DELETE FROM ingest_samples WHERE source = ?1 AND (kind, key) IN (SELECT json_extract(j.value, '$[0]'), json_extract(j.value, '$[1]') FROM json_each(?2) j)`)
 			.bind(source, JSON.stringify(part)));
 	}
+	// HAE: a date sent as a day bucket drops that date's timed rows of the metric, and timed samples drop its day bucket.
+	for (const [pairs, which] of [[p.dayOnly, "NOT GLOB"], [p.timedOnly, "GLOB"]] as const) {
+		for (const part of chunks([...new Set(pairs.map((x) => JSON.stringify(x)))].map((x) => JSON.parse(x)))) {
+			out.push(db.prepare(`DELETE FROM ingest_samples WHERE source = ?1 AND key ${which} 'day:*'
+AND (kind, date) IN (SELECT json_extract(j.value, '$[0]'), json_extract(j.value, '$[1]') FROM json_each(?2) j)`).bind(source, JSON.stringify(part)));
+		}
+	}
 	for (const part of chunks(samples)) {
 		const x = (i: number) => `json_extract(j.value, '$[${i}]')`;
 		out.push(db.prepare(`INSERT INTO ingest_samples (source, kind, key, date, value, start_ms, end_ms)
@@ -503,6 +575,15 @@ ON CONFLICT (source, kind, key) DO UPDATE SET date = excluded.date, value = excl
 SELECT date, ${kinds.map((k) => SAMPLE_COLS[k]).join(", ")}, ?1, ?3 FROM ingest_samples WHERE source = ?1 AND date IN (SELECT value FROM json_each(?2)) GROUP BY date
 ON CONFLICT (date) DO UPDATE SET ${kinds.map((k) => `${k} = COALESCE(excluded.${k}, ${k})`).join(", ")}, source = excluded.source, updated_at = excluded.updated_at`)
 				.bind(source, JSON.stringify(part), now));
+		}
+	}
+	// A date whose last record of a metric was replaced (by a span or a day total dated another day) is empty for that
+	// metric: its stored total is cleared, not kept stale (only when this source wrote the day last).
+	for (const kind of Object.keys(SAMPLE_COLS) as SampleKind[]) {
+		const dates = [...new Set(dels.filter((d) => d[0] === kind).map((d) => d[2]))];
+		for (const part of chunks(dates)) {
+			out.push(db.prepare(`UPDATE daily_metrics SET ${kind} = NULL, updated_at = ?3 WHERE source = ?1 AND date IN (SELECT value FROM json_each(?2))
+AND NOT EXISTS (SELECT 1 FROM ingest_samples s WHERE s.source = ?1 AND s.kind = '${kind}' AND s.date = daily_metrics.date)`).bind(source, JSON.stringify(part), now));
 		}
 	}
 
@@ -526,17 +607,19 @@ ON CONFLICT (date) DO UPDATE SET weight_kg = COALESCE(excluded.weight_kg, weight
 	}
 
 	// 3. Sleep: the night ending on a date. It replaces the stored night when it is the same night (same bed time) or
-	//    longer, so a nap never overwrites the main sleep and a resend changes nothing.
-	const nights = [...p.nights.values()].map((n) => [n.date, n.sleep_h, n.deep_h, n.rem_h, n.light_h, n.awake_h, n.bed_time, n.wake_time]);
-	for (const part of chunks(nights)) {
+	//    longer, so a nap never overwrites the main sleep and a resend changes nothing; a night rebuilt from segments that
+	//    replaced stored ones (force) always replaces it.
+	const row = (n: Night) => [n.date, n.sleep_h, n.deep_h, n.rem_h, n.light_h, n.awake_h, n.bed_time, n.wake_time];
+	const all = [...p.nights.values()];
+	for (const [part, force] of [...chunks(all.filter((n) => n.force)).map((x) => [x, true] as const), ...chunks(all.filter((n) => !n.force)).map((x) => [x, false] as const)]) {
 		const x = (i: number) => `json_extract(j.value, '$[${i}]')`;
 		out.push(db.prepare(`INSERT INTO daily_metrics (date, sleep_h, deep_h, rem_h, light_h, awake_h, bed_time, wake_time, source, updated_at)
 SELECT ${[0, 1, 2, 3, 4, 5, 6, 7].map(x).join(", ")}, ?1, ?3 FROM json_each(?2) j WHERE true
 ON CONFLICT (date) DO UPDATE SET sleep_h = excluded.sleep_h, deep_h = excluded.deep_h, rem_h = excluded.rem_h, light_h = excluded.light_h,
   awake_h = excluded.awake_h, bed_time = COALESCE(excluded.bed_time, bed_time), wake_time = COALESCE(excluded.wake_time, wake_time),
   source = excluded.source, updated_at = excluded.updated_at
-WHERE daily_metrics.sleep_h IS NULL OR daily_metrics.bed_time IS excluded.bed_time OR excluded.sleep_h >= daily_metrics.sleep_h`)
-			.bind(source, JSON.stringify(part), now));
+WHERE ${force ? "true" : "daily_metrics.sleep_h IS NULL OR daily_metrics.bed_time IS excluded.bed_time OR excluded.sleep_h >= daily_metrics.sleep_h"}`)
+			.bind(source, JSON.stringify(part.map(row)), now));
 	}
 	return out;
 }

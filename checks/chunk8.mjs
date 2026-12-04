@@ -281,6 +281,79 @@ await check("ingest_time_range", async () => {
 	return "HAE: 2 skipped (1999, +3 d); HC: 4 skipped (1999, 40 h span, +3 d bucket and weight); 2026-11-01 steps 123";
 });
 
+// Chunk 10b: phone time zone change. Health Connect "Daily" totals synced in Los Angeles, then the phone moves to New
+// York and the app resends the same days with New York midnights: each day's total is the latest export's for that
+// date; a day whose only record a New York day now covers is empty, not stale.
+const hcZone = (tz, steps, kcal = []) => JSON.stringify({ timestamp: "2026-10-13T12:00:00Z", app_version: "0", timezone: tz,
+	steps: steps.map(([s, e, count]) => ({ count, start_time: s, end_time: e })), ...(kcal.length ? { active_calories: kcal.map(([s, e, calories]) => ({ calories, start_time: s, end_time: e })) } : {}) });
+await check("ingest_hc_zone_change", async () => {
+	const la = (t) => `2026-10-${t}-07:00`, ny = (t) => `2026-10-${t}-04:00`;
+	const r = [await post(HC, hcZone("America/Los_Angeles", [[la("09T22:00:00"), la("09T22:15:00"), 400], [la("10T00:00:00"), la("11T00:00:00"), 8000],
+		[la("11T00:00:00"), la("12T00:00:00"), 9000], [la("12T00:00:00"), la("12T15:00:00"), 3000]], [[la("10T00:00:00"), la("11T00:00:00"), 300]]))];
+	let d = await days("2026-10-09", "2026-10-12");
+	want(d["2026-10-09"]?.steps === 400 && d["2026-10-10"]?.steps === 8000 && d["2026-10-11"]?.steps === 9000 && d["2026-10-12"]?.steps === 3000, "LA sync stored", d);
+	const nyPay = hcZone("America/New_York", [[ny("10T00:00:00"), ny("11T00:00:00"), 7000], [ny("11T00:00:00"), ny("12T00:00:00"), 9500],
+		[ny("12T00:00:00"), ny("12T18:00:00"), 3200]], [[ny("10T00:00:00"), ny("11T00:00:00"), 280]]);
+	r.push(await post(HC, nyPay), await post(HC, nyPay));
+	want(r.every((x) => x.status === 200), "-> 200", r.map((x) => x.text));
+	sent.ok += r.length;
+	d = await days("2026-10-09", "2026-10-12");
+	want(d["2026-10-10"]?.steps === 7000 && d["2026-10-11"]?.steps === 9500 && d["2026-10-12"]?.steps === 3200 && near(d["2026-10-10"]?.active_kcal, 280),
+		"NY totals replace the LA totals of the same dates (7000 / 9500 / 3200, kcal 280; not merged or moved to another day)", d);
+	want(d["2026-10-09"] == null || d["2026-10-09"].steps == null, "the 9th's only record (22:00 LA = 01:00 NY on the 10th) is in NY's 10th: the 9th is empty, not 400", d["2026-10-09"]);
+	return "LA days 8000 / 9000 / 3000 resent from NY: 7000 / 9500 / 3200 (kcal 280), resend unchanged, emptied day cleared";
+});
+
+// Health Auto Export day buckets (time grouping "Day"): each entry at 00:00 of its date. After a phone time zone change
+// the same date is a different midnight instant; it is the same day bucket.
+await check("ingest_hae_day_buckets", async () => {
+	const steps = (data) => hae([{ name: "step_count", units: "count", data }]);
+	const r = [await post(AH, steps([{ date: "2026-10-14 00:00:00 -0700", qty: 5000 }, { date: "2026-10-15 00:00:00 -0700", qty: 6000 }])),
+		await post(AH, steps([{ date: "2026-10-14 00:00:00 -0400", qty: 7000 }]))];
+	let d = await days("2026-10-14", "2026-10-15");
+	want(d["2026-10-14"]?.steps === 7000 && d["2026-10-15"]?.steps === 6000, "the 14th resent from NY replaces it (7000, not 12000); the 15th kept", d);
+	// Grouping changed: hourly buckets for the 16th, then the same day as a day bucket, then hourly again.
+	r.push(await post(AH, steps([{ date: "2026-10-16 09:00:00 -0700", qty: 300 }, { date: "2026-10-16 10:00:00 -0700", qty: 200 }])));
+	r.push(await post(AH, steps([{ date: "2026-10-16 00:00:00 -0700", qty: 900 }])));
+	d = await days("2026-10-16", "2026-10-16");
+	want(d["2026-10-16"]?.steps === 900, "a day bucket replaces the date's hourly buckets (900, not 1400)", d["2026-10-16"]);
+	r.push(await post(AH, steps([{ date: "2026-10-16 09:00:00 -0700", qty: 350 }, { date: "2026-10-16 10:00:00 -0700", qty: 250 }])));
+	want(r.every((x) => x.status === 200), "-> 200", r.map((x) => x.text));
+	sent.ok += r.length;
+	d = await days("2026-10-16", "2026-10-16");
+	want(d["2026-10-16"]?.steps === 600, "hourly buckets replace the date's day bucket (600, not 1500)", d["2026-10-16"]);
+	return "day bucket resent after a zone change 5000 -> 7000 (not 12000); grouping switch hourly 500 -> day 900 -> hourly 600";
+});
+
+// A re-staged night that moved: 23:00-07:00 resent as 22:30-06:30 (and then shorter, 22:30-06:00) keeps no old edge.
+await check("ingest_sleep_moved", async () => {
+	const seg = (a, b, value) => ({ startDate: `${a} -0700`, endDate: `${b} -0700`, date: `${a} -0700`, qty: 0, value, source: "Sample Watch" });
+	const night = (...segs) => hae([{ name: "sleep_analysis", units: "hr", data: segs }]);
+	const r = [await post(AH, night(seg("2026-10-19 23:00:00", "2026-10-20 03:00:00", "Core"), seg("2026-10-20 03:00:00", "2026-10-20 04:00:00", "Deep"), seg("2026-10-20 04:00:00", "2026-10-20 07:00:00", "REM")))];
+	r.push(await post(AH, night(seg("2026-10-19 22:30:00", "2026-10-20 02:30:00", "Core"), seg("2026-10-20 02:30:00", "2026-10-20 03:30:00", "Deep"), seg("2026-10-20 03:30:00", "2026-10-20 06:30:00", "REM"))));
+	let d = (await days("2026-10-20", "2026-10-20"))["2026-10-20"];
+	want(near(d.sleep_h, 8) && near(d.light_h, 4) && near(d.deep_h, 1) && near(d.rem_h, 3) && d.bed_time === "22:30" && d.wake_time === "06:30",
+		"moved night: 8 h 22:30 -> 06:30 (not 8.5 h to 07:00)", d);
+	r.push(await post(AH, night(seg("2026-10-19 22:30:00", "2026-10-20 02:30:00", "Core"), seg("2026-10-20 02:30:00", "2026-10-20 03:30:00", "Deep"), seg("2026-10-20 03:30:00", "2026-10-20 06:00:00", "REM"))));
+	want(r.every((x) => x.status === 200), "-> 200", r.map((x) => x.text));
+	sent.ok += r.length;
+	d = (await days("2026-10-20", "2026-10-20"))["2026-10-20"];
+	want(near(d.sleep_h, 7.5) && near(d.rem_h, 2.5) && d.wake_time === "06:00", "re-staged shorter: 7.5 h to 06:00 replaces the 8 h night", d);
+	return "23:00-07:00 resent as 22:30-06:30: 8 h, wake 06:30; then 22:30-06:00: 7.5 h";
+});
+
+// An HC raw record stored before migration 0007 (no times, seeded in hand.sql: 1200 steps on 2026-10-05) is replaced by
+// a full-day total for its date instead of being added to it.
+await check("ingest_hc_timeless", async () => {
+	const la = (t) => `2026-10-${t}-07:00`;
+	const r = await post(HC, hcZone("America/Los_Angeles", [[la("05T00:00:00"), la("06T00:00:00"), 6000]]));
+	want(r.status === 200, "-> 200", r.text);
+	sent.ok++;
+	const d = (await days("2026-10-05", "2026-10-05"))["2026-10-05"];
+	want(d.steps === 6000, "full-day total 6000 replaces the timeless record (not 7200)", d);
+	return "timeless pre-0007 record 1200 + day total 6000 -> 6000";
+});
+
 await check("ingest_stream_cap", async () => {
 	// Chunked body, no content-length, that never ends after 6 MB: the server must answer 413 without waiting for the end.
 	const chunk = new Uint8Array(256 * 1024).fill(32);

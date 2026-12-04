@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 2 (nutrition + body tools). Builder was stopped mid-work for a VM reboot (2026-12-04); its uncommitted changes are left in the working tree. On resume: start a new chunk 2 builder told to review and continue that work (or reset it if broken), using the same brief. Runs unattended per CLAUDE.md loop.
+**Now:** chunk 2 (nutrition + body tools). Runs unattended per CLAUDE.md loop.
 
 ## Waiting on John
 
@@ -18,3 +18,4 @@
 - 2026-12-04: John: run unattended, no permission between chunks. Wrote docs/DESIGN.md, chunked PLAN.md, loop in CLAUDE.md.
 - 2026-12-04: chunk 1 built: Worker skeleton (D1 schema all tables, OAuth provider w/ passphrase /authorize, /signin session, LOCAL_NO_AUTH, DEMO_MODE, /healthz, /mcp get_settings/set_settings, npm run demo, checks/run.sh). `checks/run.sh 1`: 8/8 PASS (typecheck, noauth, metadata, oauth, session, bypass, demo, secrets).
 - 2026-12-04: chunk 1 checker PASS (8/8 + manual demo, auth, rate limit). Follow-ups folded into chunk 2: frame-ancestors header, consent page shows redirect host, checks for rate limit + demo banner, tool errors as isError.
+- 2026-12-04: chunk 2 built (resumed after reboot): log_meal, get_meals, get_nutrition_summary, set_goal, get_goals, log_body_reading, get_body_readings, get_daily_metrics, update_entry/delete_entry (KINDS registry), units, tz, entry_id idempotency, 2 h duplicate guard, bounds, isError; chunk 1 follow-ups (no-frame headers, consent shows redirect host, ratelimit + demo banner checks). `checks/run.sh 2`: 14/14 PASS; `checks/run.sh 1`: 9/9 PASS.

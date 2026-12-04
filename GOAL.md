@@ -56,6 +56,8 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
 - 2026-12-04: the MCP server is the core of the product and the thing to demonstrate. Ship the
   web MCP console (port of health-mcp `/console`): live tool list, a form per tool, real JSON-RPC
   request/response. In `npm run demo` and the hosted demo it runs against fake data.
+- 2026-12-04 (chunk 2): `body_readings` gets `created_at` (migration 0002) so the 2-hour duplicate
+  guard works for body readings like the other logged tables. docs/DESIGN.md updated.
 
 ## Open questions
 

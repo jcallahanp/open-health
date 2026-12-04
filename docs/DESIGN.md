@@ -60,7 +60,7 @@ with the same `entry_id` returns the existing rows and writes nothing).
 - `goals(id, metric, target, since)` — metric in kcal/protein/carbs/fat/fiber/sugar/sodium/weight/steps/sleep; latest `since` <= day applies.
 - `routines(id, name UNIQUE, notes)`; `routine_items(id, routine_id, ord, exercise, sets, rep_min, rep_max, target_kg, target_rpe, rest_s, notes)`
 - `workout_sets(id, entry_id, date, routine, exercise, set_no, set_type, weight_kg, reps, rpe, duration_s, distance_m, notes, created_at)`
-- `body_readings(id, entry_id, measured_at, weight_kg, body_fat_pct, systolic, diastolic, pulse, source)`
+- `body_readings(id, entry_id, measured_at, weight_kg, body_fat_pct, systolic, diastolic, pulse, source, created_at)` (created_at added in migration 0002; writers set it)
 - `daily_metrics(date PK, steps, active_kcal, resting_hr, hrv_ms, sleep_h, deep_h, rem_h, light_h, awake_h, bed_time, wake_time, weight_kg, body_fat_pct, vo2max, source, updated_at)`
 - `med_protocol(id, name, dose, unit, schedule, days, start, end, notes)`
 - `med_log(id, entry_id, taken_at, name, dose, unit, notes)`
@@ -81,7 +81,7 @@ All tools read/write D1 only. Weights accept `unit` (`kg`|`lb`), default from se
 - Bloodwork: `log_bloodwork` (many markers per call), `get_bloodwork`
 - Corrections: `update_entry`, `delete_entry` (by kind + entry_id)
 
-Duplicate guard: same meal/medication/workout content within 2 h without `entry_id` returns
+Duplicate guard: same meal/medication/workout/body reading content within 2 h without `entry_id` returns
 `possible_duplicate` (nothing written) unless `force: true`.
 
 ## Wearable ingest

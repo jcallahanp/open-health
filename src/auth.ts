@@ -101,6 +101,8 @@ export async function isOwner(env: Env, request: Request) {
 // --- Pages ---
 
 const noStore = { "cache-control": "private, no-store", "x-robots-tag": "noindex" };
+// Every HTML page: never shown inside a frame (clickjacking of the passphrase and consent forms).
+const noFrame = { "content-security-policy": "frame-ancestors 'none'", "x-frame-options": "DENY" };
 const STYLE = `<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#121418;color:#f1f2f4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .c{background:#23272e;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:14px;max-width:360px;margin:16px}
 input{height:44px;border-radius:10px;border:1px solid #3a404a;background:#16191e;color:inherit;padding:0 12px;font:inherit}
@@ -110,7 +112,7 @@ button{border:0;border-radius:10px;height:44px;padding:0 18px;background:#4f8cff
 export function html(body: string, status = 200, headers: Record<string, string> = {}) {
 	return new Response(
 		`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>open-health</title><meta name="color-scheme" content="dark">${STYLE}</head><body>${body}</body></html>`,
-		{ status, headers: { "content-type": "text/html; charset=utf-8", ...noStore, ...headers } },
+		{ status, headers: { "content-type": "text/html; charset=utf-8", ...noStore, ...noFrame, ...headers } },
 	);
 }
 
@@ -148,8 +150,11 @@ async function authorize(request: Request, env: ProviderEnv) {
 
 	const client = await env.OAUTH_PROVIDER.lookupClient(req.clientId);
 	const name = client?.clientName || "An app";
+	// The name is self-chosen by the client; the redirect host is where the grant really goes.
+	let host = req.redirectUri;
+	try { host = new URL(req.redirectUri).host || req.redirectUri; } catch {}
 	const page = (error = "", status = 200) =>
-		passphraseForm("Connect to open-health", `${name} wants to read and write your health data. Enter your passphrase to allow it.`, "Allow", error, status);
+		passphraseForm("Connect to open-health", `"${name}" wants to read and write your health data. Access will be sent to ${host}. Allow only if you recognise that address. Enter your passphrase to allow it.`, "Allow", error, status);
 
 	if (request.method === "GET") return page();
 	if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });

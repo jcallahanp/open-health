@@ -8,10 +8,12 @@ cd "$(dirname "$0")/.."
 
 CHUNK=${1:-}
 case "$CHUNK" in
-  1|all) CHECKS="typecheck noauth metadata oauth session bypass demo secrets" ;;
-  *) echo "usage: $0 <1|all>"; exit 2 ;;
+  1) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets" ;;
+  2) CHECKS="typecheck tools" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools" ;;
+  *) echo "usage: $0 <1|2|all>"; exit 2 ;;
 esac
-EXPECTED_TOOLS="get_settings set_settings"
+EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry"
 
 FAILED=0
 pass() { echo "PASS $1: $2"; }
@@ -27,13 +29,17 @@ BASE=""
 curl() { command curl --max-time 30 "$@"; }
 free_port() { node -e 'const s=require("net").createServer();s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})'; }
 
-# start_dev <name> [--var K:V ...]: fresh D1 (migrations applied) in its own persist dir, then wrangler dev.
+# start_dev <name> [--var K:V ...]: fresh D1 (migrations applied, then $SEED_SQL if set) in its own
+# persist dir, then wrangler dev.
 start_dev() {
   local name=$1; shift
   stop_dev
   local persist="$TMP/state-$name"
   PORT=$(free_port); BASE="http://localhost:$PORT"
   CI=1 npx wrangler d1 migrations apply DB --local --persist-to "$persist" >"$TMP/$name-migrate.log" 2>&1 || return 1
+  if [ -n "${SEED_SQL:-}" ]; then
+    CI=1 npx wrangler d1 execute DB --local --persist-to "$persist" --file "$SEED_SQL" >>"$TMP/$name-migrate.log" 2>&1 || return 1
+  fi
   # Own session (setsid) so stop_dev kills wrangler and workerd together.
   setsid bash -c 'echo $$ > "$0"; exec "$@"' "$TMP/pgid" \
     npx wrangler dev --infer-origin-from-routes=false --ip 127.0.0.1 --port "$PORT" --persist-to "$persist" \
@@ -127,8 +133,12 @@ check_oauth() {
   q="response_type=code&client_id=$(jq -rn --arg v "$cid" '$v|@uri')&redirect_uri=$(jq -rn --arg v "$redirect" '$v|@uri')&code_challenge=$challenge&code_challenge_method=S256&state=chk123"
   url="$BASE/authorize?$q"
 
-  code=$(curl -s -o "$TMP/form.html" -w '%{http_code}' "$url")
+  code=$(curl -s -D "$TMP/form.hdrs" -o "$TMP/form.html" -w '%{http_code}' "$url")
   if [ "$code" != 200 ] || ! grep -q 'name="passphrase"' "$TMP/form.html"; then fail oauth "GET /authorize -> $code, no passphrase form"; return; fi
+  grep -q 'localhost:9' "$TMP/form.html" || { fail oauth "consent page does not show the redirect host localhost:9"; return; }
+  if ! grep -qi "^content-security-policy: frame-ancestors 'none'" "$TMP/form.hdrs" || ! grep -qi '^x-frame-options: DENY' "$TMP/form.hdrs"; then
+    fail oauth "consent page lacks frame-ancestors 'none' / X-Frame-Options DENY"; return
+  fi
 
   loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$url" -H "Origin: $BASE" --data-urlencode "passphrase=wrong-$PASSPHRASE")
   case "$loc" in 403\ ) ;; *) fail oauth "wrong passphrase not refused: '$loc'"; return ;; esac
@@ -146,7 +156,7 @@ check_oauth() {
 
   names=$(tool_names "$BASE/mcp" -H "Authorization: Bearer $tok")
   if [ "$names" = "$want_tools" ]; then
-    pass oauth "register -> /authorize form -> wrong passphrase 403 -> cross-origin post 403 -> right passphrase 302 code -> /token -> bearer tools/list: $names"
+    pass oauth "register -> /authorize form (shows redirect host, no-frame headers) -> wrong passphrase 403 -> cross-origin post 403 -> right passphrase 302 code -> /token -> bearer tools/list: $names"
   else
     fail oauth "bearer tools/list got '$names', want '$want_tools'"
   fi
@@ -166,6 +176,25 @@ check_session() {
   else
     fail session "signed-out '/'='$r' wrong=$w cookie=$([ -n "$ck" ] && echo set || echo none) home-signed-in=$(echo "$home" | grep -c 'Signed in') tampered=$bad"
   fi
+}
+
+check_ratelimit() {
+  # Own fresh server, so earlier wrong attempts by other checks do not count.
+  AUTH_UP=""
+  start_dev ratelimit || { fail ratelimit "wrangler dev did not start ($TMP/ratelimit-dev.log)"; return; }
+  local codes="" c i right
+  for i in $(seq 1 11); do
+    c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/signin" -H "Origin: $BASE" --data-urlencode "passphrase=wrong-$i-$PASSPHRASE")
+    codes="$codes $c"
+  done
+  right=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/signin" -H "Origin: $BASE" --data-urlencode "passphrase=$PASSPHRASE")
+  codes=${codes# }
+  if [ "$codes" = "403 403 403 403 403 403 403 403 403 403 429" ] && [ "$right" = 429 ]; then
+    pass ratelimit "10 wrong passphrases -> 403 each; 11th -> 429; right passphrase while locked -> 429"
+  else
+    fail ratelimit "codes: $codes; right passphrase while locked -> $right (want 10x403, 429, 429)"
+  fi
+  stop_dev
 }
 
 check_bypass() {
@@ -201,12 +230,26 @@ check_demo() {
     h=$(curl -s -m 5 "http://localhost:$port/healthz") && [ -n "$h" ] && break
     sleep 1
   done
-  local names; names=$(tool_names "http://localhost:$port/mcp")
-  if [ "$(echo "$h" | jq -r '.demo' 2>/dev/null)" = true ] && [ "$names" = "$want_tools" ] && grep -q "localhost:$port/mcp" "$TMP/demo.log"; then
-    pass demo "npm run demo: /healthz $h; /mcp open in demo ($names); URLs printed$note"
+  local names banner; names=$(tool_names "http://localhost:$port/mcp")
+  banner=$(curl -s "http://localhost:$port/" | grep -c "Demo: fake data")
+  if [ "$(echo "$h" | jq -r '.demo' 2>/dev/null)" = true ] && [ "$names" = "$want_tools" ] && grep -q "localhost:$port/mcp" "$TMP/demo.log" && [ "$banner" -ge 1 ]; then
+    pass demo "npm run demo: /healthz $h; / shows 'Demo: fake data' without sign-in; /mcp open in demo ($names); URLs printed$note"
   else
-    fail demo "npm run demo: /healthz='$h' tools='$names' (log: $(tail -3 "$TMP/demo.log" | tr '\n' ' '))"
+    fail demo "npm run demo: /healthz='$h' banner=$banner tools='$names' (log: $(tail -3 "$TMP/demo.log" | tr '\n' ' '))"
   fi
+  stop_dev
+}
+
+check_tools() {
+  AUTH_UP=""
+  SEED_SQL=checks/fixtures/chunk2_daily.sql start_dev tools --var LOCAL_NO_AUTH:1 || { fail tools "wrangler dev did not start ($TMP/tools-dev.log)"; return; }
+  local names out
+  names=$(tool_names "$BASE/mcp")
+  if [ "$names" = "$want_tools" ]; then pass tools "tools/list exactly: $names"
+  else fail tools "tools/list got '$names', want '$want_tools'"; fi
+  # One PASS/FAIL line per round-trip group (fake data only).
+  out=$(node checks/chunk2.mjs "$BASE" 2>&1) || FAILED=1
+  echo "$out"
   stop_dev
 }
 

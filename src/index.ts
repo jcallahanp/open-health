@@ -1,0 +1,65 @@
+import OAuthProvider from "@cloudflare/workers-oauth-provider";
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
+import { defaultHandler, html, isDemo, isLocal, isOwner, localBypass, signin, signout } from "./auth";
+import { registerTools } from "./tools";
+
+const VERSION = "0.1.0";
+
+function createServer() {
+	const server = new McpServer({ name: "open-health", version: VERSION });
+	registerTools(server);
+	return server;
+}
+
+const mcpHandler = createMcpHandler(createServer);
+
+// OAuth 2.1 provider with dynamic client registration. /mcp needs a bearer token it issued;
+// /authorize asks for the owner's passphrase (src/auth.ts). Every token is bound to the URL clients
+// connect to, <origin>/mcp. Self-hosted copies run on hostnames unknown at build time, so the
+// provider is built per origin. Plain http is allowed only on loopback; any other http origin
+// (local tests with a fake Host) is treated as its https form.
+const providers = new Map<string, OAuthProvider<Env>>();
+function providerFor(url: URL) {
+	const origin = url.protocol === "https:" || isLocal(url) ? url.origin : `https://${url.host}`;
+	let p = providers.get(origin);
+	if (!p) {
+		p = new OAuthProvider<Env>({
+			apiHandler: { fetch: (request: Request, env: Env, ctx: ExecutionContext) => mcpHandler(request, env, ctx) },
+			apiRoute: "/mcp",
+			authorizeEndpoint: "/authorize",
+			clientRegistrationEndpoint: "/register",
+			tokenEndpoint: "/token",
+			defaultHandler: defaultHandler as any,
+			resourceMetadata: { resource: `${origin}/mcp`, resource_name: "open-health" },
+		});
+		providers.set(origin, p);
+	}
+	return p;
+}
+
+export default {
+	async fetch(request: Request, env: Env, ctx: ExecutionContext) {
+		const url = new URL(request.url);
+		const path = url.pathname;
+
+		if (path === "/healthz") return Response.json({ ok: true, version: VERSION, demo: isDemo(env) });
+		if (path === "/signin") return signin(request, env);
+		if (path === "/signout") return signout(request);
+
+		// Demo mode skips all auth; LOCAL_NO_AUTH=1 skips it for localhost requests only.
+		if (path === "/mcp" && (isDemo(env) || localBypass(env, url))) return mcpHandler(request, env, ctx);
+
+		if (path === "/") {
+			if (!(await isOwner(env, request))) return Response.redirect(`${url.origin}/signin`, 302);
+			return html(`<div class="c"><div style="font-size:20px;font-weight:700">open-health</div>
+<div>${isDemo(env) ? "Demo: fake data." : "Signed in."} The dashboard arrives in a later version.</div>
+<div class="m">MCP endpoint: ${url.origin}/mcp</div>${isDemo(env) ? "" : `<a href="/signout">Sign out</a>`}</div>`);
+		}
+
+		return providerFor(url).fetch(request, env, ctx);
+	},
+
+	// Hourly cron. Stub for now (the hosted demo will re-seed here).
+	async scheduled(_controller: ScheduledController, _env: Env, _ctx: ExecutionContext) {},
+} satisfies ExportedHandler<Env>;

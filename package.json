@@ -1,0 +1,24 @@
+{
+  "name": "open-health",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "wrangler dev --infer-origin-from-routes=false",
+    "demo": "bash scripts/demo.sh",
+    "check": "bash checks/run.sh all",
+    "type-check": "tsc --noEmit",
+    "cf-typegen": "wrangler types --strict-vars false",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.2.4",
+    "@modelcontextprotocol/server": "2.3.1",
+    "agents": "^0.29.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "wrangler": "^4.105.0"
+  }
+}

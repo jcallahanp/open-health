@@ -1,0 +1,42 @@
+/**
+ * Wrangler config: https://developers.cloudflare.com/workers/wrangler/configuration/
+ * The one secret, OWNER_PASSPHRASE, lives in .dev.vars (local) or `wrangler secret put` (deployed),
+ * never here.
+ *
+ * The D1 and KV ids below are local placeholders: local dev and `npm run demo` need no Cloudflare
+ * account. The "Deploy to Cloudflare" button provisions a real D1 database and KV namespace and
+ * fills in their ids for you.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "open-health",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    // "1" = public demo: no sign-in anywhere, fake data only.
+    "DEMO_MODE": "0"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "open-health",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    { "binding": "OAUTH_KV", "id": "placeholder-oauth-kv" }
+  ],
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "dev": {
+    "port": 8787,
+    "upstream_protocol": "http"
+  }
+}

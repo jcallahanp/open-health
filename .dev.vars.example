@@ -1,0 +1,3 @@
+# The passphrase you type to connect an AI app and to sign in to the dashboard.
+# Use a long one (4+ random words). Changing it signs everyone out.
+OWNER_PASSPHRASE=

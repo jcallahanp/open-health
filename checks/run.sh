@@ -1,0 +1,249 @@
+#!/usr/bin/env bash
+# Usage: bash checks/run.sh <chunk|all>
+# Prints one PASS/FAIL line per check. Exits non-zero if any check fails.
+# Local checks start their own wrangler dev (127.0.0.1, a free port, a fresh temp --persist-to dir,
+# a random test passphrase via --var; never a real secret) and always stop it on exit.
+set -u
+cd "$(dirname "$0")/.."
+
+CHUNK=${1:-}
+case "$CHUNK" in
+  1|all) CHECKS="typecheck noauth metadata oauth session bypass demo secrets" ;;
+  *) echo "usage: $0 <1|all>"; exit 2 ;;
+esac
+EXPECTED_TOOLS="get_settings set_settings"
+
+FAILED=0
+pass() { echo "PASS $1: $2"; }
+fail() { echo "FAIL $1: $2"; FAILED=1; }
+
+TMP=$(mktemp -d)
+PASSPHRASE="check-$(openssl rand -hex 12)"
+DEV_PGID=""
+PORT=""
+BASE=""
+
+# Every curl gets a timeout, so a stuck local server fails a check instead of hanging the run.
+curl() { command curl --max-time 30 "$@"; }
+free_port() { node -e 'const s=require("net").createServer();s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})'; }
+
+# start_dev <name> [--var K:V ...]: fresh D1 (migrations applied) in its own persist dir, then wrangler dev.
+start_dev() {
+  local name=$1; shift
+  stop_dev
+  local persist="$TMP/state-$name"
+  PORT=$(free_port); BASE="http://localhost:$PORT"
+  CI=1 npx wrangler d1 migrations apply DB --local --persist-to "$persist" >"$TMP/$name-migrate.log" 2>&1 || return 1
+  # Own session (setsid) so stop_dev kills wrangler and workerd together.
+  setsid bash -c 'echo $$ > "$0"; exec "$@"' "$TMP/pgid" \
+    npx wrangler dev --infer-origin-from-routes=false --ip 127.0.0.1 --port "$PORT" --persist-to "$persist" \
+    --var "OWNER_PASSPHRASE:$PASSPHRASE" "$@" >"$TMP/$name-dev.log" 2>&1 &
+  sleep 1
+  DEV_PGID=$(cat "$TMP/pgid")
+  for _ in $(seq 1 120); do
+    curl -s -m 5 -o /dev/null "$BASE/healthz" && return 0
+    sleep 1
+  done
+  return 1
+}
+stop_dev() {
+  if [ -n "$DEV_PGID" ]; then
+    kill -- -"$DEV_PGID" 2>/dev/null
+    for _ in $(seq 1 10); do kill -0 -- -"$DEV_PGID" 2>/dev/null || break; sleep 0.5; done
+    kill -9 -- -"$DEV_PGID" 2>/dev/null
+    DEV_PGID=""
+  fi
+}
+on_exit() { stop_dev; rm -rf "$TMP"; }
+trap on_exit EXIT
+trap 'exit 130' INT TERM
+
+# MCP JSON-RPC POST. Args: url, body, extra curl args. Prints the status code, then the JSON body.
+mcp() {
+  local url=$1 body=$2; shift 2
+  local out
+  out=$(curl -s -m 30 -D "$TMP/hdrs" -w '\n%{http_code}' -X POST "$url" \
+    -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' "$@" -d "$body")
+  echo "${out##*$'\n'}"
+  printf '%s\n' "${out%$'\n'*}" | sed -n 's/^data: //p; t; /^{/p'
+}
+# Tool names from initialize + tools/list, sorted on one line. Args: url, extra curl args.
+tool_names() {
+  local url=$1; shift
+  local init ver sid
+  init=$(mcp "$url" '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"checks","version":"1"}}}' "$@")
+  ver=$(echo "$init" | sed -n 2p | jq -r '.result.protocolVersion // empty' 2>/dev/null)
+  [ -n "$ver" ] || return 1
+  sid=$(sed -n 's/^mcp-session-id: *//Ip' "$TMP/hdrs" | tr -d '\r')
+  local h=(-H "mcp-protocol-version: $ver"); [ -n "$sid" ] && h+=(-H "mcp-session-id: $sid")
+  mcp "$url" '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' "$@" "${h[@]}" | sed 1d | jq -r '.result.tools[].name' 2>/dev/null | sort | xargs
+}
+# Text result of a tools/call. Args: url, tool, arguments JSON, extra curl args.
+call_tool() {
+  local url=$1 name=$2 args=$3; shift 3
+  mcp "$url" "$(jq -nc --arg n "$name" --argjson a "$args" '{jsonrpc:"2.0",id:3,method:"tools/call",params:{name:$n,arguments:$a}}')" "$@" \
+    | sed 1d | jq -r '.result.content[0].text // empty' 2>/dev/null
+}
+want_tools=$(echo "$EXPECTED_TOOLS" | tr ' ' '\n' | sort | xargs)
+
+# Server A: normal auth (no LOCAL_NO_AUTH, no demo). Started lazily by the checks that need it.
+ensure_auth_server() {
+  [ "${AUTH_UP:-}" = 1 ] && return 0
+  start_dev auth || return 1
+  AUTH_UP=1
+}
+
+check_typecheck() {
+  local out
+  if out=$(npx tsc --noEmit 2>&1); then pass typecheck "tsc --noEmit clean"
+  else fail typecheck "$(echo "$out" | head -3 | tr '\n' ' ')"; fi
+}
+
+check_noauth() {
+  ensure_auth_server || { fail noauth "wrangler dev did not start ($TMP/auth-dev.log)"; return; }
+  local a b
+  a=$(mcp "$BASE/mcp" '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -1)
+  b=$(mcp "$BASE/mcp" '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' -H 'Authorization: Bearer not-a-real-token' | head -1)
+  if [ "$a" = 401 ] && [ "$b" = 401 ]; then pass noauth "/mcp without token -> 401; bogus bearer -> 401"
+  else fail noauth "/mcp without token -> $a; bogus bearer -> $b (want 401)"; fi
+}
+
+check_metadata() {
+  ensure_auth_server || { fail metadata "wrangler dev did not start"; return; }
+  local reg
+  reg=$(curl -s "$BASE/.well-known/oauth-authorization-server" | jq -r '.registration_endpoint // empty' 2>/dev/null)
+  if [ -n "$reg" ]; then pass metadata "registration_endpoint=$reg"
+  else fail metadata "no registration_endpoint in /.well-known/oauth-authorization-server"; fi
+}
+
+check_oauth() {
+  ensure_auth_server || { fail oauth "wrangler dev did not start"; return; }
+  local redirect="http://localhost:9/callback" cid verifier challenge q url code loc tok names step
+  cid=$(curl -s -X POST "$BASE/register" -H 'content-type: application/json' \
+    -d "{\"redirect_uris\":[\"$redirect\"],\"token_endpoint_auth_method\":\"none\",\"client_name\":\"checks\"}" | jq -r '.client_id // empty')
+  [ -n "$cid" ] || { fail oauth "client registration failed"; return; }
+  verifier=$(openssl rand -hex 32)
+  challenge=$(printf %s "$verifier" | openssl dgst -sha256 -binary | base64 | tr '+/' '-_' | tr -d '=')
+  q="response_type=code&client_id=$(jq -rn --arg v "$cid" '$v|@uri')&redirect_uri=$(jq -rn --arg v "$redirect" '$v|@uri')&code_challenge=$challenge&code_challenge_method=S256&state=chk123"
+  url="$BASE/authorize?$q"
+
+  code=$(curl -s -o "$TMP/form.html" -w '%{http_code}' "$url")
+  if [ "$code" != 200 ] || ! grep -q 'name="passphrase"' "$TMP/form.html"; then fail oauth "GET /authorize -> $code, no passphrase form"; return; fi
+
+  loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$url" -H "Origin: $BASE" --data-urlencode "passphrase=wrong-$PASSPHRASE")
+  case "$loc" in 403\ ) ;; *) fail oauth "wrong passphrase not refused: '$loc'"; return ;; esac
+
+  loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$url" -H "Origin: https://evil.example" --data-urlencode "passphrase=$PASSPHRASE")
+  case "$loc" in 403\ ) ;; *) fail oauth "cross-origin form post not refused: '$loc'"; return ;; esac
+
+  loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$url" -H "Origin: $BASE" --data-urlencode "passphrase=$PASSPHRASE")
+  code=$(echo "$loc" | sed -n 's/.*[?&]code=\([^&]*\).*/\1/p'); code=$(printf '%b' "${code//%/\\x}") # URL-decode
+  if [ "${loc%% *}" != 302 ] || [ -z "$code" ] || ! echo "$loc" | grep -q 'state=chk123'; then fail oauth "right passphrase gave no code: '$loc'"; return; fi
+
+  tok=$(curl -s -X POST "$BASE/token" --data-urlencode grant_type=authorization_code --data-urlencode "code=$code" \
+    --data-urlencode "redirect_uri=$redirect" --data-urlencode "client_id=$cid" --data-urlencode "code_verifier=$verifier" | jq -r '.access_token // empty')
+  [ -n "$tok" ] || { fail oauth "/token returned no access_token"; return; }
+
+  names=$(tool_names "$BASE/mcp" -H "Authorization: Bearer $tok")
+  if [ "$names" = "$want_tools" ]; then
+    pass oauth "register -> /authorize form -> wrong passphrase 403 -> cross-origin post 403 -> right passphrase 302 code -> /token -> bearer tools/list: $names"
+  else
+    fail oauth "bearer tools/list got '$names', want '$want_tools'"
+  fi
+}
+
+check_session() {
+  ensure_auth_server || { fail session "wrangler dev did not start"; return; }
+  local r w ck home bad
+  r=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE/")
+  w=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/signin" -H "Origin: $BASE" --data-urlencode "passphrase=nope-$PASSPHRASE")
+  ck=$(curl -s -o /dev/null -D - -X POST "$BASE/signin" -H "Origin: $BASE" --data-urlencode "passphrase=$PASSPHRASE" \
+    | sed -n 's/^set-cookie: *\(__Host-oh_session=[^;]*\).*/\1/Ip' | tr -d '\r')
+  home=$(curl -s -H "Cookie: $ck" "$BASE/")
+  bad=$(curl -s -o /dev/null -w '%{http_code}' -H "Cookie: ${ck%?}x" "$BASE/")
+  if [[ "$r" == "302 "*"/signin" ]] && [ "$w" = 403 ] && [ -n "$ck" ] && echo "$home" | grep -q "Signed in" && [ "$bad" = 302 ]; then
+    pass session "/ signed out -> /signin; wrong passphrase 403; right -> __Host-oh_session; / with it says Signed in; tampered cookie -> 302"
+  else
+    fail session "signed-out '/'='$r' wrong=$w cookie=$([ -n "$ck" ] && echo set || echo none) home-signed-in=$(echo "$home" | grep -c 'Signed in') tampered=$bad"
+  fi
+}
+
+check_bypass() {
+  AUTH_UP=""
+  start_dev bypass --var LOCAL_NO_AUTH:1 || { fail bypass "wrangler dev (LOCAL_NO_AUTH=1) did not start ($TMP/bypass-dev.log)"; return; }
+  local a b leaks="" h code bad good
+  a=$(tool_names "http://localhost:$PORT/mcp")
+  b=$(tool_names "http://127.0.0.1:$PORT/mcp")
+  for h in evil.example.com open-health.example.workers.dev localhost.evil.com 127.0.0.1.evil.com; do
+    code=$(mcp "http://127.0.0.1:$PORT/mcp" '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' -H "Host: $h" | head -1)
+    [ "$code" = 401 ] || leaks="$leaks $h=HTTP$code"
+  done
+  bad=$(call_tool "$BASE/mcp" set_settings '{"timezone":"Mars/Base"}' | jq -r '.status // empty')
+  call_tool "$BASE/mcp" set_settings '{"timezone":"America/New_York","units":"imperial"}' >/dev/null
+  good=$(call_tool "$BASE/mcp" get_settings '{}' | jq -c '{timezone,units}')
+  if [ "$a" = "$want_tools" ] && [ "$b" = "$want_tools" ] && [ -z "$leaks" ] && [ "$bad" = error ] \
+     && [ "$good" = '{"timezone":"America/New_York","units":"imperial"}' ]; then
+    pass bypass "LOCAL_NO_AUTH=1: localhost and 127.0.0.1 list '$a'; non-localhost Host headers get 401; set_settings rejects bad tz, round trip $good"
+  else
+    fail bypass "localhost='$a' 127.0.0.1='$b' leaks:[${leaks# }] bad-tz=$bad settings=$good"
+  fi
+  stop_dev
+}
+
+check_demo() {
+  stop_dev
+  local port=8787 note="" h i
+  if ss -Hltn "sport = :8787" | grep -q .; then port=$(free_port); note=" (8787 busy here, used PORT=$port)"; fi
+  setsid bash -c 'echo $$ > "$0"; exec "$@"' "$TMP/pgid" env PORT="$port" npm run demo >"$TMP/demo.log" 2>&1 &
+  sleep 1
+  DEV_PGID=$(cat "$TMP/pgid")
+  for i in $(seq 1 120); do
+    h=$(curl -s -m 5 "http://localhost:$port/healthz") && [ -n "$h" ] && break
+    sleep 1
+  done
+  local names; names=$(tool_names "http://localhost:$port/mcp")
+  if [ "$(echo "$h" | jq -r '.demo' 2>/dev/null)" = true ] && [ "$names" = "$want_tools" ] && grep -q "localhost:$port/mcp" "$TMP/demo.log"; then
+    pass demo "npm run demo: /healthz $h; /mcp open in demo ($names); URLs printed$note"
+  else
+    fail demo "npm run demo: /healthz='$h' tools='$names' (log: $(tail -3 "$TMP/demo.log" | tr '\n' ' '))"
+  fi
+  stop_dev
+}
+
+check_secrets() {
+  local problems="" hist found key value
+  local tokens='ntn_[A-Za-z0-9]{20,}|secret_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{30,}|xox[abpr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY'
+  local hex='[0-9a-fA-F]{32,}'
+  git check-ignore -q .dev.vars || problems="$problems .dev.vars-not-gitignored"
+  git ls-files --error-unmatch .dev.vars >/dev/null 2>&1 && problems="$problems .dev.vars-tracked"
+
+  # Git history (all refs), one line per added/removed line: "history:<commit>:<file><TAB><line>".
+  hist="$TMP/hist"
+  git log --all -p --format='@@COMMIT %h' | awk '
+    /^@@COMMIT /     { c = $2; next }
+    /^\+\+\+ b\//    { f = substr($0, 7); next }
+    /^(\+\+\+|---) / { next }
+    /^[+-]/          { print "history:" c ":" f "\t" $0 }' > "$hist"
+
+  # Locations only; matched values are never printed. Current files = tracked + untracked-not-ignored.
+  found=$( { git grep --untracked -nIE "$tokens" -- . | cut -d: -f1,2; grep -E "$tokens" "$hist" | cut -f1; } | sort -u | xargs)
+  [ -n "$found" ] && problems="$problems token-pattern-at:[$found]"
+  # 32+ hex runs (raw keys). The generated worker-configuration.d.ts carries a hash and is skipped.
+  found=$( { git grep --untracked -nIE "$hex" -- . ':!worker-configuration.d.ts' ':!package-lock.json' | cut -d: -f1,2
+             grep -E "$hex" "$hist" | grep -vE "^history:[^:]*:(worker-configuration.d.ts|package-lock.json)"$'\t' | cut -f1; } | sort -u | xargs)
+  [ -n "$found" ] && problems="$problems hex-run-at:[$found]"
+  # A local .dev.vars value (8+ chars) must not appear in the repo or its history.
+  if [ -f .dev.vars ]; then
+    while IFS='=' read -r key value; do
+      case "$key" in ''|\#*) continue ;; esac
+      value=${value%\"}; value=${value#\"}
+      [ ${#value} -ge 8 ] || continue
+      if git grep --untracked -qF -- "$value" -- . || grep -qF -- "$value" "$hist"; then problems="$problems value-of-$key-in-repo"; fi
+    done < .dev.vars
+  fi
+  if [ -z "$problems" ]; then pass secrets "no token patterns or 32+ hex runs in files or history; .dev.vars ignored and untracked"
+  else fail secrets "$problems"; fi
+}
+
+for c in $CHECKS; do "check_$c"; done
+exit $FAILED

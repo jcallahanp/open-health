@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 7 (MCP console + settings + export).
+**Now:** chunk 8 (wearable ingest).
 
 ## Waiting on John
 
@@ -37,3 +37,4 @@
 - 2026-12-04: chunk 6 checker fixes: weight line joined across days without a weigh-in (x by date); calorie bars by meaning (today grey, past day >5% over goal amber), sleep bars amber only under goal (no red); BP pill = AHA category (Normal/Elevated/Stage 1/Stage 2); lift change = best e1RM last 2 weeks vs first 2 weeks (labelled); capped set/reading/med-log queries keep the newest rows; bloodwork trend opens under the tapped tile's row; demo med plans start on the first seeded day (90-day adherence 85-90%). New checks dashboard_bp, dashboard_charts_*, dashboard_caps; screenshots re-taken. `checks/run.sh all`: 73/73 PASS.
 - 2026-12-04: chunk 6 checker FAIL (weight line gaps, red last bar), fixed (fb32590, 73/73); orchestrator verified new screenshots; Done.
 - 2026-12-04: chunk 7 built: `/console` + `/console/rpc` (src/console.ts, port of health-mcp: live tools/list with search + count, schema forms + raw JSON, exact JSON-RPC request/response, status + ms, in-memory history, 4 one-click example calls; RPC owner + same-origin + application/json + <=64 KB + 4 methods, in-process to the MCP handler); `/settings` (src/settings.ts: time zone select from Intl, units, ingest token generate/rotate shown once + SHA-256 stored, ingest URLs, Connect your AI for Claude/ChatGPT/Claude Code/Cursor, export links; same-origin posts; demo read-only); `/export` JSON of all 12 tables + CSV per table (fixed list; token hash left out); shared header src/layout.ts on /, /console, /settings; `/signin?next=`. Screenshots console/settings/dashboard 1440 + 390. `checks/run.sh 7`: all PASS; `all`: exit 0.
+- 2026-12-04: chunk 7 checker: all Done-when PASS, security probes PASS; one defect (CSV '-' formula prefix) + nits folded into chunk 8.

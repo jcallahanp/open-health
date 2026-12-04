@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 9 checker (stranger test) + 8b fix R1 (summary chevrons) running.
+**Now:** chunk 10a (known issues: docs, demo, meds).
 
 ## Waiting on John
 
@@ -51,3 +51,4 @@
 - 2026-12-04: chunk 9 built: MCP `instructions` in initialize (src/index.ts: settings first, entry_id idempotency, estimate macros yourself, single sets fine, confirm deletes, summaries first, privacy); skills/open-health/SKILL.md (Agent Skills frontmatter, tool map, worked examples, macro estimation, corrections, privacy; 107 lines); AGENTS.md (same guidance + connect steps for Claude, Claude Code, ChatGPT, Cursor, mcp-remote, verified against vendor docs 2026-12-04, unverified parts marked: Claude mobile voice, ChatGPT exact menu wording); README rewrite (what it is, screenshots, 2-minute demo, Deploy to Cloudflare button + manual wrangler path, connect, wearables, mermaid architecture, 24-tool table, privacy, checks, limitations, MIT). New checks guide_instructions/skill/agents/readme_tools/links (checks/chunk9.mjs). `checks/run.sh all`: 113 PASS, exit 0 (one earlier run had a cold-start flake on noauth; rerun clean).
 - 2026-12-04: chunk 9 checker PASS (stranger clone -> demo -> Claude Code via Max plan logged a meal). Doc/demo follow-ups recorded under Known issues.
 - 2026-12-04: chunk 8b fix round 2: shared <summary> chevron in layout.ts (R1 Major); browser time zone prompt on dashboard + settings (one tap, never silent); rotate confirm opens in place, ?rotate=1 replaced in history (Back never re-asks, focus on Rotate); no chart with <2 points / no values (short line instead); Today rows = links + text status; desktop cards in two column stacks (no hole above Lifts); ChatGPT/Claude connect steps = AGENTS.md. Shots fix2-*.png, recheck report "Fix round 2": SHIP. `checks/run.sh all`: 113 PASS, exit 0.
+- 2026-12-04: 8b fix round 2 (774d289): SHIP, 113 PASS. Chunk 10 split into 10a/10b/10c. Orchestrator note: commit only named files while a builder runs (527c06e swept up WIP).

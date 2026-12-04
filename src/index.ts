@@ -12,8 +12,18 @@ import { registerTools } from "./tools";
 
 const VERSION = "0.1.0";
 
+// Sent to every client in the initialize reply. Keep in step with AGENTS.md and skills/open-health/SKILL.md.
+const INSTRUCTIONS = `open-health is the user's own health log: meals and macros, workouts (set by set), body readings, wearable daily metrics, medications and bloodwork. It stores what you send and does no estimating or advice itself.
+- Call get_settings first: times are local YYYY-MM-DDTHH:MM in the owner's time zone, dates YYYY-MM-DD, weights in the owner's units unless you pass unit.
+- Idempotency: pass your own entry_id on every log_* call and reuse it on a retry; a repeat returns 'already_logged' and writes nothing. 'possible_duplicate' means nothing was written: ask the user, then call again with force=true if it really happened twice.
+- Meals: always give kcal, protein_g, carbs_g, fat_g. If the user gives no numbers, estimate them yourself from the description and portion (labels or published nutrition first). Also estimate fiber_g, sugar_g, sodium_mg when you can. Tell the user your estimate.
+- Workouts: log sets as they happen; a single set per call is fine and becomes the next set. Mark warm-ups with set_type 'warmup'.
+- Corrections: update_entry or delete_entry by kind + entry_id (get_* tools return entry_ids). Confirm with the user before delete_entry or delete_routine; deletes cannot be undone.
+- Reading: prefer summaries (get_nutrition_summary, get_exercise_history, get_goals, get_med_log adherence) before raw lists (get_meals, get_workouts).
+- Health data is private: do not repeat it outside this conversation. This is a log, not medical advice.`;
+
 function createServer() {
-	const server = new McpServer({ name: "open-health", version: VERSION });
+	const server = new McpServer({ name: "open-health", version: VERSION }, { instructions: INSTRUCTIONS });
 	registerTools(server);
 	return server;
 }

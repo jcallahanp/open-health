@@ -17,8 +17,9 @@ case "$CHUNK" in
   7) CHECKS="typecheck console" ;;
   8) CHECKS="typecheck migration7 ingest" ;;
   8b) CHECKS="typecheck uiaudit dashboard console" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 ingest uiaudit" ;;
-  *) echo "usage: $0 <1|2|3|4|5|6|7|8|8b|all>"; exit 2 ;;
+  9) CHECKS="typecheck guide demo" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 ingest uiaudit guide" ;;
+  *) echo "usage: $0 <1|2|3|4|5|6|7|8|8b|9|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
 
@@ -513,6 +514,16 @@ check_uiaudit() {
   else
     fail uiaudit "$bad"
   fi
+}
+
+check_guide() {
+  # Chunk 9: MCP instructions, SKILL.md, AGENTS.md, README (links, tools table, deploy button, npm scripts).
+  AUTH_UP=""
+  start_dev guide --var LOCAL_NO_AUTH:1 || { fail guide "wrangler dev did not start ($TMP/guide-dev.log)"; return; }
+  local out
+  out=$(node checks/chunk9.mjs "$BASE" 2>&1) || FAILED=1
+  echo "$out"
+  stop_dev
 }
 
 check_secrets() {

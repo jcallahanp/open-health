@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 8 (wearable ingest).
+**Now:** chunk 8b (UI audit fixes), then 9.
 
 ## Waiting on John
 
@@ -13,6 +13,9 @@
 
 ## Known issues (fix in chunk 10)
 
+- Ingest, phone time-zone change: HC daily rows overlap-merge into one span and a day left with no rows keeps its stale total (src/ingest.ts:382-385, 501-507); HAE day buckets re-sent after a zone change double count (src/ingest.ts:229,253). Likely fix: key day aggregates by vendor-local date, recompute days with no rows to empty.
+- Ingest, re-staged night that moves (23:00-07:00 -> 22:30-06:30) keeps old edges outside the new export (src/ingest.ts:335): a new sleep export for a night should replace that whole night's segments.
+- Migration 0007 doesn't recompute stored daily totals; old HC records with ids lack times.
 - Meds: a dose change dated before a planned stop reopens the stopped row; new row has no end and reply says "restarted" (src/meds.ts:221-226, :239). Should keep the planned stop (taper). Nits: change before first row says "restarted"; a later stop over an earlier planned stop returns already_stopped instead of moving it.
 
 ## Log
@@ -41,3 +44,4 @@
 - 2026-12-04: chunk 8 built: /ingest/apple-health (Health Auto Export JSON) + /ingest/health-connect (HC Webhook JSON) in src/ingest.ts (Bearer or ?token=, SHA-256 constant-time, 401/405/413/400, failed-token limit 30/10 min -> 429, demo 403; ingest_samples + partial unique index + ingest_log.ignored in migration 0005; daily sums/averages rebuilt per day, sleep per night, readings per source+minute, unit conversions, one atomic batch with json_each); formats verified from HAE help center + HealthyApps/health-auto-export-server and mcnaveen/health-connect-webhook source (cited in DESIGN.md); fixtures checks/fixtures/ingest; dashboard Latest data from ingest_log; settings step-by-step for both apps, Bearer first; chunk 7 leftovers (CSV '-' neutralised, console example scrolls to result at 390 px + hint text, favicon). `checks/run.sh 8`: 15/15 PASS; `all`: 98 PASS, exit 0.
 - 2026-12-04: chunk 8 checker fixes: HC daily totals keyed by local day + span (migration 0006; cover replaces, disjoint adds, overlap keeps larger; 9000 -> 5000), HAE samples keyed by timestamp without source (1260 -> 680), HAE sleep segments stored and nights merged by time (split night 6.75 h), body streamed with a 5 MB cap (chunked 413), guide: HAE date range Default, HC 15-min buckets + Count overlapping apps once; DESIGN keying rules. New checks ingest_hc_daily_gap, ingest_hae_source_change, ingest_sleep_split, ingest_stream_cap (all FAIL on cb5a903). `checks/run.sh all`: 102 PASS, exit 0.
 - 2026-12-04: chunk 8 recheck fixes: samples keyed by (source, kind, start, end) epoch ms (HC raw by id; migration 0007 re-keys old rows); HC step/energy spans resolved against stored ones (cover replaces, inside dropped, partial merged; UTC<->local resend 824 -> 412 kcal stays 412); sleep export replaces stored segments over its runs, overlapping stages count once by priority (re-staged night 8 h, not 12.17); Map lookups (constructor/__proto__ -> unknown, not 500); times before 2000 / >1 day ahead and HC spans >36 h skipped. New checks ingest_sleep_restage, ingest_hc_time_keys, ingest_proto_names, ingest_time_range (all FAIL on 59d91db), migration7. `checks/run.sh all`: 107 PASS, exit 0.
+- 2026-12-04: chunk 8 third check: all core ingest PASS (18 ingest checks + own payloads); time-zone-change and moved re-stage edge cases -> Known issues; chunk 8 marked Done.

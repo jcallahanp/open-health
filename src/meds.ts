@@ -131,9 +131,11 @@ export function registerMedTools(server: McpServer) {
 			+ "nothing (status unchanged). stop=true ends every open row (last day = end, default yesterday; today when it "
 			+ "started today) and cancels rows planned after today; an end before a row that already started is refused. A "
 			+ "stopped medication stays listed as stopped. After a stop, a call with dose (or anything) restarts it from start "
-			+ "(status restarted), carrying the last dose and schedule unless given; a restart inside the stopped row's last "
-			+ "days (e.g. stopped today, restarted today) reopens it; a restart of a plan stopped before it began replaces it with a row from start. A restart is open-ended unless end is given. A dose or schedule change dated before a planned stop keeps the stop "
-			+ "(a taper: the new row ends on the stop's last day; status changed); stop=true with a later end moves a planned stop "
+			+ "(status restarted), carrying the last dose and schedule unless given; a restart of a plan stopped before it began "
+			+ "replaces it with a row from start. A restart is open-ended unless end is given. A call dated on or before a stop's "
+			+ "last day (inside the stopped row): with only name/start, or with end, reopens it (restarted); with dose, unit, "
+			+ "times_per_day, days, every_n_days or notes it keeps the stop (a taper: the new row ends on the stop's last day; "
+			+ "status changed; the same values again = unchanged); stop=true with a later end moves a planned stop "
 			+ "(status 'stop moved'). A new medication needs dose.",
 		inputSchema: z.object({
 			name: z.string().min(1).describe("Medication or supplement name, e.g. 'Vitamin D'"),
@@ -224,12 +226,18 @@ export function registerMedTools(server: McpServer) {
 			const now = await env.DB.prepare("SELECT * FROM med_protocol WHERE id = ?").bind(r.id).first<Row>();
 			return json({ status: reopened ? "restarted" : "updated", name, changes, ...(before ? { previous: { start: before.start, end: addDays(r.start, -1) } } : {}), row: showRow(now!) });
 		};
-		// A restart inside a stopped row (e.g. stopped with end today, restarted from today): reopen that row first. It
-		// runs to the day before the next row, or stays open. A dose/schedule change or a notes edit dated before the
-		// stop's last day is a change under a planned stop (a taper): the stop stays, and a new row ends on that day.
+		// A call dated inside a stopped row (its start <= start <= its last day, the last day included). One rule table,
+		// decided by what the call gives, never by whether the values differ:
+		//   call gives                               | result
+		//   end (with or without anything else)      | restart: reopen the row, the stop replaced by end   -> restarted
+		//   dose/unit/times/days/notes, no end       | change under the stop (taper): the stop stays.
+		//                                            |   same values as the row in effect -> unchanged (a repeat)
+		//                                            |   new values -> new row from start to the stop's last day,
+		//                                            |   stopped (just that day when start = last day)  -> changed
+		//   nothing but name/start                   | restart: reopen the row, open-ended or to the next row -> restarted
+		// A call dated after every stop is not covered here: a restart = a new row carrying the last dose.
 		const stoppedRow = real.find((r) => r.stopped && r.start <= s0 && r.end >= s0);
-		const keepStop = stoppedRow && s0 < stoppedRow.end && a.end === undefined
-			&& (a.notes !== undefined || DOSING.some((c) => c in given && canon(c, stoppedRow[c]) !== canon(c, given[c])));
+		const keepStop = !!stoppedRow && a.end === undefined && Object.keys(given).length > 0;
 		const reopened = stoppedRow && !keepStop ? stoppedRow : undefined;
 		if (reopened) {
 			const next = real.find((r) => r.start > reopened.start);

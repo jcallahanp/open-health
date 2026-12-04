@@ -75,6 +75,37 @@ await check("med_taper", async () => {
 	return "planned stop kept under a dose change (taper); reply changed";
 });
 
+await check("med_taper_repeat", async () => {
+	// The rule table in update_med_protocol: inside a stopped row, a call with dose/schedule/notes keeps the stop.
+	await upd({ name: "Repeat Check", dose: 400, unit: "mg", start: addD(today, -5) });
+	await upd({ name: "Repeat Check", stop: true, end: addD(today, 10) });
+	const t1 = await upd({ name: "Repeat Check", dose: 200, start: addD(today, 3) });
+	want(t1.data.status === "changed", "taper: changed", t1.data);
+	const t2 = await upd({ name: "Repeat Check", dose: 200, start: addD(today, 3) });
+	want(t2.data.status === "unchanged" && t2.data.row.end === addD(today, 10) && t2.data.row.stopped, "same taper again: unchanged, stop kept", t2.data);
+	await upd({ name: "Same Check", dose: 400, unit: "mg", start: addD(today, -5) });
+	await upd({ name: "Same Check", stop: true, end: addD(today, 10) });
+	const s = await upd({ name: "Same Check", dose: 400, start: addD(today, 3) });
+	want(s.data.status === "unchanged", "dose already in effect, before the stop: unchanged", s.data);
+	for (const n of ["Repeat Check", "Same Check"]) {
+		const p = await proto({ date: addD(today, 11) });
+		want(!medOf(p, n) && p.stopped?.some((x) => x.name === n && x.last_day === addD(today, 10)), `${n}: still stopped after day 10`, p);
+	}
+	return "repeat taper -> unchanged; same dose before the stop -> unchanged; both keep the stop";
+});
+
+await check("med_change_on_stop_day", async () => {
+	await upd({ name: "Last Day Check", dose: 400, unit: "mg", start: addD(today, -5) });
+	await upd({ name: "Last Day Check", stop: true, end: addD(today, 10) });
+	const c = await upd({ name: "Last Day Check", dose: 100, start: addD(today, 10) });
+	want(c.data.status === "changed" && c.data.row.start === addD(today, 10) && c.data.row.end === addD(today, 10) && c.data.row.stopped,
+		"dose change on the stop day: changed, a one-day row that keeps the stop", c.data);
+	want(medOf(await proto({ date: addD(today, 10) }), "Last Day Check")?.dose === 100, "day 10: 100 mg");
+	const p = await proto({ date: addD(today, 11) });
+	want(!medOf(p, "Last Day Check") && p.stopped?.some((x) => x.name === "Last Day Check" && x.last_day === addD(today, 10)), "day 11: stopped", p);
+	return "change dated on the stop's last day -> one-day row, stop kept";
+});
+
 await check("med_change_before_first", async () => {
 	await upd({ name: "Early Check", dose: 5, unit: "mg", start: addD(today, 5) });
 	const e = await upd({ name: "Early Check", dose: 2, start: today });

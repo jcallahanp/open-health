@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 1 (skeleton). Runs unattended per CLAUDE.md loop.
+**Now:** chunk 2 (nutrition + body tools). Runs unattended per CLAUDE.md loop.
 
 ## Waiting on John
 
@@ -17,3 +17,4 @@
 - 2026-12-04: John chose Option A, SQLite, full v1 scope, Apple Health + Health Connect, MIT; everything private; MCP + console are the demo centerpiece.
 - 2026-12-04: John: run unattended, no permission between chunks. Wrote docs/DESIGN.md, chunked PLAN.md, loop in CLAUDE.md.
 - 2026-12-04: chunk 1 built: Worker skeleton (D1 schema all tables, OAuth provider w/ passphrase /authorize, /signin session, LOCAL_NO_AUTH, DEMO_MODE, /healthz, /mcp get_settings/set_settings, npm run demo, checks/run.sh). `checks/run.sh 1`: 8/8 PASS (typecheck, noauth, metadata, oauth, session, bypass, demo, secrets).
+- 2026-12-04: chunk 1 checker PASS (8/8 + manual demo, auth, rate limit). Follow-ups folded into chunk 2: frame-ancestors header, consent page shows redirect host, checks for rate limit + demo banner, tool errors as isError.

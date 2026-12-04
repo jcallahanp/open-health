@@ -32,7 +32,7 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
 
 ## Constraints
 
-- Open source (license TBD, MIT suggested). Private until John says public.
+- Open source, MIT. Repo private until John says public.
 - The server makes no LLM calls. The user's own agent estimates macros, so no AI key is needed.
 - Simplest working code. No abstractions the plan does not need.
 - Secrets never in the repo, logs or chat.

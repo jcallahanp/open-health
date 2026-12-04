@@ -1,5 +1,6 @@
 // The design system shared by every HTML page (dashboard, console, settings, sign-in, consent, sign-out, errors):
-// colour and type tokens, the base page style, the one button style, card titles, and the app header.
+// colour and type tokens, the base page style, the one button style, the one disclosure (<summary>) style with a
+// chevron that turns when open, card titles, and the app header.
 // Dark only, by design (GOAL.md, 2026-12-04).
 import { esc, noFrame, noStore } from "./auth";
 
@@ -23,7 +24,24 @@ a{color:var(--link)}
 .btn:hover{background:var(--primary-hover)}.btn.sec{background:var(--raised);color:var(--text)}.btn.sec:hover{background:#383e47}
 .btn:disabled{opacity:.5;cursor:default}
 .ct{margin:0;font-family:var(--font);font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;text-transform:none}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}`;
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:var(--tap);font-size:13px;font-weight:600;border-radius:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:7px;height:7px;margin:0 3px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}summary:hover::before{border-color:var(--text)}
+@media (prefers-reduced-motion:reduce){summary::before{transition:none}}`;
+
+// Time zone prompt (dashboard and settings, owner only, while no time zone was ever saved): proposes the browser's
+// zone with one tap; never changes anything by itself. Hidden unless the script finds a zone other than UTC.
+// back: where the save redirects ("/" stays on the dashboard).
+export function tzPrompt(units: string, back: "/" | "/settings") {
+	return `<form method="post" action="/settings" class="tzp" id="tzp" hidden><input type="hidden" name="action" value="save"><input type="hidden" name="units" value="${esc(units)}"><input type="hidden" name="back" value="${back}">
+<span><strong>Check your time zone.</strong> It is set to UTC; this device says <strong id="tzp-z"></strong>. Times and "today" follow the saved zone.</span>
+<div class="tzb"><button class="btn" type="submit" name="timezone" id="tzp-use">Use this time zone</button><button class="btn sec" type="submit" name="timezone" value="UTC">Keep UTC</button></div></form>
+<script>(function(){var z;try{z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}if(!z||z==="UTC"||z==="Etc/UTC")return;document.getElementById("tzp-z").textContent=z;document.getElementById("tzp-use").value=z;document.getElementById("tzp").hidden=false})();</script>`;
+}
+export const TZ_CSS = `.tzp{display:flex;flex-direction:column;gap:10px;background:rgba(108,140,255,.10);border:1px solid rgba(108,140,255,.4);border-radius:14px;padding:12px 14px;font-size:13px}
+.tzp strong{overflow-wrap:anywhere}.tzb{display:flex;gap:10px;flex-wrap:wrap}`;
 
 export type Page = "dashboard" | "console" | "settings";
 const PAGES: [Page, string, string][] = [["dashboard", "/", "Dashboard"], ["console", "/console", "Console"], ["settings", "/settings", "Settings"]];

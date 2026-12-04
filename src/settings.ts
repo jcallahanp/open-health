@@ -2,7 +2,7 @@
 // or one table as CSV). Owner only. Form posts must be same-origin (CSRF); in demo mode settings are read-only.
 import { esc, isOwner, noFrame, noStore, sameOrigin, toSignin } from "./auth";
 import { PAGE_CSP } from "./console";
-import { FAVICON_LINK, TOKENS_CSS, TOPBAR_CSS, errorPage, topbar } from "./layout";
+import { FAVICON_LINK, TOKENS_CSS, TOPBAR_CSS, TZ_CSS, errorPage, topbar, tzPrompt } from "./layout";
 import { getSettings, localToday, validTimezone } from "./util";
 
 // Every data table, in export order (a fixed allow-list: the CSV table name is never put in SQL unchecked).
@@ -64,7 +64,8 @@ export async function settingsPage(request: Request, env: Env, o: { demo: boolea
 		if (!validTimezone(timezone)) return render(env, url, o, { error: `Unknown time zone '${timezone}'.` }, 400);
 		if (units !== "metric" && units !== "imperial") return render(env, url, o, { error: "Units must be metric or imperial." }, 400);
 		await env.DB.batch([upsert(env, "timezone", timezone), upsert(env, "units", units)]);
-		return new Response(null, { status: 303, headers: { location: "/settings?saved=1", ...noStore } });
+		// The time zone prompt on the dashboard posts back=/ to stay there.
+		return new Response(null, { status: 303, headers: { location: form.get("back") === "/" ? "/" : "/settings?saved=1", ...noStore } });
 	}
 	if (action === "token") {
 		// Replacing a token that exists needs the confirm step (confirm=1 from the "Rotate token?" box).
@@ -85,6 +86,7 @@ const tokenCreated = (env: Env) =>
 async function render(env: Env, url: URL, o: { demo: boolean; signOut: boolean }, m: { saved?: boolean; error?: string; token?: string; rotate?: boolean }, status = 200) {
 	const s = await getSettings();
 	const created = await tokenCreated(env);
+	const tzUnset = !(await env.DB.prepare("SELECT 1 AS x FROM settings WHERE key = 'timezone'").first("x"));
 	const e = (x: string) => esc(x);
 	const dis = o.demo ? " disabled" : "";
 	const mcp = `${url.origin}/mcp`;
@@ -99,7 +101,8 @@ async function render(env: Env, url: URL, o: { demo: boolean; signOut: boolean }
 <fieldset class="f"><legend>Units</legend><div class="seg2">
 <label><input type="radio" name="units" value="metric"${s.units === "metric" ? " checked" : ""}${dis}> Metric (kg)</label>
 <label><input type="radio" name="units" value="imperial"${s.units === "imperial" ? " checked" : ""}${dis}> Imperial (lb)</label></div></fieldset>
-<div class="row"><button class="btn" type="submit"${dis}>Save</button>${m.saved ? `<span class="ok" role="status">Saved.</span>` : ""}</div></form></section>`;
+<div class="row"><button class="btn" type="submit"${dis}>Save</button>${m.saved ? `<span class="ok" role="status">Saved.</span>` : ""}</div></form>
+${tzUnset && !o.demo ? tzPrompt(s.units, "/settings") : ""}</section>`;
 
 	const ahUrl = `${url.origin}/ingest/apple-health`, hcUrl = `${url.origin}/ingest/health-connect`;
 	const header = `Authorization: Bearer ${m.token ?? "<your ingest token>"}`;
@@ -107,14 +110,17 @@ async function render(env: Env, url: URL, o: { demo: boolean; signOut: boolean }
 		? `<div class="once" role="status"><strong>New ingest token. Copy it now: it is shown only once.</strong>${val(m.token)}
 <div class="note">Send it as the HTTP header <code>Authorization: Bearer &lt;token&gt;</code> (header name <code>Authorization</code>, value <code>Bearer &lt;token&gt;</code>). Only if an app has no header field, add <code>?token=&lt;token&gt;</code> to the URL instead: URLs end up in logs, headers do not.</div></div>`
 		: `<p class="note">${created ? `A token is set (created ${e(created)}). It is stored hashed and cannot be shown again; rotate to get a new one.` : "No token yet. Generate one to connect a wearable app."}</p>`;
-	// No token: one Generate button. A token: Rotate opens a confirm box first (a link, so nothing changes until confirmed).
+	// No token: one Generate button. A token: Rotate opens a confirm box first. With script the box opens in place (no
+	// navigation), and a ?rotate=1 URL (no-script fallback, or an unconfirmed POST) is replaced in history, so Back after
+	// rotating never shows the confirm box again.
+	const confirmBox = `<form method="post" class="confirm" id="rot" role="alertdialog" aria-labelledby="rot-h" aria-describedby="rot-d"${m.rotate ? "" : " hidden"}><input type="hidden" name="action" value="token"><input type="hidden" name="confirm" value="1">
+<strong id="rot-h">Rotate token?</strong><span class="note" id="rot-d">The old token stops working at once. Apps using it stop syncing until you paste the new one.</span>
+<div class="row"><button class="btn" type="submit" id="rot-go">Rotate token</button><a class="btn sec" id="rot-cancel" href="/settings#ingest">Cancel</a></div></form>`;
 	const tokenAction = !created
 		? `<form method="post" class="row"><input type="hidden" name="action" value="token"><button class="btn" type="submit"${dis}>Generate token</button></form>`
-		: m.rotate && !o.demo
-			? `<form method="post" class="confirm" role="alertdialog" aria-labelledby="rot-h" aria-describedby="rot-d"><input type="hidden" name="action" value="token"><input type="hidden" name="confirm" value="1">
-<strong id="rot-h">Rotate token?</strong><span class="note" id="rot-d">The old token stops working at once. Apps using it stop syncing until you paste the new one.</span>
-<div class="row"><button class="btn" type="submit" autofocus>Rotate token</button><a class="btn sec" href="/settings#ingest">Cancel</a></div></form>`
-			: `<div class="row">${o.demo ? `<button class="btn sec" type="button" disabled>Rotate token</button>` : `<a class="btn sec" href="/settings?rotate=1#ingest">Rotate token</a>`}<span class="note">Rotating stops the old token at once.</span></div>`;
+		: o.demo
+			? `<div class="row mid"><button class="btn sec" type="button" disabled>Rotate token</button><span class="note">Rotating stops the old token at once.</span></div>`
+			: `<div class="row mid" id="rot-row"${m.rotate ? " hidden" : ""}><a class="btn sec" id="rot-open" href="/settings?rotate=1#ingest">Rotate token</a><span class="note">Rotating stops the old token at once.</span></div>${confirmBox}`;
 	const steps = (items: string[]) => `<ol class="steps">${items.map((x) => `<li>${x}</li>`).join("")}</ol>`;
 	const token = `<section class="card" id="ingest"><h2 class="ct">Wearable ingest</h2>
 <p class="note">A phone app pushes your wearable data here: steps, active energy, resting heart rate, HRV, sleep, VO2 max, weight, body fat and blood pressure. One token works for both apps.</p>
@@ -143,8 +149,8 @@ ${steps([
 </section>`;
 
 	const clients: [string, string][] = [
-		["Claude (claude.ai, Desktop, mobile)", `Settings → Connectors → Add custom connector → paste the URL. Sign in with your passphrase when asked.`],
-		["ChatGPT", `Settings → Apps &amp; Connectors → Advanced → Developer mode on → Create → paste the URL, authentication OAuth.`],
+		["Claude (claude.ai, Desktop, mobile)", `Customize (or Settings) → Connectors → Add custom connector → paste the URL. Sign in with your passphrase when asked.`],
+		["ChatGPT (web)", `Settings → Apps / Connectors → add a custom MCP server (older versions: turn on Developer mode first) → paste the URL, choose OAuth. Full read and write needs a Business, Enterprise or Edu plan; Pro is read-only.`],
 		["Claude Code", `Run <code>claude mcp add --transport http open-health ${e(mcp)}</code>, then <code>/mcp</code> to sign in.`],
 		["Cursor", `Settings → MCP → Add new server, or in <code>~/.cursor/mcp.json</code>: <code>{"mcpServers":{"open-health":{"url":"${e(mcp)}"}}}</code>`],
 	];
@@ -165,11 +171,18 @@ ${val(mcp)}
 <div><h1>Settings</h1><div class="sub">${o.demo ? "Demo: settings are read-only. Export and the connect steps work." : `Time zone ${e(s.timezone)} · ${e(s.units)}`}</div></div>
 ${m.error ? `<div class="bad" role="alert">${e(m.error)}</div>` : ""}
 <div class="g">${general}${token}${connect}${exp}</div></div>
-<script>document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)})})});</script></body></html>`;
+<script>${ROT_JS}document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)})})});</script></body></html>`;
 	return new Response(page, { status, headers: { "content-type": "text/html; charset=utf-8", ...noStore, ...noFrame, "content-security-policy": PAGE_CSP, "referrer-policy": "same-origin" } });
 }
 
+const ROT_JS = `(function(){var box=document.getElementById("rot"),row=document.getElementById("rot-row");if(!box||!row)return;
+function open(){box.hidden=false;row.hidden=true;document.getElementById("rot-go").focus()}
+document.getElementById("rot-open").addEventListener("click",function(e){e.preventDefault();open()});
+document.getElementById("rot-cancel").addEventListener("click",function(e){e.preventDefault();box.hidden=true;row.hidden=false;document.getElementById("rot-open").focus()});
+if(/[?&]rotate=1/.test(location.search)){history.replaceState(null,"","/settings#ingest");open()}})();`;
+
 const CSS = `${TOKENS_CSS}
+${TZ_CSS}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
 ${TOPBAR_CSS}
 .wrap{max-width:1440px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:16px}
@@ -181,7 +194,7 @@ h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}.sub{font-size:
 .f{display:flex;flex-direction:column;gap:6px;border:0;padding:0;margin:0;min-width:0}.f>span,legend{font-size:13px;font-weight:600;padding:0;margin-bottom:6px}.grow{flex:1 1 180px}
 select{background:#1d2026;color:#f1f2f4;border:1px solid #2c3038;border-radius:10px;font:inherit;height:var(--tap);padding:0 10px;width:100%}
 .seg2{display:flex;gap:8px;flex-wrap:wrap}.seg2 label{display:inline-flex;align-items:center;gap:8px;background:#1d2026;border-radius:10px;padding:0 14px;height:var(--tap);cursor:pointer}
-.row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.row.mid{align-items:center}
 .confirm{display:flex;flex-direction:column;gap:8px;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.4);border-radius:14px;padding:12px}
 .val{display:flex;align-items:center;gap:8px;background:#1d2026;border-radius:10px;padding:8px 8px 8px 12px;min-width:0}.val code{flex:1;min-width:0;overflow-wrap:anywhere;color:#f1f2f4}
 .cp{border:0;background:#2f343c;color:#c9ced6;border-radius:8px;min-height:var(--tap);min-width:var(--tap);padding:0 12px;font:inherit;font-size:12px;cursor:pointer;flex:none}
@@ -189,7 +202,7 @@ select{background:#1d2026;color:#f1f2f4;border:1px solid #2c3038;border-radius:1
 .ok{color:#3ecf8e;font-size:13px;align-self:center}.bad{background:rgba(239,111,140,.12);color:#ef6f8c;border-radius:12px;padding:10px 14px}
 .cl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.cl li{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-top:1px solid #2c3038;font-size:13px}.cl span{color:#c9ced6;overflow-wrap:anywhere}
 .cl code,.steps code{background:#1d2026;border-radius:6px;padding:1px 5px}
-.guide{border-top:1px solid #2c3038;padding-top:10px}.guide summary{cursor:pointer;font-weight:600;font-size:13px;min-height:var(--tap);display:flex;align-items:center}
+.guide{border-top:1px solid #2c3038;padding-top:10px}
 .steps{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#c9ced6}.steps li{overflow-wrap:anywhere}.steps .val{margin-top:6px}
 @media (max-width:900px){.g{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){h1{font-size:24px}.card{padding:16px 14px;border-radius:18px}}`;

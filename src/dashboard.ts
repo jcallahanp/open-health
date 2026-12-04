@@ -2,7 +2,7 @@
 // One D1 batch per render (all statements in one round trip); the numbers reuse the tool modules' logic
 // (goalsOn, dueOn/inEffect/anchorOf, flagOf, epley/setText). Every stored text is escaped with esc().
 import { esc, noFrame, noStore } from "./auth";
-import { FAVICON_LINK, TOKENS_CSS, TOPBAR_CSS, topbar } from "./layout";
+import { FAVICON_LINK, TOKENS_CSS, TOPBAR_CSS, TZ_CSS, topbar, tzPrompt } from "./layout";
 import { flagOf, labNumber } from "./bloodwork";
 import { anchorOf, byName, dueOn, inEffect, lc } from "./meds";
 import { goalsOn, type GoalRow } from "./nutrition";
@@ -37,9 +37,10 @@ const dur = (h: number | null) => (h == null ? "–" : `${Math.floor(h)}h ${Stri
 
 // A line over a series, x by index (one per day for day series). Nulls break the line, unless join: then the line
 // runs straight from one value to the next across them. band = shaded reference range; goal = dashed line.
+// Fewer than 2 values: no chart (""); the caller shows a short note instead.
 function spark(vals: (number | null)[], o: { label: string; color?: string; h?: number; band?: [number | null, number | null]; goal?: number | null; join?: boolean }) {
 	const W = 300, H = o.h ?? 56, v = nums(vals);
-	if (!v.length) return "";
+	if (v.length < 2) return "";
 	const extra = nums([o.band?.[0], o.band?.[1], o.goal]);
 	let lo = Math.min(...v, ...extra), hi = Math.max(...v, ...extra);
 	if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
@@ -64,8 +65,10 @@ function spark(vals: (number | null)[], o: { label: string; color?: string; h?: 
 }
 
 // One bar per day; goals (per day, may step) as a dashed line. fill(value, index) picks a bar's colour (default: color).
+// No value above 0: no chart (""); the caller shows a short note instead.
 function bars(vals: (number | null)[], o: { label: string; goals?: (number | null)[]; color?: string; h?: number; max?: number; fill?: (v: number, i: number) => string }) {
 	const W = 300, H = o.h ?? 64, n = vals.length;
+	if (!nums(vals).some((v) => v > 0)) return "";
 	const top = Math.max(1, ...nums(vals), ...nums(o.goals ?? [])) * 1.08;
 	const max = o.max ?? top, bw = W / n, gap = Math.min(4, bw * 0.25);
 	const rects = vals.map((v, i) => {
@@ -89,6 +92,8 @@ const pill = (text: string, kind: "ok" | "warn" | "bad" | "info" | "off") => `<s
 const stat = (k: string, v: string, unit = "", sub = "") =>
 	`<div class="st"><div class="k">${e(k)}</div><div class="v num"><span class="n">${v}</span>${unit ? `<small>${e(unit)}</small>` : ""}</div>${sub ? `<div class="s num">${sub}</div>` : ""}</div>`;
 const empty = (t: string) => `<div class="empty">${e(t)}</div>`;
+// A chart with its caption, or (no chart: too little data) one short muted line.
+const chartOr = (chart: string, caption: string, none: string) => (chart ? `<div class="k">${caption}</div>${chart}` : `<div class="k">${e(none)}</div>`);
 const card = (id: string, cls: string, title: string, note: string, body: string) =>
 	`<section class="card ${cls}" id="${id}" data-card="${id}" aria-labelledby="${id}-h"><div class="hd"><h2 class="ct" id="${id}-h">${e(title)}</h2><span class="note">${note}</span></div>${body}</section>`;
 
@@ -120,7 +125,7 @@ async function load(env: Env, days: number) {
 	const s = Object.fromEntries(r[0].map((x) => [x.key, x.value]));
 	return {
 		statements: stmts.length,
-		timezone: (s.timezone as string) || "UTC", units: (s.units as string) === "imperial" ? "imperial" : "metric",
+		timezone: (s.timezone as string) || "UTC", tzUnset: !s.timezone, units: (s.units as string) === "imperial" ? "imperial" : "metric",
 		goals: r[1] as GoalRow[], mealDays: r[2], meals: r[3], sets: r[4], routines: r[5], items: r[6], body: r[7], daily: r[8],
 		protocol: r[9], medlog: r[10], labs: r[11], pushes: r[12],
 	};
@@ -159,7 +164,7 @@ export async function dashboard(env: Env, url: URL, o: { demo: boolean; signOut:
 	const sources = lastData(ctx);
 
 	const body = `${topbar("dashboard", o)}
-<div class="wrap"><div class="shell">
+<div class="wrap">${D.tzUnset && !o.demo ? `<div class="tzw">${tzPrompt(D.units, "/")}</div>` : ""}<div class="shell">
 <aside>
 ${parts.today}
 <section class="side-sec"><div class="sh">Latest data</div>${sources}</section>
@@ -169,9 +174,9 @@ ${parts.today}
 <div class="top"><div><h1>${greet}</h1><div class="sub">${e(longDate(today))} · ${e(W.isToday ? "today" : W.note)}</div></div>
 <nav class="seg" aria-label="Range">${nav}</nav></div>
 <div class="g">
-${parts.nutrition}${parts.sleep}
-${parts.lifts}${parts.weight}
-${parts.meds}${parts.labs}
+<div class="gc s8">${parts.nutrition}${parts.lifts}</div>
+<div class="gc s4">${parts.sleep}${parts.weight}${parts.meds}</div>
+${parts.labs}
 </div>
 </main>
 </div></div>
@@ -298,7 +303,9 @@ function todayList(c: Ctx) {
 	} else tasks.push({ title: "Calories", sub: `${num(kcal)} kcal logged`, done: kcal > 0 });
 
 	const done = tasks.filter((x) => x.done).length, tracked = tasks.filter((x) => !x.setup).length;
-	const li = tasks.map((x) => `<li class="task${x.done ? " done" : x.setup ? " setup" : ""}"><span class="tick" aria-hidden="true">${x.done ? "✓" : ""}</span><div><div class="tt">${e(x.title)}</div><div class="ts num">${e(x.sub)}</div></div><span class="sr">${x.done ? "done" : x.setup ? "not set up" : "to do"}</span></li>`).join("");
+	// Each row links to its card; the status is a text pill (not an empty box that looks like a checkbox).
+	const cards = ["weight", "lifts", "meds", "nutrition"]; // the card of each task, in push order
+	const li = tasks.map((x, i) => `<li class="task${x.done ? " done" : x.setup ? " setup" : ""}"><a href="#${cards[i]}"><div><div class="tt">${e(x.title)}</div><div class="ts num">${e(x.sub)}</div></div><span class="stt">${x.done ? "✓ Done" : x.setup ? "Set up" : "To do"}</span></a></li>`).join("");
 	return `<section class="side-sec" aria-labelledby="today-h"><div class="sh"><span id="today-h">Today</span><span class="num">${done} of ${tracked} done</span></div><ul class="tasks" data-card="today">${li}</ul></section>`;
 }
 
@@ -350,7 +357,7 @@ function nutrition(c: Ctx) {
 ${meter(kcal, goal ?? kcal, kcal > (goal ?? Infinity) * 1.05 ? C.amber : C.accent)}
 <div class="macs">${macros}</div></div>
 <div class="col"><div class="k">Meals today</div>${meals}</div></div>
-<div class="k">Calories · last 7 days · ${kcalKey}</div>${chart}`;
+${chartOr(chart, `Calories · last 7 days · ${kcalKey}`, "No calories logged in the last 7 days.")}`;
 	} else {
 		const done = W.dates.filter((d) => d < today && tot.get(d));
 		const a = (col: string) => avg(nums(done.map((d) => tot.get(d)![col])));
@@ -389,14 +396,14 @@ function sleep(c: Ctx) {
 		note = last.date === today ? "last night" : `latest · ${short(last.date)}`;
 		body = `<div class="row">${stat("Sleep", e(dur(last.sleep_h)), "", last.bed_time ? `${e(c.clock(last.bed_time))} → ${e(c.clock(last.wake_time))}` : "")}</div>${stages(last)}
 <div class="row r3">${stat("Resting HR", num(last.resting_hr), "bpm", week("resting_hr"))}${stat("HRV", num(last.hrv_ms), "ms", week("hrv_ms"))}${stat("Steps", num(rows.get(today)?.steps ?? null), "", last.date === today ? "so far today" : "")}</div>
-<div class="k">Sleep · last 7 nights${g.sleep ? ` · dashed line = ${num(g.sleep.target, 1)} h goal · amber = under goal` : ""}</div>${sleepBars}`;
+${chartOr(sleepBars, `Sleep · last 7 nights${g.sleep ? ` · dashed line = ${num(g.sleep.target, 1)} h goal · amber = under goal` : ""}`, "No sleep logged in the last 7 nights.")}`;
 	} else {
 		if (!inRange.length) return card("sleep", "s4", "Sleep & recovery", e(W.note), empty("No sleep or recovery data in this range yet."));
 		note = `${W.note} · averages`;
 		body = `<div class="row">${stat("Sleep avg", e(dur(mean("sleep_h"))), "", `${inRange.filter((r) => r.sleep_h != null).length} nights`)}</div>
 ${stages({ deep_h: mean("deep_h"), rem_h: mean("rem_h"), light_h: mean("light_h"), awake_h: mean("awake_h") })}
 <div class="row r3">${stat("Resting HR", num(mean("resting_hr")), "bpm")}${stat("HRV", num(mean("hrv_ms")), "ms")}${stat("Steps", num(avg(nums(inRange.filter((r) => r.date < today).map((r) => r.steps)))), "", "a day")}</div>
-<div class="k">Sleep per night${g.sleep ? ` · dashed line = ${num(g.sleep.target, 1)} h goal · amber = under goal` : ""}</div>${sleepBars}`;
+${chartOr(sleepBars, `Sleep per night${g.sleep ? ` · dashed line = ${num(g.sleep.target, 1)} h goal · amber = under goal` : ""}`, "No sleep logged in this range.")}`;
 	}
 	return card("sleep", "s4", "Sleep & recovery", e(note), body);
 }
@@ -482,7 +489,7 @@ function weight(c: Ctx) {
 		// Green when the change moves toward the weight goal (down when there is none), amber when away from it.
 		const good = (d: number) => (!d ? "" : (g ? Math.sign(fromKg(g.target, u)! - fromKg(first.kg, u)!) : -1) === Math.sign(d) ? "up" : "down");
 		wt = `<div class="row r3">${stat(inR[inR.length - 1] === today ? "Today" : `Latest · ${short(inR[inR.length - 1])}`, num(fromKg(last.kg, u), 1), u, toGoal != null ? `${num(Math.abs(toGoal), 1)} ${u} ${toGoal > 0 ? "to" : "past"} goal` : "")}${stat("Change", `<span class="${good(ch)}">${inR.length > 1 ? signed(ch, 1) : "–"}</span>`, inR.length > 1 ? u : "", `since ${short(inR[0])}`)}${stat("Body fat", num(fat, 1), fat != null ? "%" : "")}</div>
-${spark(series, { label: `Weight per day, ${W.note}`, goal: g ? fromKg(g.target, u) : null, h: 60, join: true })}`;
+${spark(series, { label: `Weight per day, ${W.note}`, goal: g ? fromKg(g.target, u) : null, h: 60, join: true }) || `<div class="k">One weigh-in in this range: the chart starts with the second.</div>`}`;
 	} else wt = empty("No weigh-ins in this range yet");
 
 	// Blood pressure: the latest reading, its category, and the range average.
@@ -536,7 +543,7 @@ function meds(c: Ctx) {
 
 function bloodwork(c: Ctx) {
 	const labs = c.D.labs;
-	if (!labs.length) return card("labs", "s8", "Bloodwork", "", empty("No lab results yet. Give your AI a lab report and ask it to log the results."));
+	if (!labs.length) return card("labs", "s12", "Bloodwork", "", empty("No lab results yet. Give your AI a lab report and ask it to log the results."));
 	// Markers match case-insensitively, shown with their first-seen spelling (as get_bloodwork does).
 	const spelled = new Map<string, string>(), by = new Map<string, Row[]>();
 	for (const r of [...labs].sort((a, b) => a.id - b.id)) if (!spelled.has(lc(r.marker))) spelled.set(lc(r.marker), r.marker);
@@ -558,7 +565,7 @@ function bloodwork(c: Ctx) {
 ${rs.length > 1 ? spark(rs.map((x) => x.value), { label: `${name} over time`, band: [r.ref_low, r.ref_high], h: 70 }) : ""}<ul class="list">${hist}</ul></div>`);
 	});
 	const flagged = order.filter((k) => { const f = flagOf(by.get(k)!.at(-1)!); return f === "high" || f === "low"; }).length;
-	return card("labs", "s8", "Bloodwork", `latest test ${e(short(lastDate))} ${e(lastDate.slice(0, 4))} · ${flagged ? `${flagged} out of range · ` : ""}tap a marker for its trend`,
+	return card("labs", "s12", "Bloodwork", `latest test ${e(short(lastDate))} ${e(lastDate.slice(0, 4))} · ${flagged ? `${flagged} out of range · ` : ""}tap a marker for its trend`,
 		`<div class="bw">${tiles.join("")}</div>${panels.join("")}`);
 }
 
@@ -568,6 +575,7 @@ const labText = (t: string) => (/^-?\d{4,}(\.\d+)?$/.test(t) ? labNumber(t).toLo
 // --- Style and script ---
 
 const CSS = `${TOKENS_CSS}
+${TZ_CSS}
 body{line-height:1.35}.num{font-variant-numeric:tabular-nums}
 h1,h2{margin:0}ul{margin:0;padding:0;list-style:none}
 ${TOPBAR_CSS}
@@ -579,11 +587,10 @@ main{flex:999 1 720px;min-width:0;padding:28px;display:flex;flex-direction:colum
 .sh{display:flex;justify-content:space-between;font-size:13px;color:${C.muted}}
 .tasks{display:flex;flex-direction:column;gap:8px}
 .task{display:flex;align-items:center;gap:12px;background:#1f2228;border-radius:16px;padding:10px 14px;min-height:62px}
-.task>div{flex:1;min-width:0}
-.tick{order:2;flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:700;border:2px solid #3a3f48}
-.task.done .tick{border:0;background:rgba(62,207,142,.14);color:${C.green}}.task.setup .tick{border-style:dashed}.task.setup .tt{color:${C.muted}}
+.task a>div{flex:1;min-width:0}
+.task>a{flex:1;display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-height:42px;border-radius:12px}
+.stt{flex:none;font-size:12px;font-weight:600;color:${C.muted}}.task.done .stt{color:${C.green}}.task.setup .tt{color:${C.muted}}
 .tt{font-size:14px;font-weight:600}.ts{font-size:12px;color:${C.muted};margin-top:2px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .src{display:flex;justify-content:space-between;font-size:13px;padding:3px 2px}.src i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}.src .num{color:${C.muted}}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:${C.muted};word-break:break-all}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -593,6 +600,7 @@ h1{font-size:28px;font-weight:700;letter-spacing:-.01em}.sub{font-size:13px;colo
 .seg a[aria-current]{background:#2f343c;color:${C.text}}
 .g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
 .s4{grid-column:span 4}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.gc{display:flex;flex-direction:column;gap:16px;min-width:0}.tzw{max-width:1440px;margin:0 auto 14px}
 .card{background:#23272e;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0;container-type:inline-size}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .note{font-size:12px;color:${C.muted}}

@@ -364,6 +364,12 @@ check_dashboard() {
     | sed -n 's/^set-cookie: *\(__Host-oh_session=[^;]*\).*/\1/Ip' | tr -d '\r')
   code=$(curl -s -D "$TMP/dash.hdrs" -o "$TMP/dash.html" -w '%{http_code}' -H "Cookie: $ck" "$BASE/")
   for id in today nutrition sleep lifts weight meds labs; do grep -q "data-card=\"$id\"" "$TMP/dash.html" || missing="$missing $id"; done
+  # Empty account: no chart drawn (a short line instead); Today rows are links to their cards with a text status.
+  grep -q '<svg class="ch"' "$TMP/dash.html" && missing="$missing no-chart-when-empty"
+  grep -qF 'No calories logged in the last 7 days.' "$TMP/dash.html" || missing="$missing empty-calorie-line"
+  grep -q 'class="tick"' "$TMP/dash.html" && missing="$missing checkbox-like-tick"
+  [ "$(grep -o '<li class="task[^"]*"><a href="#\(weight\|lifts\|meds\|nutrition\)">' "$TMP/dash.html" | wc -l)" = 4 ] || missing="$missing today-rows-not-links"
+  grep -qF 'name="back" value="/"' "$TMP/dash.html" || missing="$missing tz-prompt"
   hdrs=""
   grep -qi '^cache-control: private, no-store' "$TMP/dash.hdrs" || hdrs="$hdrs cache-control"
   grep -qi "^content-security-policy: frame-ancestors 'none'" "$TMP/dash.hdrs" || hdrs="$hdrs csp"
@@ -371,7 +377,7 @@ check_dashboard() {
   grep -qi '^x-robots-tag: noindex' "$TMP/dash.hdrs" || hdrs="$hdrs robots"
   local st; st=$(sed -n 's/^server-timing: *d1;desc="\([^"]*\)".*/\1/Ip' "$TMP/dash.hdrs" | tr -d '\r')
   if [[ "$r" == "302 "*"/signin" ]] && [ "$code" = 200 ] && [ -z "$missing" ] && [ -z "$hdrs" ] && grep -q 'href="/signout"' "$TMP/dash.html" && ! grep -q "Demo: fake data" "$TMP/dash.html"; then
-    pass dashboard "signed-out / -> 302 /signin; signed-in / 200 with every card on an empty DB (empty states), sign-out link, no demo banner; headers no-store, frame-ancestors none, DENY, noindex; D1: $st"
+    pass dashboard "signed-out / -> 302 /signin; signed-in / 200 with every card on an empty DB (empty states, no chart svg, time zone prompt, Today rows link to cards), sign-out link, no demo banner; headers no-store, frame-ancestors none, DENY, noindex; D1: $st"
   else
     fail dashboard "signed-out='$r' signed-in=$code missing:[${missing# }] headers-missing:[${hdrs# }]"
   fi
@@ -508,9 +514,19 @@ check_uiaudit() {
     const L=(h)=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=0.03928?v/12.92:((v+0.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
     const a=L(tok("primary")),b=L(tok("on-primary"));console.log(((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2));')
   node -e "process.exit($ratio >= 4.5 ? 0 : 1)" || bad="$bad primary-contrast=$ratio"
+  # Fix round 2 (R1): one shared <summary> style with a chevron that turns when open, no page overrides its layout.
+  grep -qF 'summary::before{content:""' src/layout.ts && grep -qF 'details[open]>summary::before{transform:rotate(45deg)}' src/layout.ts \
+    && grep -qF 'summary::-webkit-details-marker{display:none}' src/layout.ts || bad="$bad summary-chevron-missing"
+  grep -nE 'summary\{[^}]*display' src/settings.ts src/console.ts src/dashboard.ts >/dev/null && bad="$bad summary-style-duplicated"
+  local guides ck
+  ck=$(curl -s -o /dev/null -D - -X POST "$BASE/signin" -H "Origin: $BASE" --data-urlencode "passphrase=$PASSPHRASE" \
+    | sed -n 's/^set-cookie: *\(__Host-oh_session=[^;]*\).*/\1/Ip' | tr -d '\r')
+  guides=$(curl -s -H "Cookie: $ck" "$BASE/settings")
+  echo "$guides" | grep -qF '<details class="guide" id="apple-health"><summary>' || bad="$bad settings-guides-not-details"
+  echo "$guides" | grep -qF 'summary::before' || bad="$bad settings-page-lacks-chevron-css"
   stop_dev
   if [ -z "$bad" ]; then
-    pass uiaudit "HTML 404 = app header + logo + H1 'Page not found' + link home (API clients still get plain 404); sign-in has H1, visible label, logo, shared .btn, no placeholder label; wrong passphrase error tied to the field (aria-invalid + aria-describedby); sign-out page H1; one primary button style, contrast $ratio:1"
+    pass uiaudit "summary chevron (shared, turns when open); HTML 404 = app header + logo + H1 'Page not found' + link home (API clients still get plain 404); sign-in has H1, visible label, logo, shared .btn, no placeholder label; wrong passphrase error tied to the field (aria-invalid + aria-describedby); sign-out page H1; one primary button style, contrast $ratio:1"
   else
     fail uiaudit "$bad"
   fi

@@ -127,7 +127,7 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{b
 .pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
 pre{margin:0;background:#1d2026;border-radius:12px;padding:12px 14px;overflow:auto;font-size:12px;line-height:1.45;max-height:460px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 details>pre{margin-top:6px}
-summary{cursor:pointer;font-size:13px;font-weight:600;color:#c9ced6;min-height:var(--tap);display:flex;align-items:center}
+summary{color:var(--text-2)}
 .empty{color:#9aa1ab;font-size:13px;padding:22px 0;text-align:center}
 .err{color:#f2b84b;font-size:13px;white-space:pre-wrap}.err:empty{display:none}
 .hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}

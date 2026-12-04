@@ -118,6 +118,7 @@ if (MODE === "auth") {
 	await check("settings_save", async () => {
 		const page = await (await get("/settings")).text();
 		want(page.includes('name="timezone"') && page.includes("<option>Asia/Tokyo</option>") && page.includes("<option selected>UTC</option>"), "time zone select (UTC selected, Intl list)");
+		want(page.includes('<form method="post" action="/settings" class="tzp" id="tzp" hidden>') && page.includes("resolvedOptions().timeZone") && page.includes(">Keep UTC<"), "time zone never saved: browser-zone prompt (shown by script, one tap, nothing changed by itself)");
 		want(page.includes(`${BASE}/ingest/apple-health`) && page.includes(`${BASE}/ingest/health-connect`) && page.includes(`${BASE}/mcp`), "ingest URLs + MCP URL");
 		want(/Claude Code/.test(page) && /ChatGPT/.test(page) && /Cursor/.test(page) && /claude mcp add --transport http/.test(page), "Connect your AI per client");
 		const x = await form({ action: "save", timezone: "Asia/Tokyo", units: "imperial" }, { origin: "https://evil.example" });
@@ -132,6 +133,8 @@ if (MODE === "auth") {
 		want(s.data?.timezone === "UTC" && s.data?.units === "metric", "refused posts changed nothing", s.data);
 		const ok = await form({ action: "save", timezone: "Asia/Tokyo", units: "imperial" });
 		want(ok.status === 303 && ok.headers.get("location") === "/settings?saved=1", "save -> 303 /settings?saved=1", ok.status);
+		const back = await form({ action: "save", timezone: "Asia/Tokyo", units: "imperial", back: "/" });
+		want(back.status === 303 && back.headers.get("location") === "/", "save from the dashboard prompt (back=/) -> 303 /", back.headers.get("location"));
 		s = await call("get_settings");
 		want(s.data?.timezone === "Asia/Tokyo" && s.data?.units === "imperial", "tools see the new settings", s.data);
 		const tokyo = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -142,6 +145,7 @@ if (MODE === "auth") {
 		want(JSON.stringify(g.data).includes("176.4"), "weights shown in lb (80 kg -> 176.4 lb)", g.data);
 		const after = await (await get("/settings?saved=1")).text();
 		want(after.includes("<option selected>Asia/Tokyo</option>") && /value="imperial" checked/.test(after) && after.includes("Saved."), "page shows saved values");
+		want(!after.includes('id="tzp"'), "time zone saved: no prompt");
 		return `cross-site 403, no-origin 403, bad tz/units 400 (nothing changed); save 303; get_settings Asia/Tokyo + imperial; meal at ${tokyo} local; body reading in lb; ${b.data?.status ?? ""}`;
 	});
 
@@ -179,9 +183,14 @@ if (MODE === "auth") {
 		want(hashIn() === s1, "rotate_needs_confirmation: unconfirmed rotate left the hash unchanged");
 		const ask = await (await get("/settings?rotate=1")).text();
 		want(ask.includes("Rotate token?") && /name="confirm" value="1"/.test(ask) && /Apps using it stop syncing/.test(ask) && ask.includes('href="/settings#ingest">Cancel<'), "confirm box: question, consequence, confirm + cancel");
+		// PRG: the confirm box is in the plain /settings page, hidden, opened in place by script; a ?rotate=1 URL is
+		// replaced in history, and the confirmed rotate redirects to a URL without rotate=1 (Back never re-asks).
+		const plain = await (await get("/settings")).text();
+		want(/<form method="post" class="confirm" id="rot"[^>]* hidden>/.test(plain) && plain.includes('id="rot-open" href="/settings?rotate=1#ingest"') && plain.includes('history.replaceState(null,"","/settings#ingest")'), "rotate confirm opens in place; ?rotate=1 replaced in history");
+		want(!/id="rot"[^>]* hidden>/.test(ask) && /id="rot-row" hidden/.test(ask), "?rotate=1 (no script) shows the box");
 		const r3 = await form({ action: "token", confirm: "1" });
 		const t2 = flashOf(r3);
-		want(r3.status === 303 && t2 && t2 !== t1, "confirmed rotate -> 303 + a new token in the flash", r3.status);
+		want(r3.status === 303 && t2 && t2 !== t1 && !/rotate/.test(r3.headers.get("location")), "confirmed rotate -> 303 (no rotate=1 in the URL) + a new token in the flash", r3.status);
 		const s2 = hashIn();
 		want(s2 === sha(t2) && s2 !== sha(t1), "rotate replaced the hash: the old token no longer matches", s2);
 		const exp = await (await get("/export")).text();

@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 2 (nutrition + body tools). Runs unattended per CLAUDE.md loop.
+**Now:** chunk 2 (nutrition + body tools). Builder was stopped mid-work for a VM reboot (2026-12-04); its uncommitted changes are left in the working tree. On resume: start a new chunk 2 builder told to review and continue that work (or reset it if broken), using the same brief. Runs unattended per CLAUDE.md loop.
 
 ## Waiting on John
 

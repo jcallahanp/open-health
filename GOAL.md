@@ -4,7 +4,7 @@ An open-source version of John's health platform (health-mcp) that anyone can do
 They log meals (macros), workouts and body data by voice or chat with their own AI, and see it on
 a dashboard. They bring their own keys and their own AI. John pays nothing per user.
 
-Status: **brainstorm. Nothing is built.** Architecture and scope wait on John's answers (PLAN.md).
+Status: **decisions made 2026-12-04. Nothing is built yet.**
 
 ## Why
 
@@ -40,7 +40,15 @@ Status: **brainstorm. Nothing is built.** Architecture and scope wait on John's 
 ## Decisions
 
 - 2026-12-04: repo `jcallahanp/open-health`, private. health-mcp is the reference, read-only.
+- 2026-12-04: architecture = PLAN.md Option A: Cloudflare Worker + D1 + KV + cron, "Deploy to
+  Cloudflare" button, local `npm run demo` with fake data. Cost to John and users $0.
+- 2026-12-04: database = SQLite (D1). No Notion. CSV/JSON export.
+- 2026-12-04: v1 scope = meals/macros, workouts, body + wearable metrics, meds + bloodwork
+  (meds and bloodwork never on a public view).
+- 2026-12-04: v1 wearables = Apple Health (Health Auto Export app) and Android Health Connect
+  (open-source webhook app), both through one `/ingest` endpoint. No direct WHOOP/Withings in v1.
+  John (Galaxy) tests Health Connect; Apple Health is tested with fixture payloads.
 
-## Open questions (for John)
+## Open questions
 
-See PLAN.md "Questions for John".
+- License (MIT suggested).

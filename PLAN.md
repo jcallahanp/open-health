@@ -1,6 +1,6 @@
 # Plan
 
-Brainstorm, 2026-12-04. Nothing is built until John picks an option.
+Brainstorm, 2026-12-04. **John chose Option A, SQLite, full v1 scope, Apple Health + Health Connect** (GOAL.md Decisions).
 
 ## What health-mcp is today (reference)
 
@@ -69,21 +69,21 @@ Brainstorm, 2026-12-04. Nothing is built until John picks an option.
 Option A, written so the same app also runs on Node later (Hono on both), which gives Option B for
 people who refuse Cloudflare. The local `npm run demo` covers the recruiter case.
 
-## Questions for John (block the decision)
+## Questions for John (answered 2026-12-04)
 
-1. Database: SQLite (D1) or keep Notion?
-2. v1 scope: which areas?
-3. Wearables in v1?
-4. Architecture: A, B or C?
+1. Database: SQLite (D1).
+2. v1 scope: meals, workouts, body + wearables, meds + bloodwork.
+3. Wearables: Apple Health + Android Health Connect.
+4. Architecture: A.
 
 ## Phases (draft, after answers)
 
 | # | Phase | Done when |
 |---|-------|-----------|
-| 0 | Decisions recorded | GOAL.md Decisions has the 4 answers |
+| 0 | Decisions recorded | Done 2026-12-04 |
 | 1 | Skeleton: Worker, D1 schema, passphrase OAuth, `npm run demo` with fake data | `/mcp` 401 without token; demo starts with one command |
-| 2 | Core tools ported to SQL (meals, workouts, body) | round-trip checks pass |
+| 2 | Tools ported to SQL (meals, workouts, body, meds, bloodwork) | round-trip checks pass |
 | 3 | Dashboard ported, generic | demo shows sample data |
-| 4 | Wearables (ingest endpoint + chosen sources) | fixture payloads land in daily metrics |
+| 4 | `/ingest`: Apple Health (HAE JSON) + Health Connect webhook | fixture payloads land in daily metrics |
 | 5 | Skills, AGENTS.md, README, deploy button, stranger test | a fresh agent follows README to a working deploy |
 | 6 | Public release | John says go |

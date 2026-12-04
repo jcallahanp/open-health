@@ -1,11 +1,14 @@
 # Progress
 
-**Now:** brainstorm. Waiting on John's answers to PLAN.md "Questions for John".
+**Now:** decisions made. Next: phase 1 skeleton, when John says go.
 
 ## Waiting on John
 
-- [ ] Answer the 4 questions in PLAN.md.
+- [x] Answer the 4 questions in PLAN.md (2026-12-04).
+- [ ] Say go for phase 1.
+- [ ] Pick a license (MIT suggested).
 
 ## Log
 
 - 2026-12-04: repo created (private). Studied health-mcp. Wrote GOAL.md and PLAN.md with options A/B/C.
+- 2026-12-04: John chose Option A, SQLite, full v1 scope, Apple Health + Health Connect.

@@ -13,12 +13,9 @@
 
 ## Known issues (fix in chunk 10)
 
-- Docs vs code (chunk 9 checker): guidance tells agents to send a fresh entry_id every log call, which disables the duplicate guard (src/util.ts:189 only guards without entry_id). Fix guidance: omit entry_id on first send, reuse it only on retry (AGENTS.md:17-19, SKILL.md:89, src/index.ts instructions, src/nutrition.ts:81, src/body.ts:39). Nits: README:144 CSV is per table; AGENTS.md:19 force not on log_bloodwork; seed created_at local marked Z.
-- Demo friction: banner before Ready and missing /console URL; PORT hint when 8787 taken; README port note for claude mcp add; quiet migration output + 'warnings are harmless' line.
 - Ingest, phone time-zone change: HC daily rows overlap-merge into one span and a day left with no rows keeps its stale total (src/ingest.ts:382-385, 501-507); HAE day buckets re-sent after a zone change double count (src/ingest.ts:229,253). Likely fix: key day aggregates by vendor-local date, recompute days with no rows to empty.
 - Ingest, re-staged night that moves (23:00-07:00 -> 22:30-06:30) keeps old edges outside the new export (src/ingest.ts:335): a new sleep export for a night should replace that whole night's segments.
 - Migration 0007 doesn't recompute stored daily totals; old HC records with ids lack times.
-- Meds: a dose change dated before a planned stop reopens the stopped row; new row has no end and reply says "restarted" (src/meds.ts:221-226, :239). Should keep the planned stop (taper). Nits: change before first row says "restarted"; a later stop over an earlier planned stop returns already_stopped instead of moving it.
 
 ## Log
 
@@ -52,3 +49,4 @@
 - 2026-12-04: chunk 9 checker PASS (stranger clone -> demo -> Claude Code via Max plan logged a meal). Doc/demo follow-ups recorded under Known issues.
 - 2026-12-04: chunk 8b fix round 2: shared <summary> chevron in layout.ts (R1 Major); browser time zone prompt on dashboard + settings (one tap, never silent); rotate confirm opens in place, ?rotate=1 replaced in history (Back never re-asks, focus on Rotate); no chart with <2 points / no values (short line instead); Today rows = links + text status; desktop cards in two column stacks (no hole above Lifts); ChatGPT/Claude connect steps = AGENTS.md. Shots fix2-*.png, recheck report "Fix round 2": SHIP. `checks/run.sh all`: 113 PASS, exit 0.
 - 2026-12-04: 8b fix round 2 (774d289): SHIP, 113 PASS. Chunk 10 split into 10a/10b/10c. Orchestrator note: commit only named files while a builder runs (527c06e swept up WIP).
+- 2026-12-04: chunk 10a built: entry_id contract (omit on first send, reuse the returned id only to retry; ENTRY_ID_RULE in all 5 log_* descriptions, instructions, AGENTS.md, SKILL.md; log_bloodwork has no force); demo.sh URLs (/, /console, /settings, /mcp) after Ready, busy-port PORT hint, migration summary line, README port + harmless-warnings note; meds taper keeps a planned stop (reply changed), row before the first = created, later stop moves a planned stop (stop moved); README export wording; seed created_at real UTC (+ seed --print no longer truncated at 64 KB). New checks fixes10a (checks/chunk10a.mjs) + demo_friction (all but dup_guard FAIL on ef3d55b). `checks/run.sh all`: 120 PASS, exit 0.

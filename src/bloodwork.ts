@@ -3,7 +3,7 @@
 import { env } from "cloudflare:workers";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { day, entryDate, entryIdArg, err, getSettings, json, utcAgo, type Kind } from "./util";
+import { day, entryDate, ENTRY_ID_RULE, entryIdArg, err, getSettings, json, utcAgo, type Kind } from "./util";
 
 type Row = Record<string, any>;
 const norm = (x: unknown) => String(x ?? "").trim().replace(/\s+/g, " ");
@@ -67,7 +67,7 @@ export function registerBloodworkTools(server: McpServer) {
 			+ "lab name. Each result comes back with flag low/high/normal against its range. Replies: 'logged'; 'already_logged' "
 			+ "(this entry_id is stored, or the exact same results for that date were logged before without entry_id: nothing "
 			+ "written, the earlier entry is returned). Fix one marker with update_entry (kind 'bloodwork', entry_id, marker), "
-			+ "remove with delete_entry.",
+			+ "remove with delete_entry. There is no force: the same results for a date are one entry. " + ENTRY_ID_RULE,
 		inputSchema: z.object({
 			date: day.optional().describe("Day of the blood draw, YYYY-MM-DD; default today"),
 			lab: z.string().optional().describe("Lab name"),

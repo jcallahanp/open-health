@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
-	cleanValue, day, endOf, entryIdArg, err, forceArg, fromKg, getSettings, json, localTime, logOne, range, unitOf, weightUnit, type Kind,
+	cleanValue, day, endOf, ENTRY_ID_RULE, entryIdArg, err, forceArg, fromKg, getSettings, json, localTime, logOne, range, unitOf, weightUnit, type Kind,
 } from "./util";
 
 const VALUES = ["weight_kg", "body_fat_pct", "systolic", "diastolic", "pulse"] as const;
@@ -38,7 +38,7 @@ export function registerBodyTools(server: McpServer) {
 			+ "default now. Impossible values (e.g. 1800 lb, systolic 30) are refused with nothing written. "
 			+ "Replies: 'logged'; 'already_logged' (same entry_id stored already; nothing written); 'possible_duplicate' (the "
 			+ "same values within an hour of a reading logged in the last 2 hours; NOT written; call again with force=true if "
-			+ "it was really measured again). Fix with update_entry, remove with delete_entry (kind 'body_reading').",
+			+ "it was really measured again). Fix with update_entry, remove with delete_entry (kind 'body_reading'). " + ENTRY_ID_RULE,
 		inputSchema: z.object({
 			weight: z.number().optional().describe("Body weight in `unit`"),
 			unit: weightUnit,

@@ -63,7 +63,9 @@ Everything except `/healthz`, OAuth endpoints and the sign-in forms needs the ow
 
 Times: `TEXT` local `YYYY-MM-DDTHH:MM` in the user's time zone (`settings.timezone`, default `UTC`);
 dates `YYYY-MM-DD`. Every logged row has `entry_id` (idempotency key, generated if absent; a retry
-with the same `entry_id` returns the existing rows and writes nothing).
+with the same `entry_id` returns the existing rows and writes nothing). Agents leave `entry_id` out on a first send, so
+the duplicate guard (same content within 2 hours, `possible_duplicate`) can catch a re-send, and pass the returned id only
+to retry that same call.
 
 - `settings(key PK, value)`: timezone, units (`metric`|`imperial`), ingest_token_hash, ingest_token_created (export leaves out the hash).
 - `meals(id, entry_id, logged_at, meal_type, description, kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg, notes, created_at)`
@@ -106,6 +108,9 @@ All tools read/write D1 only. Weights accept `unit` (`kg`|`lb`), default from se
   today when it started today), deletes rows planned after today and refuses an end before a row that already started;
   a stopped medication stays listed as stopped. A later call restarts it: a new open-ended row from start (end only when
   given), or the stopped row reopened when the restart falls inside it; a cancelled plan row (end = start - 1) is deleted.
+  A dose/schedule change (or notes) dated before a planned stop's last day keeps the stop (taper): the new row ends on
+  that day with stopped = 1, reply `changed`. A row added before the first row is `created`. A stop with a later end
+  over a planned stop (last day today or later) moves it (`stop moved`); a stop already past stays `already_stopped`.
   Bloodwork marker-name lookups bind at most 100 parameters per query (D1 limit). log_medication on a paused day logs with a warning. get_med_log adherence per day: due
   (times_per_day on scheduled days), taken, missed (past days), left (today); adherence_pct = taken / (taken + missed).
 - Bloodwork markers match case-insensitively (dedupe, trend, latest) and keep their first-seen spelling; value_text

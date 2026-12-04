@@ -41,7 +41,7 @@ try { new Intl.DateTimeFormat("en-US", { timeZone: timezone }); } catch { die(`D
 const now = opts.now ?? localNow(timezone);
 const sql = demoSeed({ now, timezone, units }).join("\n") + "\n";
 
-if (opts.print) { process.stdout.write(sql); process.exit(0); }
+if (opts.print) { await new Promise((done) => process.stdout.write(sql, done)); process.exit(0); }
 
 const dir = mkdtempSync(join(tmpdir(), "open-health-seed-"));
 const file = join(dir, "seed.sql");

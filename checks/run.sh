@@ -18,8 +18,9 @@ case "$CHUNK" in
   8) CHECKS="typecheck migration7 ingest" ;;
   8b) CHECKS="typecheck uiaudit dashboard console" ;;
   9) CHECKS="typecheck guide demo" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 ingest uiaudit guide" ;;
-  *) echo "usage: $0 <1|2|3|4|5|6|7|8|8b|9|all>"; exit 2 ;;
+  10a) CHECKS="typecheck fixes10a demo guide meds seed" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 ingest uiaudit guide fixes10a" ;;
+  *) echo "usage: $0 <1|2|3|4|5|6|7|8|8b|9|10a|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
 
@@ -247,6 +248,34 @@ check_demo() {
   else
     fail demo "npm run demo: /healthz='$h' banner=$banner tools='$names' (log: $(tail -3 "$TMP/demo.log" | tr '\n' ' '))"
   fi
+  stop_dev
+  # Chunk 10a: URL list (/, /console, /settings, /mcp) only after wrangler's Ready line; no migration table;
+  # a taken port gets a PORT= hint before any work.
+  local ready url_line missing="" busy_pid busy_out busy_exit
+  ready=$(grep -n "Ready on" "$TMP/demo.log" | head -1 | cut -d: -f1)
+  url_line=$(grep -n "Dashboard  http://localhost:$port/" "$TMP/demo.log" | head -1 | cut -d: -f1)
+  for u in "/console" "/settings" "/mcp"; do grep -q "http://localhost:$port$u\$" "$TMP/demo.log" || missing="$missing $u"; done
+  busy=$(free_port)
+  node -e 'require("net").createServer().listen(+process.argv[1],"127.0.0.1")' "$busy" & busy_pid=$!
+  sleep 1
+  busy_out=$(PORT=$busy timeout 60 npm run demo 2>&1); busy_exit=$?
+  kill "$busy_pid" 2>/dev/null; wait "$busy_pid" 2>/dev/null
+  if [ -n "$ready" ] && [ -n "$url_line" ] && [ "$url_line" -gt "$ready" ] && [ -z "$missing" ] \
+    && ! grep -qE "Migrations to be applied|┌|│" "$TMP/demo.log" && grep -q "migrations applied" "$TMP/demo.log" \
+    && [ "$busy_exit" != 0 ] && echo "$busy_out" | grep -q "port $busy is in use; run PORT=8790 npm run demo"; then
+    pass demo_friction "URLs after Ready (line $url_line > $ready) incl. /console /settings /mcp; migration summary only; busy port -> hint, exit $busy_exit"
+  else
+    fail demo_friction "ready=$ready urls=$url_line missing:[${missing# }] table=$(grep -cE 'Migrations to be applied|┌|│' "$TMP/demo.log") busy_exit=$busy_exit busy_out=$(echo "$busy_out" | tail -2 | tr '\n' ' ')"
+  fi
+}
+
+check_fixes10a() {
+  # Chunk 10a: duplicate guard + entry_id guidance, meds taper / stop moved, seed created_at UTC.
+  AUTH_UP=""
+  start_dev fixes10a --var LOCAL_NO_AUTH:1 || { fail fixes10a "wrangler dev did not start ($TMP/fixes10a-dev.log)"; return; }
+  local out
+  out=$(node checks/chunk10a.mjs "$BASE" 2>&1) || FAILED=1
+  echo "$out"
   stop_dev
 }
 

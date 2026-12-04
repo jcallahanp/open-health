@@ -4,7 +4,7 @@ import { env } from "cloudflare:workers";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
-	addDays, cleanValue, day, DUP_MS, entryDate, entryIdArg, err, forceArg, fromKg, getSettings, json, localToday, range, round, toKg, unitOf,
+	addDays, cleanValue, day, DUP_MS, entryDate, ENTRY_ID_RULE, entryIdArg, err, forceArg, fromKg, getSettings, json, localToday, range, round, toKg, unitOf,
 	utcAgo, weightUnit, type Kind,
 } from "./util";
 
@@ -193,7 +193,7 @@ export function registerWorkoutTools(server: McpServer) {
 			+ "already: nothing written; differences lists sets that differ); 'possible_duplicate' (only for calls with 2 or more "
 			+ "sets: the same sets were logged for that day in the last 2 hours without entry_id: NOT written. If it was a re-send, "
 			+ "say it is already logged; if the user really did them all again, call again with force=true). Fix a set with update_entry, "
-			+ "remove sets with delete_entry (kind 'workout', entry_id, exercise, set_no).",
+			+ "remove sets with delete_entry (kind 'workout', entry_id, exercise, set_no). " + ENTRY_ID_RULE,
 		inputSchema: z.object({
 			date: day.optional().describe("Local day the workout was done, YYYY-MM-DD; default today"),
 			routine: z.string().optional().describe("Routine name followed, if any"),

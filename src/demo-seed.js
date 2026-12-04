@@ -82,9 +82,8 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 	const today = now.slice(0, 10), start = addDays(today, -(DAYS - 1));
 	const dates = Array.from({ length: DAYS }, (_, i) => addDays(start, i));
 	const done = (d, t) => `${d}T${t}` <= now; // happened by now
-	// created_at (UTC) for seeded rows: the local time read as UTC, hours in the past for zones west of UTC, so the
-	// 2-hour duplicate guard never matches seeded rows.
-	const created = (d, t) => `${d}T${t}:00Z`;
+	// created_at for seeded rows: the entry's local time as a real UTC timestamp (like rows the tools write).
+	const created = (d, t) => utcOf(`${d}T${t}`, timezone);
 	const kg = (lb) => round(lb * 0.45359237, 2);
 	// Loads are planned in lb (round plates) for imperial, in kg (2.5 kg steps) for metric.
 	const load = (lb) => (units === "imperial" ? kg(lb) : round(Math.round((lb * 0.45359237) / 2.5) * 2.5, 2));

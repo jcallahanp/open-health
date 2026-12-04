@@ -7,7 +7,7 @@ import { env } from "cloudflare:workers";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
-	addDays, cleanValue, day, endOf, entryIdArg, err, forceArg, getSettings, json, localTime, localToday, logOne, range, unitOf, type Kind,
+	addDays, cleanValue, day, endOf, ENTRY_ID_RULE, entryIdArg, err, forceArg, getSettings, json, localTime, localToday, logOne, range, unitOf, type Kind,
 } from "./util";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
@@ -132,7 +132,9 @@ export function registerMedTools(server: McpServer) {
 			+ "started today) and cancels rows planned after today; an end before a row that already started is refused. A "
 			+ "stopped medication stays listed as stopped. After a stop, a call with dose (or anything) restarts it from start "
 			+ "(status restarted), carrying the last dose and schedule unless given; a restart inside the stopped row's last "
-			+ "days (e.g. stopped today, restarted today) reopens it; a restart of a plan stopped before it began replaces it with a row from start. A restart is open-ended unless end is given. A new medication needs dose.",
+			+ "days (e.g. stopped today, restarted today) reopens it; a restart of a plan stopped before it began replaces it with a row from start. A restart is open-ended unless end is given. A dose or schedule change dated before a planned stop keeps the stop "
+			+ "(a taper: the new row ends on the stop's last day; status changed); stop=true with a later end moves a planned stop "
+			+ "(status 'stop moved'). A new medication needs dose.",
 		inputSchema: z.object({
 			name: z.string().min(1).describe("Medication or supplement name, e.g. 'Vitamin D'"),
 			dose: z.number().optional().describe("Amount per intake in unit; 0 = paused"),
@@ -170,6 +172,12 @@ export function registerMedTools(server: McpServer) {
 				return err(`${name} has a protocol row in effect from ${started[0].start}; a stop cannot end before it. Give end ${started[0].start} or later. Nothing changed.`);
 			}
 			const open = real.filter((r) => r.start <= last && (r.end == null || r.end > last)), later = real.filter((r) => r.start > last);
+			// A later end over a planned stop (its last day still ahead) moves that stop.
+			const lastRow = real[real.length - 1];
+			if (!open.length && !later.length && a.end && lastRow?.stopped && lastRow.end >= today && lastRow.end < last) {
+				await env.DB.batch([upd(lastRow, { end: last, ...(a.notes !== undefined ? { notes: a.notes.trim() || null } : {}) })]);
+				return json({ status: "stop moved", name, last_day: last, previous_last_day: lastRow.end });
+			}
 			if (!open.length && !later.length) {
 				return json({ status: "already_stopped", name, last_day: real.map((r) => r.end).sort().pop() ?? null, message: `${name} is already stopped; nothing changed.` });
 			}
@@ -214,16 +222,20 @@ export function registerMedTools(server: McpServer) {
 			if (!stmts.length) return json({ status: "unchanged", name, row: showRow(r) });
 			await env.DB.batch(stmts);
 			const now = await env.DB.prepare("SELECT * FROM med_protocol WHERE id = ?").bind(r.id).first<Row>();
-			return json({ status: stoppedRow ? "restarted" : "updated", name, changes, ...(before ? { previous: { start: before.start, end: addDays(r.start, -1) } } : {}), row: showRow(now!) });
+			return json({ status: reopened ? "restarted" : "updated", name, changes, ...(before ? { previous: { start: before.start, end: addDays(r.start, -1) } } : {}), row: showRow(now!) });
 		};
 		// A restart inside a stopped row (e.g. stopped with end today, restarted from today): reopen that row first. It
-		// runs to the day before the next row, or stays open.
+		// runs to the day before the next row, or stays open. A dose/schedule change or a notes edit dated before the
+		// stop's last day is a change under a planned stop (a taper): the stop stays, and a new row ends on that day.
 		const stoppedRow = real.find((r) => r.stopped && r.start <= s0 && r.end >= s0);
-		if (stoppedRow) {
-			const next = real.find((r) => r.start > stoppedRow.start);
-			stoppedRow.end = a.end !== undefined ? a.end : next ? addDays(next.start, -1) : null;
-			stoppedRow.stopped = 0;
-			pre.push(upd(stoppedRow, { end: stoppedRow.end, stopped: 0 }));
+		const keepStop = stoppedRow && s0 < stoppedRow.end && a.end === undefined
+			&& (a.notes !== undefined || DOSING.some((c) => c in given && canon(c, stoppedRow[c]) !== canon(c, given[c])));
+		const reopened = stoppedRow && !keepStop ? stoppedRow : undefined;
+		if (reopened) {
+			const next = real.find((r) => r.start > reopened.start);
+			reopened.end = a.end !== undefined ? a.end : next ? addDays(next.start, -1) : null;
+			reopened.stopped = 0;
+			pre.push(upd(reopened, { end: reopened.end, stopped: 0 }));
 		}
 		const same = real.find((r) => r.start === s0);
 		if (same) return edit(same);
@@ -232,18 +244,24 @@ export function registerMedTools(server: McpServer) {
 
 		// A new row from s0: a dose/schedule change (cur ends the day before), a restart after a stop (carries the last
 		// dose and schedule, also from a cancelled plan), or a new medication.
-		const carry = cur ?? real.filter((r) => r.start < s0).pop() ?? real[0] ?? cancelled[0];
+		const before = real.filter((r) => r.start < s0).pop();
+		const carry = cur ?? before ?? real[0] ?? cancelled[0];
 		if (!carry && a.dose === undefined) return err(`'${nm}' is new: give dose (and unit, schedule). Nothing changed.`);
 		const next = real.find((r) => r.start > s0);
 		const pick = (c: string) => (c in given ? given[c] : carry?.[c] ?? null);
 		const end = a.end !== undefined ? a.end : cur ? cur.end : next ? addDays(next.start, -1) : null;
-		const vals = { name, dose: pick("dose"), unit: pick("unit"), schedule: pick("schedule"), days: pick("days"), start: s0, end, notes: pick("notes") };
-		const ins = env.DB.prepare(`INSERT INTO med_protocol (name, dose, unit, schedule, days, start, "end", notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`)
+		// Under a planned stop the new row takes the stop over (ends on its last day, stopped); the row before it ends
+		// the day before as a plain change.
+		const stopped = keepStop && cur === stoppedRow ? 1 : 0;
+		const vals = { name, dose: pick("dose"), unit: pick("unit"), schedule: pick("schedule"), days: pick("days"), start: s0, end, notes: pick("notes"), stopped };
+		const ins = env.DB.prepare(`INSERT INTO med_protocol (name, dose, unit, schedule, days, start, "end", notes, stopped) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`)
 			.bind(...Object.values(vals));
-		const res = await env.DB.batch<Row>([...pre, ins, ...(cur ? [upd(cur, { end: addDays(s0, -1) })] : [])]);
+		const res = await env.DB.batch<Row>([...pre, ins, ...(cur ? [upd(cur, { end: addDays(s0, -1), ...(stopped ? { stopped: 0 } : {}) })] : [])]);
+		// restarted = after a stop (a row before s0, or a cancelled plan); a row added before the first one is created.
+		const restarted = reopened || (!cur && (before || (!real.length && cancelled.length)));
 		return json({
-			status: stoppedRow || (!cur && carry) ? "restarted" : cur ? "changed" : "created", name, row: showRow(res[pre.length].results[0]),
-			...(cur ? { previous: { ...showRow(cur), end: addDays(s0, -1) }, changes: diff(cur, given).filter((c) => c.field !== "notes") } : {}),
+			status: restarted ? "restarted" : cur ? "changed" : "created", name, row: showRow(res[pre.length].results[0]),
+			...(cur ? { previous: showRow({ ...cur, end: addDays(s0, -1), ...(stopped ? { stopped: 0 } : {}) }), changes: diff(cur, given).filter((c) => c.field !== "notes") } : {}),
 			...(!cur && carry ? { carried_from: { start: carry.start, end: carry.end } } : {}),
 			...(s0 > today ? { upcoming: true } : {}),
 		});
@@ -256,7 +274,7 @@ export function registerMedTools(server: McpServer) {
 			+ "without unit takes the protocol's unit. Replies: 'logged'; 'already_logged' (same entry_id stored already; nothing "
 			+ "written); 'possible_duplicate' (the same medication, dose and unit, taken within 2 hours of a dose logged in the "
 			+ "last 2 hours, without entry_id: NOT written; if it was a re-send it is already logged; if it was really taken "
-			+ "again call again with force=true). Fix with update_entry, remove with delete_entry (kind 'med_log').",
+			+ "again call again with force=true). Fix with update_entry, remove with delete_entry (kind 'med_log'). " + ENTRY_ID_RULE,
 		inputSchema: z.object({
 			name: z.string().min(1).describe("Medication name as in the protocol (case-insensitive)"),
 			dose: z.number().optional().describe("Amount taken; default the protocol dose"),

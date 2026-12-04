@@ -100,8 +100,13 @@ export const fromKg = (kg: number | null, u: "kg" | "lb") => (kg == null ? null 
 export const utcAgo = (ms: number) => new Date(Date.now() - ms).toISOString().slice(0, 19) + "Z";
 export const DUP_MS = 2 * 3600 * 1000;
 
+// The entry_id contract, stated in every log_* description: omit it on a first send, so the duplicate guard can catch a
+// re-send; reuse the entry_id a reply returned only to retry that same call.
+export const ENTRY_ID_RULE = "entry_id: leave it out on a first send (the server makes one and returns it, and a re-send "
+	+ "of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only "
+	+ "to retry that same call. Never make up a fresh entry_id per call.";
 export const entryIdArg = z.string().min(1).max(200).optional()
-	.describe("Idempotency key (any unique text, e.g. a UUID). A retry with the same entry_id returns the stored entry and writes nothing. Generated if absent; the reply returns it.");
+	.describe("Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.");
 export const forceArg = z.boolean().optional()
 	.describe("true: write even though the same entry was logged in the last 2 hours (only after a possible_duplicate reply, when it really happened again)");
 

@@ -14,9 +14,13 @@ and this file for every other agent.
 1. **Settings first.** Call `get_settings` once: `timezone` (all times are local
    `YYYY-MM-DDTHH:MM` there, dates `YYYY-MM-DD`) and `units` (`metric` or `imperial`, the default
    for weights). Leave a time out when the thing just happened; the server stamps "now".
-2. **Idempotency.** Send your own `entry_id` (any unique string) with each `log_*` call and reuse it
-   on a retry: a repeat returns `already_logged` and writes nothing. `possible_duplicate` means
-   nothing was written: ask the user, and call again with `force: true` only if it really happened twice.
+2. **Duplicates and retries.** Leave `entry_id` out on a first send of any `log_*` call; the reply
+   returns one. Pass that `entry_id` again only to retry the same call: the repeat returns
+   `already_logged` and writes nothing. Never make up a fresh `entry_id` per call: that turns off the
+   server's duplicate check. `possible_duplicate` means nothing was written: ask the user, and call
+   again with `force: true` only if it really happened twice (`log_meal`, `log_body_reading`,
+   `log_medication`, `log_workout`). `log_bloodwork` has no `force`: the same results for a date are
+   one entry and come back `already_logged`.
 3. **Estimate macros yourself.** `log_meal` needs `kcal`, `protein_g`, `carbs_g`, `fat_g`. Use the
    user's numbers, then a label or published nutrition, else estimate from the description and
    portion. Add `fiber_g`, `sugar_g`, `sodium_mg` (milligrams) when you can. Tell the user the estimate.
@@ -51,7 +55,7 @@ Example: "log lunch: chicken bowl" ->
 ```json
 {"name": "log_meal", "arguments": {"description": "Chicken bowl: chicken, rice, beans, salsa",
  "meal_type": "lunch", "kcal": 650, "protein_g": 45, "carbs_g": 70, "fat_g": 18,
- "fiber_g": 10, "sugar_g": 4, "sodium_mg": 1200, "entry_id": "a1b2c3"}}
+ "fiber_g": 10, "sugar_g": 4, "sodium_mg": 1200}}
 ```
 
 ## Connect a client

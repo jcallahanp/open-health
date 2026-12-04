@@ -50,12 +50,10 @@ Prefer the summary tools first; pull raw lists only when the user wants the deta
 
 "Log lunch: chicken burrito bowl, double chicken, no rice"
 -> `log_meal {description: "Chicken burrito bowl, double chicken, no rice", meal_type: "lunch",
-kcal: 720, protein_g: 75, carbs_g: 40, fat_g: 28, fiber_g: 12, sugar_g: 5, sodium_mg: 1900,
-entry_id: "<new id>"}`. Then say: "Logged ~720 kcal, 75 g protein (estimate)."
+kcal: 720, protein_g: 75, carbs_g: 40, fat_g: 28, fiber_g: 12, sugar_g: 5, sodium_mg: 1900}`. Then say: "Logged ~720 kcal, 75 g protein (estimate)."
 
 "Squat 140 for a single at RPE 8" (mid-session)
--> `log_workout {exercises: [{exercise: "Back Squat", sets: [{weight: 140, reps: 1, rpe: 8}]}],
-entry_id: "<new id>"}`. One set per call is fine; each call becomes the next set.
+-> `log_workout {exercises: [{exercise: "Back Squat", sets: [{weight: 140, reps: 1, rpe: 8}]}]}`. One set per call is fine; each call becomes the next set.
 "Then 5 sets of 8 at 120" -> one call with 5 set items, or 5 calls with one set each.
 Warm-ups: `set_type: "warmup"`. Planks / runs: `duration_s`, `distance_m` (5 km = 5000).
 
@@ -84,10 +82,12 @@ per draw, keep `value_text` exactly as printed.
 
 ## Idempotency and duplicates
 
-- Make a fresh `entry_id` (any unique string) per new entry and reuse it if you retry the same call.
-  A repeat returns `already_logged` and writes nothing.
+- Leave `entry_id` out on a first send; the reply returns one. Pass it again only to retry the same
+  call: a repeat returns `already_logged` and writes nothing. Never make up a fresh `entry_id` per
+  call: that turns off the duplicate check.
 - `possible_duplicate` = NOT written: the same thing was logged in the last 2 hours. Ask the user;
-  if they really had it twice, call again with `force: true`.
+  if they really had it twice, call again with `force: true`. `log_bloodwork` has no `force`: the
+  same results for a date come back `already_logged`.
 
 ## Corrections
 

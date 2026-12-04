@@ -26,7 +26,10 @@ npm run demo
 
 - Dashboard: http://localhost:8787/
 - MCP console: http://localhost:8787/console
+- Settings: http://localhost:8787/settings
 - MCP endpoint: http://localhost:8787/mcp
+
+It prints these URLs once the server is ready.
 
 Demo mode has no sign-in. Connect Claude Code to it from another terminal:
 
@@ -35,7 +38,16 @@ claude mcp add --transport http open-health http://localhost:8787/mcp
 ```
 
 Then ask Claude: "log lunch: chicken burrito bowl" and reload the dashboard. If 8787 is taken, run
-`PORT=8790 npm run demo`. The demo data is reset each time you run `npm run demo`.
+`PORT=8790 npm run demo`; the port in `claude mcp add` must match (here
+`http://localhost:8790/mcp`). The demo data is reset each time you run `npm run demo`.
+
+Wrangler prints a few warnings while the demo starts. They are harmless:
+
+- "Your types might be out of date": only matters when you edit the bindings.
+- "Scheduled Workers are not automatically triggered": the daily demo re-seed cron does not run
+  locally; `npm run demo` re-seeds instead.
+- "CIMD (Client ID Metadata Document) is disabled": an optional OAuth client feature the demo
+  does not use.
 
 ## Deploy your own
 
@@ -141,7 +153,7 @@ notes: [docs/DESIGN.md](docs/DESIGN.md).
 - Your data stays in your Cloudflare account (D1). The server makes no LLM or third-party API calls
   and needs no API keys. What your AI app does with what it reads is up to that app.
 - Wearable pushes use a separate token, stored only as a SHA-256 hash.
-- `/export` downloads everything as JSON or CSV.
+- `/export` downloads everything as one JSON file, or one CSV file per table.
 - The demo (`DEMO_MODE=1`) has no sign-in and holds fake data only; never put real data in a demo.
 
 ## Checks

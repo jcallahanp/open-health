@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import {
-	addDays, cleanValue, day, entryIdArg, err, forceArg, fromKg, getSettings, json, localTime, localToday, endOf, logOne, range, round, toKg, unitOf, weightUnit,
+	addDays, cleanValue, day, ENTRY_ID_RULE, entryIdArg, err, forceArg, fromKg, getSettings, json, localTime, localToday, endOf, logOne, range, round, toKg, unitOf, weightUnit,
 	type Kind,
 } from "./util";
 
@@ -80,7 +80,7 @@ export function registerNutritionTools(server: McpServer) {
 			+ "Replies: status 'logged' (written, with entry_id); 'already_logged' (this entry_id is stored already; nothing written); "
 			+ "'possible_duplicate' (the same description and meal_type within an hour of a meal logged in the last 2 hours; NOT "
 			+ "written: if the user really ate it again, call again with force=true). To fix a meal use update_entry, to remove "
-			+ "one delete_entry (kind 'meal').",
+			+ "one delete_entry (kind 'meal'). " + ENTRY_ID_RULE,
 		inputSchema: z.object({
 			description: z.string().describe("What was eaten, with portion, e.g. 'Chicken burrito bowl, double chicken, no rice'"),
 			meal_type: z.enum(MEAL_TYPES),

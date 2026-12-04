@@ -382,6 +382,18 @@ check_dashboard() {
   else
     fail dashboard_escape "escaped-meal=$(echo "$html" | grep -cF '&lt;script&gt;alert(1)') raw-meal=$(echo "$html" | grep -cF '<script>alert(1)') raw-img=$(echo "$html" | grep -cF '<img src=x') bad-range-echo=$(echo "$bad" | grep -cF 'alert(3)')"
   fi
+
+  # 2b. Blood pressure label = AHA category of the latest reading, at the category edges.
+  local yday bpbad="" i=0 sbp dbp want got
+  yday=$(date -u -d yesterday +%F)
+  for t in "119 79 Normal" "120 79 Elevated" "129 79 Elevated" "130 70 Stage 1" "120 80 Stage 1" "139 89 Stage 1" "140 70 Stage 2" "110 90 Stage 2"; do
+    read -r sbp dbp want <<<"$t"; i=$((i + 1))
+    call_tool "$BASE/mcp" log_body_reading "$(jq -nc --arg m "${yday}T08:$(printf %02d $i)" --argjson s "$sbp" --argjson d "$dbp" '{measured_at:$m,systolic:$s,diastolic:$d}')" >/dev/null
+    got=$(curl -s "$BASE/" | grep -o "$sbp / $dbp<small>mmHg</small></div><span class=\"pill [a-z]*\">[^<]*" | sed 's/.*">//')
+    [ "$got" = "$want" ] || bpbad="$bpbad $sbp/$dbp:want='$want',got='$got'"
+  done
+  if [ -z "$bpbad" ]; then pass dashboard_bp "BP pill = AHA category at the edges (119/79 Normal, 120-129/<80 Elevated, 130/x or x/80-89 Stage 1, 140/x or x/90 Stage 2)"
+  else fail dashboard_bp "$bpbad"; fi
   stop_dev
 
   # 3. Demo: seeded fake data, every card filled in every range, one D1 batch per render.
@@ -396,6 +408,12 @@ check_dashboard() {
   out=$(node checks/chunk6.mjs "$BASE" 2>&1) || FAILED=1
   echo "$out"
   stop_dev
+
+  # 4. Capped lists keep the newest rows: read newest first (DESC) under the LIMIT.
+  local q
+  q=$(grep -cE 'FROM (workout_sets|body_readings|med_log) WHERE [a-z_]+ >= \? ORDER BY [a-z_]+ DESC, id DESC LIMIT' src/dashboard.ts)
+  if [ "$q" = 3 ]; then pass dashboard_caps "workout sets, body readings and med log read newest first under their LIMIT (a cap drops the oldest rows)"
+  else fail dashboard_caps "newest-first capped queries: $q of 3"; fi
 }
 
 check_secrets() {

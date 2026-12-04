@@ -337,13 +337,14 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 	});
 	out.push(...inserts("daily_metrics", metrics));
 
-	// --- Medications: three generic supplements, one dose change; mostly taken ---
-	const creatineStart = addDays(start, -20), creatineChange = addDays(start, 25);
+	// --- Medications: three generic supplements, one dose change; mostly taken. Every plan starts on the first
+	// seeded day, so the log covers every scheduled day (adherence over 90 days is not diluted by unlogged days). ---
+	const creatineStart = start, creatineChange = addDays(start, 25);
 	out.push(...inserts("med_protocol", [
-		{ name: "Vitamin D3", dose: 2000, unit: "IU", schedule: null, days: null, start: addDays(start, -45), end: null, notes: "with breakfast", stopped: 0 },
+		{ name: "Vitamin D3", dose: 2000, unit: "IU", schedule: null, days: null, start, end: null, notes: "with breakfast", stopped: 0 },
 		{ name: "Creatine", dose: 3, unit: "g", schedule: null, days: "every 2 days", start: creatineStart, end: addDays(creatineChange, -1), notes: "with lunch", stopped: 0 },
 		{ name: "Creatine", dose: 5, unit: "g", schedule: null, days: "every 2 days", start: creatineChange, end: null, notes: "with lunch", stopped: 0 },
-		{ name: "Magnesium glycinate", dose: 200, unit: "mg", schedule: null, days: "Mon,Tue,Wed,Thu,Fri", start: addDays(start, -14), end: null, notes: "before bed", stopped: 0 },
+		{ name: "Magnesium glycinate", dose: 200, unit: "mg", schedule: null, days: "Mon,Tue,Wed,Thu,Fri", start, end: null, notes: "before bed", stopped: 0 },
 	]));
 	const medlog = [];
 	let medN = 0;

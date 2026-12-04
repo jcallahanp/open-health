@@ -48,4 +48,39 @@ for (const range of ["today", "7", "30", "90"]) {
 		return `${out.join(", ")} filled; ${st[0]}`;
 	});
 }
+// Chart honesty, every range: weight is one continuous line (weigh-ins joined across missing days); calorie and sleep
+// bars are coloured by meaning (today's calories in progress grey, never the red accent; sleep at/above goal purple);
+// BP shows the AHA category; lift change is labelled; 90-day med adherence is not diluted by days before the plans.
+const COL = { bar: "#4a505a", purple: "#b48cff", amber: "#f2b84b", blue: "#6c8cff", red: ["#ff5c70", "#ef6f8c"] };
+const svgs = (h) => h.match(/<svg[\s\S]*?<\/svg>/g) ?? [];
+const rects = (svg) => [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="2" fill="([^"]+)"\/>/g)].map((m) => ({ y: +m[2], h: +m[4], fill: m[5] }));
+const goalY = (svg) => { const m = /<polyline points="[\d.]+,([\d.]+) [^"]*" fill="none" stroke="#f1f2f4"/.exec(svg); return m ? +m[1] : null; };
+for (const range of ["today", "7", "30", "90"]) {
+	await check(`dashboard_charts_${range}`, async () => {
+		const html = await (await fetch(`${BASE}/?range=${range}`)).text();
+		const days = range === "today" ? 7 : Number(range);
+		// Weight: one polyline, fewer points than days when a weigh-in was skipped.
+		const w = svgs(cardHtml(html, "weight"))[0];
+		const lines = w.match(/<polyline points="([^"]*)" fill="none" stroke="#6c8cff"/g) ?? [];
+		const pts = lines.length ? lines[0].split('"')[1].trim().split(/\s+/).length : 0;
+		want(lines.length === 1, "weight: one continuous line", lines.length);
+		// Calories: the last bar (today) neutral grey; no red; past days blue or amber.
+		const kc = rects(svgs(cardHtml(html, "nutrition")).at(-1));
+		want(kc.length === days, "calories: one bar per day", kc.length);
+		const lastKc = kc.at(-1);
+		want(lastKc.fill === COL.bar || lastKc.h <= 2, "calories: today's bar grey (in progress)", lastKc);
+		want(kc.slice(0, -1).every((r) => [COL.blue, COL.amber, "#31363e"].includes(r.fill)), "calories: past days blue/amber", kc.map((r) => r.fill));
+		// Sleep: no red; a bar reaching the goal line is purple, one below it amber.
+		const ss = svgs(cardHtml(html, "sleep")).at(-1), sr = rects(ss), gy = goalY(ss);
+		want(gy != null, "sleep: goal line", null);
+		want(sr.every((r) => !COL.red.includes(r.fill)), "sleep: no red bar", sr.map((r) => r.fill));
+		want(sr.every((r) => r.h <= 2 || Math.abs(r.y - gy) <= 0.2 || (r.y < gy ? r.fill === COL.purple : r.fill === COL.amber)), "sleep: above goal purple, below amber (bars within rounding of the line: either)", sr.map((r) => [r.y, r.fill]));
+		const wt = text(cardHtml(html, "weight")), lt = text(cardHtml(html, "lifts")), mt = text(cardHtml(html, "meds"));
+		want(/mmHg (Normal|Elevated|Stage 1|Stage 2)\b/.test(wt) && !/\bHigh\b/.test(wt), "BP: AHA category label", wt.slice(-160));
+		want(/last 2 weeks vs first 2 weeks/.test(lt) && /Last session best/.test(lt), "lifts: change labelled", lt.slice(0, 200));
+		const pcts = [...mt.matchAll(/(\d+)%/g)].map((m) => +m[1]);
+		want(pcts.length >= 3 && pcts.every((p) => p >= 75), "meds: adherence over the range >= 75% on the demo (plans start within the logged days)", pcts);
+		return `weight 1 line / ${pts} weigh-ins over ${days} days; ${kc.length} calorie bars, today grey; ${sr.length} sleep bars by goal; BP ${/mmHg (\S+( \d)?)/.exec(wt)[1]}; adherence ${pcts.join("/")}%`;
+	});
+}
 process.exit(failedAny());

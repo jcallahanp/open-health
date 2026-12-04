@@ -34,8 +34,9 @@ const dur = (h: number | null) => (h == null ? "–" : `${Math.floor(h)}h ${Stri
 
 // --- Inline SVG ---
 
-// A line over a series (nulls break it). band = shaded reference range; goal = dashed line.
-function spark(vals: (number | null)[], o: { label: string; color?: string; h?: number; band?: [number | null, number | null]; goal?: number | null }) {
+// A line over a series, x by index (one per day for day series). Nulls break the line, unless join: then the line
+// runs straight from one value to the next across them. band = shaded reference range; goal = dashed line.
+function spark(vals: (number | null)[], o: { label: string; color?: string; h?: number; band?: [number | null, number | null]; goal?: number | null; join?: boolean }) {
 	const W = 300, H = o.h ?? 56, v = nums(vals);
 	if (!v.length) return "";
 	const extra = nums([o.band?.[0], o.band?.[1], o.goal]);
@@ -47,7 +48,7 @@ function spark(vals: (number | null)[], o: { label: string; color?: string; h?: 
 	const x = (i: number) => round(vals.length > 1 ? (i * W) / (vals.length - 1) : W / 2, 1);
 	const segs: string[][] = [[]];
 	vals.forEach((val, i) => {
-		if (val == null) { if (segs[segs.length - 1].length) segs.push([]); return; }
+		if (val == null) { if (!o.join && segs[segs.length - 1].length) segs.push([]); return; }
 		segs[segs.length - 1].push(`${x(i)},${y(val)}`);
 	});
 	const lines = segs.filter((s) => s.length).map((s) => (s.length === 1 ? `${s[0]} ${Number(s[0].split(",")[0]) + 3},${s[0].split(",")[1]}` : s.join(" ")))
@@ -61,14 +62,14 @@ function spark(vals: (number | null)[], o: { label: string; color?: string; h?: 
 	return `<svg class="ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" role="img" aria-label="${e(o.label)}">${band}${goal}${lines}</svg>`;
 }
 
-// One bar per day; goals (per day, may step) as a dashed line; the last bar (today) in the accent colour.
-function bars(vals: (number | null)[], o: { label: string; goals?: (number | null)[]; color?: string; h?: number; max?: number }) {
+// One bar per day; goals (per day, may step) as a dashed line. fill(value, index) picks a bar's colour (default: color).
+function bars(vals: (number | null)[], o: { label: string; goals?: (number | null)[]; color?: string; h?: number; max?: number; fill?: (v: number, i: number) => string }) {
 	const W = 300, H = o.h ?? 64, n = vals.length;
 	const top = Math.max(1, ...nums(vals), ...nums(o.goals ?? [])) * 1.08;
 	const max = o.max ?? top, bw = W / n, gap = Math.min(4, bw * 0.25);
 	const rects = vals.map((v, i) => {
 		const h = v == null || v <= 0 ? 2 : Math.max(2, (v / max) * H);
-		const fill = v == null || v <= 0 ? C.track : i === n - 1 ? C.accent : (o.color ?? C.blue);
+		const fill = v == null || v <= 0 ? C.track : o.fill ? o.fill(v, i) : (o.color ?? C.blue);
 		return `<rect x="${round(i * bw + gap / 2, 1)}" y="${round(H - h, 1)}" width="${round(bw - gap, 1)}" height="${round(h, 1)}" rx="2" fill="${fill}"/>`;
 	}).join("");
 	let goal = "";
@@ -102,16 +103,18 @@ async function load(env: Env, days: number) {
 		p("SELECT id, metric, target, since FROM goals ORDER BY since, id"),
 		p("SELECT substr(logged_at, 1, 10) AS d, COUNT(*) AS meals, SUM(kcal) AS kcal, SUM(protein_g) AS protein_g, SUM(carbs_g) AS carbs_g, SUM(fat_g) AS fat_g, SUM(fiber_g) AS fiber_g FROM meals WHERE logged_at >= ? GROUP BY d", since),
 		p("SELECT logged_at, meal_type, description, kcal, protein_g FROM meals WHERE logged_at >= ? ORDER BY logged_at, id", addDays(since, days + 7)),
-		p("SELECT date, routine, exercise, set_no, set_type, weight_kg, reps, rpe, duration_s, distance_m FROM workout_sets WHERE date >= ? ORDER BY date, id LIMIT 20000", since),
+		p("SELECT date, routine, exercise, set_no, set_type, weight_kg, reps, rpe, duration_s, distance_m FROM workout_sets WHERE date >= ? ORDER BY date DESC, id DESC LIMIT 20000", since),
 		p("SELECT id, name FROM routines ORDER BY name"),
 		p("SELECT routine_id, ord, exercise, sets, rep_min, rep_max, target_kg, target_rpe, duration_s FROM routine_items ORDER BY routine_id, ord"),
-		p("SELECT measured_at, weight_kg, body_fat_pct, systolic, diastolic, source FROM body_readings WHERE measured_at >= ? ORDER BY measured_at, id LIMIT 20000", since),
+		p("SELECT measured_at, weight_kg, body_fat_pct, systolic, diastolic, source FROM body_readings WHERE measured_at >= ? ORDER BY measured_at DESC, id DESC LIMIT 20000", since),
 		p("SELECT date, steps, resting_hr, hrv_ms, sleep_h, deep_h, rem_h, light_h, awake_h, bed_time, wake_time, weight_kg, body_fat_pct, source FROM daily_metrics WHERE date >= ? ORDER BY date", since),
 		p("SELECT * FROM med_protocol ORDER BY lower(name), start, id"),
-		p("SELECT taken_at, name FROM med_log WHERE taken_at >= ? ORDER BY taken_at, id LIMIT 20000", since),
+		p("SELECT taken_at, name FROM med_log WHERE taken_at >= ? ORDER BY taken_at DESC, id DESC LIMIT 20000", since),
 		p("SELECT id, date, marker, value, value_text, unit, ref_low, ref_high, grp FROM bloodwork ORDER BY date, id LIMIT 5000"),
 	];
 	const r = (await env.DB.batch<Row>(stmts)).map((x) => x.results);
+	// Capped lists are read newest first (a cap drops the oldest rows), then put back in date order.
+	for (const i of [4, 7, 10]) r[i].reverse();
 	const s = Object.fromEntries(r[0].map((x) => [x.key, x.value]));
 	return {
 		statements: stmts.length,
@@ -311,7 +314,13 @@ function nutrition(c: Ctx) {
 	const { today, W } = c, tot = dayTotals(c), g = goalsToday(c);
 	const goalOn = (d: string, m: string) => (goalsOn(c.D.goals, d) as Record<string, GoalRow>)[m]?.target ?? null;
 	const kc = W.dates.map((d) => tot.get(d)?.kcal ?? null);
-	const chart = bars(kc, { label: `Calories per day, ${W.note}, dashed line = goal`, goals: W.dates.map((d) => goalOn(d, "kcal")) });
+	// Today (in progress) grey; a past day over its goal by more than 5% amber; else blue.
+	const kcalFill = (v: number, i: number) => {
+		const d = W.dates[i], gl = goalOn(d, "kcal");
+		return d === today ? C.bar : gl != null && v > gl * 1.05 ? C.amber : C.blue;
+	};
+	const chart = bars(kc, { label: `Calories per day, ${W.note}, dashed line = goal, grey = today so far, amber = over goal`, goals: W.dates.map((d) => goalOn(d, "kcal")), fill: kcalFill });
+	const kcalKey = `grey = today so far · amber = over goal`;
 	const MAC: [string, string, string, string][] = [["protein", "protein_g", "Protein", C.green], ["carbs", "carbs_g", "Carbs", C.amber], ["fat", "fat_g", "Fat", C.purple], ["fiber", "fiber_g", "Fiber", C.sand]];
 	let body: string;
 	if (W.isToday) {
@@ -330,7 +339,7 @@ function nutrition(c: Ctx) {
 ${meter(kcal, goal ?? kcal, kcal > (goal ?? Infinity) * 1.05 ? C.amber : C.accent)}
 <div class="macs">${macros}</div></div>
 <div class="col"><div class="k">Meals today</div>${meals}</div></div>
-<div class="k">Calories · last 7 days</div>${chart}`;
+<div class="k">Calories · last 7 days · ${kcalKey}</div>${chart}`;
 	} else {
 		const done = W.dates.filter((d) => d < today && tot.get(d));
 		const a = (col: string) => avg(nums(done.map((d) => tot.get(d)![col])));
@@ -340,7 +349,7 @@ ${meter(kcal, goal ?? kcal, kcal > (goal ?? Infinity) * 1.05 ? C.amber : C.accen
 			return v == null ? "" : `${Math.round(v * 100)}% of goal`;
 		};
 		const st = [stat("Calories avg", num(a("kcal")), "kcal", vs("kcal", "kcal")), ...MAC.slice(0, 3).map(([m, col, label]) => stat(`${label} avg`, num(a(col)), "g", vs(m, col)))].join("");
-		body = done.length ? `<div class="row r4">${st}</div>${chart}<div class="k">${done.length} of ${W.dates.filter((d) => d < today).length} past days logged · dashed line = calorie goal</div>`
+		body = done.length ? `<div class="row r4">${st}</div>${chart}<div class="k">${done.length} of ${W.dates.filter((d) => d < today).length} past days logged · dashed line = calorie goal · ${kcalKey}</div>`
 			: empty("No meals logged in this range yet");
 	}
 	return card("nutrition", "s8", "Nutrition", e(W.isToday ? "today" : `${W.note} · averages of logged days`), body);
@@ -351,7 +360,9 @@ function sleep(c: Ctx) {
 	const rows = new Map<string, Row>(D.daily.map((r) => [r.date, r]));
 	const inRange = W.dates.map((d) => rows.get(d)).filter((r): r is Row => !!r);
 	const g = goalsToday(c);
-	const sleepBars = bars(W.dates.map((d) => rows.get(d)?.sleep_h ?? null), { label: `Sleep hours per night, ${W.note}`, color: C.purple, h: 48, goals: W.dates.map(() => g.sleep?.target ?? null) });
+	// Nights under the sleep goal amber; at or above it (or no goal) purple.
+	const sg = g.sleep?.target ?? null;
+	const sleepBars = bars(W.dates.map((d) => rows.get(d)?.sleep_h ?? null), { label: `Sleep hours per night, ${W.note}${sg != null ? ", amber = under goal" : ""}`, color: C.purple, h: 48, goals: W.dates.map(() => sg), fill: (v) => (sg != null && v < sg ? C.amber : C.purple) });
 	const stages = (r: { deep_h?: number | null; rem_h?: number | null; light_h?: number | null; awake_h?: number | null }) => {
 		const parts: [string, number | null | undefined, string][] = [["Deep", r.deep_h, C.blue], ["REM", r.rem_h, C.green], ["Light", r.light_h, C.amber], ["Awake", r.awake_h, "#59606b"]];
 		if (parts.every(([, v]) => v == null)) return "";
@@ -367,14 +378,14 @@ function sleep(c: Ctx) {
 		note = last.date === today ? "last night" : `latest · ${short(last.date)}`;
 		body = `<div class="row">${stat("Sleep", e(dur(last.sleep_h)), "", last.bed_time ? `${e(c.clock(last.bed_time))} → ${e(c.clock(last.wake_time))}` : "")}</div>${stages(last)}
 <div class="row r3">${stat("Resting HR", num(last.resting_hr), "bpm", week("resting_hr"))}${stat("HRV", num(last.hrv_ms), "ms", week("hrv_ms"))}${stat("Steps", num(rows.get(today)?.steps ?? null), "", last.date === today ? "so far today" : "")}</div>
-<div class="k">Sleep · last 7 nights${g.sleep ? ` · dashed line = ${num(g.sleep.target, 1)} h goal` : ""}</div>${sleepBars}`;
+<div class="k">Sleep · last 7 nights${g.sleep ? ` · dashed line = ${num(g.sleep.target, 1)} h goal · amber = under goal` : ""}</div>${sleepBars}`;
 	} else {
 		if (!inRange.length) return card("sleep", "s4", "Sleep & recovery", e(W.note), empty("No sleep or recovery data in this range yet."));
 		note = `${W.note} · averages`;
 		body = `<div class="row">${stat("Sleep avg", e(dur(mean("sleep_h"))), "", `${inRange.filter((r) => r.sleep_h != null).length} nights`)}</div>
 ${stages({ deep_h: mean("deep_h"), rem_h: mean("rem_h"), light_h: mean("light_h"), awake_h: mean("awake_h") })}
 <div class="row r3">${stat("Resting HR", num(mean("resting_hr")), "bpm")}${stat("HRV", num(mean("hrv_ms")), "ms")}${stat("Steps", num(avg(nums(inRange.filter((r) => r.date < today).map((r) => r.steps)))), "", "a day")}</div>
-<div class="k">Sleep per night${g.sleep ? ` · dashed line = ${num(g.sleep.target, 1)} h goal` : ""}</div>${sleepBars}`;
+<div class="k">Sleep per night${g.sleep ? ` · dashed line = ${num(g.sleep.target, 1)} h goal · amber = under goal` : ""}</div>${sleepBars}`;
 	}
 	return card("sleep", "s4", "Sleep & recovery", e(note), body);
 }
@@ -430,15 +441,19 @@ function lifts(c: Ctx) {
 		if (!s.length) return "";
 		const byDay = new Map<string, Row>();
 		for (const x of s) { const b = byDay.get(x.date); if (!b || epley(x.weight_kg, x.reps) > epley(b.weight_kg, b.reps)) byDay.set(x.date, x); }
-		const days = [...byDay.values()], first = days[0], last = days[days.length - 1];
+		const days = [...byDay.values()], last = days[days.length - 1];
 		const e1 = (x: Row) => w(epley(x.weight_kg, x.reps))!;
-		const delta = e1(last) - e1(first);
-		return `<div class="lift"><div class="lh"><span class="ln">${e(last.exercise)}</span><span class="num ${delta > 0 ? "up" : delta < 0 ? "down" : ""}">${days.length > 1 ? `${signed(delta, 0)} ${u}` : ""}</span></div>
-<div class="ls num">Best ${e(setText(last, u))} · e1RM ${num(e1(last))} ${u}</div>${days.length > 1 ? spark(days.map(e1), { label: `${last.exercise} estimated 1RM per session, last ${P} days`, color: C.accent, h: 34 }) : ""}</div>`;
+		// Change: best e1RM in the last 14 days against the best in the first 14 days of the period (a deload or an
+		// easy session on either end does not set the baseline).
+		const best = (a: Row[]) => (a.length ? Math.max(...a.map(e1)) : null);
+		const early = best(days.filter((x) => x.date < addDays(from, 14))), late = best(days.filter((x) => x.date > addDays(today, -14)));
+		const delta = early != null && late != null ? late - early : null;
+		return `<div class="lift"><div class="lh"><span class="ln">${e(last.exercise)}</span><span class="num ${delta == null ? "" : delta > 0 ? "up" : delta < 0 ? "down" : ""}">${delta != null ? `${signed(delta, 0)} ${u}` : ""}</span></div>
+<div class="ls num">Last session best ${e(setText(last, u))} · e1RM ${num(e1(last))} ${u}</div>${days.length > 1 ? spark(days.map(e1), { label: `${last.exercise} estimated 1RM per session, last ${P} days`, color: C.accent, h: 34 }) : ""}</div>`;
 	}).filter(Boolean).join("");
 
 	const body = `<div class="cols"><div class="col">${session}</div><div class="col"><div class="k">This week</div>${week}
-<div class="k">Main lifts · estimated 1RM per session · last ${P} days</div>${prog || empty("No loaded working sets in this range yet")}</div></div>`;
+<div class="k">Main lifts · estimated 1RM per session · last ${P} days · change = best e1RM, last 2 weeks vs first 2 weeks</div>${prog || empty("No loaded working sets in this range yet")}</div></div>`;
 	return card("lifts", "s8", "Lifts", e(todaySets.length ? "today" : "plan and progress"), body);
 }
 
@@ -456,7 +471,7 @@ function weight(c: Ctx) {
 		// Green when the change moves toward the weight goal (down when there is none), amber when away from it.
 		const good = (d: number) => (!d ? "" : (g ? Math.sign(fromKg(g.target, u)! - fromKg(first.kg, u)!) : -1) === Math.sign(d) ? "up" : "down");
 		wt = `<div class="row r3">${stat(inR[inR.length - 1] === today ? "Today" : `Latest · ${short(inR[inR.length - 1])}`, num(fromKg(last.kg, u), 1), u)}${stat("Change", `<span class="${good(ch)}">${inR.length > 1 ? signed(ch, 1) : "–"}</span>`, inR.length > 1 ? u : "", `since ${short(inR[0])}`)}${stat("Body fat", num(fat, 1), fat != null ? "%" : "", toGoal != null ? `${num(Math.abs(toGoal), 1)} ${u} ${toGoal > 0 ? "to" : "past"} goal` : "")}</div>
-${spark(series, { label: `Weight per day, ${W.note}`, goal: g ? fromKg(g.target, u) : null, h: 60 })}`;
+${spark(series, { label: `Weight per day, ${W.note}`, goal: g ? fromKg(g.target, u) : null, h: 60, join: true })}`;
 	} else wt = empty("No weigh-ins in this range yet");
 
 	// Blood pressure: the latest reading, its category, and the range average.
@@ -464,7 +479,8 @@ ${spark(series, { label: `Weight per day, ${W.note}`, goal: g ? fromKg(g.target,
 	const latestBp = bp[bp.length - 1] ?? D.body.filter((r) => r.systolic != null).pop();
 	let bps: string;
 	if (latestBp) {
-		const cat = (s: number, d: number) => (s >= 130 || d >= 80 ? pill("High", "bad") : s >= 120 ? pill("Elevated", "warn") : pill("Normal", "ok"));
+		// AHA categories (adults): Normal <120 and <80; Elevated 120-129 and <80; Stage 1 130-139 or 80-89; Stage 2 >=140 or >=90.
+		const cat = (s: number, d: number) => (s >= 140 || d >= 90 ? pill("Stage 2", "bad") : s >= 130 || d >= 80 ? pill("Stage 1", "warn") : s >= 120 ? pill("Elevated", "warn") : pill("Normal", "ok"));
 		const aS = avg(bp.map((r) => r.systolic)), aD = avg(bp.map((r) => r.diastolic));
 		bps = `<div class="bp"><div class="v num">${num(latestBp.systolic)} / ${num(latestBp.diastolic)}<small>mmHg</small></div>${cat(latestBp.systolic, latestBp.diastolic)}</div>
 <div class="s num">${e(short(latestBp.measured_at.slice(0, 10)))}${bp.length ? ` · ${bp.length} reading${bp.length > 1 ? "s" : ""} in range, avg ${num(aS)} / ${num(aD)}` : " · none in this range"}</div>`;
@@ -601,10 +617,10 @@ h2{font-size:12px;font-weight:600;letter-spacing:.06em;color:${C.muted};text-tra
 .mk-t.flag{box-shadow:inset 0 0 0 1.5px rgba(239,111,140,.5)}.mk-t[aria-expanded=true]{box-shadow:inset 0 0 0 2px ${C.blue}}
 .mk-t:focus-visible,.seg a:focus-visible{outline:2px solid ${C.accent};outline-offset:2px}
 .gp{font-size:10px;letter-spacing:.05em;color:${C.dim};text-transform:uppercase}.mn{font-size:12px;color:#c9ced6;min-height:30px;display:flex;align-items:center}.mv{font-size:17px;font-weight:700}
-.bwp{background:#1d2026;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.bwp{grid-column:1/-1;background:#1d2026;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .empty{font-size:13px;color:${C.muted};background:#1d2026;border-radius:12px;padding:14px}
 @media (max-width:1180px){.s4,.s8{grid-column:span 12}}
 @media (max-width:640px){.wrap{padding:0}.shell{border-radius:0}main{padding:20px 16px}aside{padding:20px 16px}.cols{grid-template-columns:minmax(0,1fr)}.row.r4{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{width:100%}.seg a{flex:1;padding:0 6px}h1{font-size:24px}.card{padding:16px}.st .v{font-size:22px}.side-sec.foot{margin-top:0}}`;
 
-// Bloodwork: a marker tile opens its trend panel (one at a time).
-const SCRIPT = `document.querySelectorAll(".mk-t").forEach(function(b){b.addEventListener("click",function(){var open=b.getAttribute("aria-expanded")==="true";document.querySelectorAll(".mk-t").forEach(function(x){x.setAttribute("aria-expanded","false");document.getElementById(x.dataset.panel).hidden=true});if(!open){b.setAttribute("aria-expanded","true");var p=document.getElementById(b.dataset.panel);p.hidden=false;p.scrollIntoView({block:"nearest"})}})});`;
+// Bloodwork: a marker tile opens its trend panel (one at a time), moved into the grid right after the tapped tile's row.
+const SCRIPT = `document.querySelectorAll(".mk-t").forEach(function(b){b.addEventListener("click",function(){var open=b.getAttribute("aria-expanded")==="true";document.querySelectorAll(".mk-t").forEach(function(x){x.setAttribute("aria-expanded","false");document.getElementById(x.dataset.panel).hidden=true});if(!open){b.setAttribute("aria-expanded","true");var p=document.getElementById(b.dataset.panel),end=b;document.querySelectorAll(".mk-t").forEach(function(x){if(x.offsetTop===b.offsetTop)end=x});end.after(p);p.hidden=false;p.scrollIntoView({block:"nearest",behavior:"smooth"})}})});`;

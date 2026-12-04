@@ -62,9 +62,11 @@ with the same `entry_id` returns the existing rows and writes nothing).
 - `workout_sets(id, entry_id, date, routine, exercise, set_no, set_type, weight_kg, reps, rpe, duration_s, distance_m, notes, created_at)`
 - `body_readings(id, entry_id, measured_at, weight_kg, body_fat_pct, systolic, diastolic, pulse, source, created_at)` (created_at added in migration 0002; writers set it)
 - `daily_metrics(date PK, steps, active_kcal, resting_hr, hrv_ms, sleep_h, deep_h, rem_h, light_h, awake_h, bed_time, wake_time, weight_kg, body_fat_pct, vo2max, source, updated_at)`
-- `med_protocol(id, name, dose, unit, schedule, days, start, end, notes)`: several rows per medication over time; the row
-  with start <= day <= end (no end = open) applies, latest start wins. `schedule` = times per day (empty = 1); `days` =
-  empty (daily), weekdays `Mon,Wed,Fri`, or `every N days` (counted from the row's start). dose 0 = paused.
+- `med_protocol(id, name, dose, unit, schedule, days, start, end, notes, stopped)`: several rows per medication over time;
+  the row with start <= day <= end (no end = open) applies, latest start wins. `schedule` = times per day (empty = 1);
+  `days` = empty (daily), weekdays `Mon,Wed,Fri`, or `every N days` (counted from the first day of the unbroken run of
+  rows with the same days and no stop between, so a dose change keeps the cycle). dose 0 = paused. `stopped` = 1 on a
+  row ended by a stop (migration 0004); a stopped plan that never started keeps one row with end = start - 1.
 - `med_log(id, entry_id, taken_at, name, dose, unit, notes, created_at)` (created_at added in migration 0003)
 - `bloodwork(id, entry_id, date, marker, value, value_text, unit, ref_low, ref_high, lab, grp, created_at)` (created_at
   added in migration 0003). One lab report = one entry_id over one row per marker; value_text as printed (`<5`), value
@@ -89,9 +91,13 @@ All tools read/write D1 only. Weights accept `unit` (`kg`|`lb`), default from se
   Kinds: meal, body_reading, workout, med_log, bloodwork. A bloodwork entry holds many markers: `marker` narrows it to
   one result; value_text and value stay in step (new text sets the number, a new number alone sets the text).
 - Meds behaviour: a dose/schedule change starts a new protocol row from `start` (default today) and ends the row in
-  effect the day before; the same change again is unchanged; `stop` ends open rows (last day = end, default yesterday)
-  and deletes rows planned after it; a later call restarts with a new row. get_med_log adherence per day: due
-  (times_per_day on scheduled days), taken, missed (past days).
+  effect the day before; the same change again is unchanged; `stop` ends open rows (last day = end, default yesterday,
+  today when it started today), deletes rows planned after today and refuses an end before a row that already started;
+  a stopped medication stays listed as stopped. A later call restarts it (a new row, or the stopped row reopened when
+  the restart falls inside it). log_medication on a paused day logs with a warning. get_med_log adherence per day: due
+  (times_per_day on scheduled days), taken, missed (past days), left (today); adherence_pct = taken / (taken + missed).
+- Bloodwork markers match case-insensitively (dedupe, trend, latest) and keep their first-seen spelling; value_text
+  numbers drop thousands separators (`1,234,567`).
 - Bloodwork re-send: without entry_id, the exact same results for that date already stored are returned
   (already_logged), not written twice.
 

@@ -70,6 +70,10 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
   update_entry/delete_entry take `marker` for kind `bloodwork`. Medication duplicate window: taken within 2 h.
   docs/DESIGN.md updated.
 
+- 2026-12-04 (chunk 4 fix): migration 0004 adds med_protocol `stopped` (a restart can reopen a stopped row; every-N
+  cycle anchored at the start of the unbroken run, new cycle after a stop). A stop never deletes rows that already
+  started. docs/DESIGN.md updated.
+
 ## Open questions
 
 - None blocking.

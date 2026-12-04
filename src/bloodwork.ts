@@ -9,9 +9,10 @@ type Row = Record<string, any>;
 const norm = (x: unknown) => String(x ?? "").trim().replace(/\s+/g, " ");
 const lc = (x: unknown) => norm(x).toLowerCase();
 
-// The number in a printed lab value: "<5" -> 5, ">1,000" -> 1000, "4,5" -> 4.5, "7.2 H" -> 7.2; NaN when there is none.
+// The number in a printed lab value: "<5" -> 5, ">1,000" -> 1000, "1,234,567" -> 1234567, "4,5" -> 4.5, "7.2 H" -> 7.2;
+// NaN when there is none.
 export function labNumber(text: string) {
-	const t = text.replace(/\s+/g, "").replace(/(\d),(\d{3})(?!\d)/g, "$1$2").replace(",", ".");
+	const t = text.replace(/\s+/g, "").replace(/(\d),(?=\d{3}(?!\d))/g, "$1").replace(",", ".");
 	const m = /-?\d*\.?\d+/.exec(t);
 	return m ? Number(m[0]) : NaN;
 }
@@ -100,6 +101,13 @@ export function registerBloodworkTools(server: McpServer) {
 			if (bad) return err(`${bad} Nothing written.`);
 			rows.push(r);
 		}
+		// Marker names match case-insensitively; a marker seen before keeps its first-seen spelling.
+		const lcs = [...seen];
+		const { results: known } = await env.DB.prepare(`SELECT marker FROM bloodwork WHERE lower(marker) IN (${lcs.map(() => "?").join(", ")}) ORDER BY id`)
+			.bind(...lcs).all<Row>();
+		const first = new Map<string, string>();
+		for (const k of known) if (!first.has(lc(k.marker))) first.set(lc(k.marker), k.marker);
+		for (const r of rows) r.marker = first.get(lc(r.marker)) ?? r.marker;
 		const show = (rs: Row[]) => rs.map((r) => bloodworkKind.show(r, "kg"));
 		const mine = rows.map(sig);
 		const stored = (id: string) => env.DB.prepare("SELECT * FROM bloodwork WHERE entry_id = ? ORDER BY id").bind(id).all<Row>().then((r) => r.results);
@@ -151,9 +159,11 @@ export function registerBloodworkTools(server: McpServer) {
 		if (group) { where.push("lower(grp) = ?"); args.push(lc(group)); }
 		const { results } = await env.DB.prepare(`SELECT * FROM bloodwork WHERE ${where.join(" AND ")} ORDER BY date, lower(marker), id LIMIT 5001`).bind(...args).all<Row>();
 		const rows = results.slice(0, 5000);
-		const latest = new Map<string, Row>();
-		for (const r of rows) latest.set(lc(r.marker), r); // ordered by date: the last one wins
-		const trend = marker && rows.length ? rows.map((r) => ({ date: r.date, value: r.value, value_text: r.value_text, unit: r.unit, flag: flagOf(r) })) : undefined;
+		// Markers match case-insensitively, shown with their first-seen spelling.
+		const latest = new Map<string, Row>(), spelled = new Map<string, string>();
+		for (const r of [...rows].sort((x, y) => x.id - y.id)) if (!spelled.has(lc(r.marker))) spelled.set(lc(r.marker), r.marker);
+		for (const r of rows) latest.set(lc(r.marker), { ...r, marker: spelled.get(lc(r.marker)) }); // ordered by date: the last one wins
+		const trend = marker && rows.length ? rows.map((r) => ({ date: r.date, marker: spelled.get(lc(r.marker)), value: r.value, value_text: r.value_text, unit: r.unit, flag: flagOf(r) })) : undefined;
 		return json({
 			count: rows.length,
 			latest: [...latest.values()].sort((x, y) => lc(x.marker).localeCompare(lc(y.marker))).map((r) => bloodworkKind.show(r, "kg")),

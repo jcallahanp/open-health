@@ -1,7 +1,8 @@
 // Medication tools: get_med_protocol, update_med_protocol, log_medication, get_med_log.
 // med_protocol keeps several rows per medication over time: the row with start <= day <= end (no end = open)
 // applies; the latest start wins. A dose or schedule change starts a new row, so past days keep the old dose.
-// Columns: schedule = times per day (empty = 1); days = empty (daily), 'Mon,Wed,Fri' or 'every N days' (from start).
+// Columns: schedule = times per day (empty = 1); days = empty (daily), 'Mon,Wed,Fri' or 'every N days' (counted from
+// the start of the unbroken run of rows, see anchorOf); stopped = 1 on a row ended by a stop (migration 0004).
 import { env } from "cloudflare:workers";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -48,24 +49,37 @@ function daysCol(days?: string[], every?: number): string | null | undefined {
 }
 const timesOf = (r: Row) => (Number(r.schedule) >= 1 ? Number(r.schedule) : 1);
 // Intakes due on day d under row r (0 = not due: paused, another weekday, or not an every-N day).
-export function dueOn(r: Row, d: string) {
+// anchor = the first day of the every-N cycle (anchorOf).
+export function dueOn(r: Row, d: string, anchor: string = r.start) {
 	if (r.dose === 0) return 0;
 	const { weekdays, every } = parseDays(r.days);
 	if (weekdays && !weekdays.includes(weekday(d))) return 0;
-	if (every && daysApart(r.start, d) % every !== 0) return 0;
+	if (every && daysApart(anchor, d) % every !== 0) return 0;
 	return timesOf(r);
+}
+// A row that was never in effect: a planned row cancelled by a stop keeps end = start - 1.
+const empty = (r: Row) => r.end != null && r.end < r.start;
+// The every-N cycle anchor of row r: the start of the earliest row in its unbroken run (each row ends the day before the
+// next, same days column, no stop between), so a dose change or pause keeps the cycle; a stop or a gap starts a new one.
+export function anchorOf(rows: Row[], r: Row) {
+	let a = r;
+	for (;;) {
+		const prev = rows.find((x) => x !== a && !x.stopped && x.end === addDays(a.start, -1) && (x.days ?? null) === (a.days ?? null));
+		if (!prev) return a.start;
+		a = prev;
+	}
 }
 const applies = (r: Row, d: string) => r.start <= d && (r.end == null || r.end >= d);
 // The row in effect on d: the latest start among the rows that apply.
 export const inEffect = (rows: Row[], d: string) =>
 	rows.filter((r) => applies(r, d)).sort((a, b) => (a.start < b.start ? 1 : a.start > b.start ? -1 : b.id - a.id))[0];
 
-function showRow(r: Row) {
+function showRow(r: Row, anchor: string = r.start) {
 	const { weekdays, every } = parseDays(r.days), times = timesOf(r);
-	const when = every ? `every ${every} days (from ${r.start})` : weekdays ? weekdays.join(", ") : "daily";
+	const when = every ? `every ${every} days (from ${anchor})` : weekdays ? weekdays.join(", ") : "daily";
 	return {
 		id: r.id, name: r.name, dose: r.dose, unit: r.unit, times_per_day: times, days: weekdays, every_n_days: every,
-		schedule: `${times > 1 ? `${times} x ` : ""}${when}`, start: r.start, end: r.end, notes: r.notes, ...(r.dose === 0 ? { paused: true } : {}),
+		schedule: `${times > 1 ? `${times} x ` : ""}${when}`, start: r.start, end: r.end, notes: r.notes, ...(r.dose === 0 ? { paused: true } : {}), ...(r.stopped ? { stopped: true } : {}),
 	};
 }
 
@@ -81,7 +95,8 @@ const byName = (rows: Row[]) => {
 export function registerMedTools(server: McpServer) {
 	server.registerTool("get_med_protocol", {
 		description: "The medication protocol on a date (default today): per medication the row in effect: name, dose (amount per "
-			+ "intake), unit, times_per_day, days (weekdays; null = daily) or every_n_days (counted from that row's start), "
+			+ "intake), unit, times_per_day, days (weekdays; null = daily) or every_n_days (counted from the first day of the "
+			+ "unbroken run: a dose change keeps the cycle, a stop and restart starts a new one), "
 			+ "schedule (the same as text), start, end (null = open), notes; paused: true when dose is 0. due_on_date = intakes "
 			+ "due that day. upcoming lists rows that start after the date (a new medication or a planned dose change); stopped "
 			+ "lists medications with no row in effect and none planned. history=true returns every row (all dose changes).",
@@ -94,13 +109,13 @@ export function registerMedTools(server: McpServer) {
 		const d = date ?? localToday((await getSettings()).timezone);
 		const rows = await protocolRows(name);
 		if (name && !rows.length) return err(`'${name}' is not in the protocol.`, { status: "not_found" });
-		if (history) return json({ date: d, rows: rows.map((r) => ({ ...showRow(r), in_effect_on_date: applies(r, d) })) });
+		if (history) return json({ date: d, rows: rows.map((r) => ({ ...showRow(r, anchorOf(rows, r)), in_effect_on_date: applies(r, d) })) });
 		const medications: unknown[] = [], upcoming: unknown[] = [], stopped: unknown[] = [];
 		for (const mine of byName(rows).values()) {
-			const cur = inEffect(mine, d), later = mine.filter((r) => r.start > d);
-			if (cur) medications.push({ ...showRow(cur), due_on_date: dueOn(cur, d) });
-			upcoming.push(...later.map((r) => ({ ...showRow(r), upcoming: true })));
-			if (!cur && !later.length) stopped.push({ name: mine[mine.length - 1].name, last_day: mine.map((r) => r.end).sort().pop() ?? null });
+			const cur = inEffect(mine, d), later = mine.filter((r) => r.start > d && !empty(r));
+			if (cur) { const an = anchorOf(mine, cur); medications.push({ ...showRow(cur, an), due_on_date: dueOn(cur, d, an) }); }
+			upcoming.push(...later.map((r) => ({ ...showRow(r, anchorOf(mine, r)), upcoming: true })));
+			if (!cur && !later.length) stopped.push({ name: mine[mine.length - 1].name, last_day: mine.filter((r) => !empty(r)).map((r) => r.end).sort().pop() ?? null });
 		}
 		return json({ date: d, medications, upcoming, ...(stopped.length ? { stopped } : {}) });
 	});
@@ -113,9 +128,11 @@ export function registerMedTools(server: McpServer) {
 			+ "dose/schedule (default today). A change of dose, unit, times_per_day, days or every_n_days starts a NEW row from "
 			+ "start and ends the row in effect the day before, so past days keep the old dose; fields not given carry over (a "
 			+ "fixed course keeps its end). Notes or end alone edit the row in effect. Sending the same change again changes "
-			+ "nothing (status unchanged). stop=true ends every open row (last day = end, default yesterday) and cancels rows "
-			+ "planned after it. After a stop, a call with dose (or anything) restarts it as a new row from start, carrying the "
-			+ "last dose and schedule unless given. A new medication needs dose.",
+			+ "nothing (status unchanged). stop=true ends every open row (last day = end, default yesterday; today when it "
+			+ "started today) and cancels rows planned after today; an end before a row that already started is refused. A "
+			+ "stopped medication stays listed as stopped. After a stop, a call with dose (or anything) restarts it from start "
+			+ "(status restarted), carrying the last dose and schedule unless given; a restart inside the stopped row's last "
+			+ "days (e.g. stopped today, restarted today) reopens it. A new medication needs dose.",
 		inputSchema: z.object({
 			name: z.string().min(1).describe("Medication or supplement name, e.g. 'Vitamin D'"),
 			dose: z.number().optional().describe("Amount per intake in unit; 0 = paused"),
@@ -144,16 +161,27 @@ export function registerMedTools(server: McpServer) {
 				return err("stop takes only name, end (the last day) and notes. Nothing changed.");
 			}
 			if (!rows.length) return err(`'${nm}' is not in the protocol. Nothing changed.`, { status: "not_found" });
-			const last = a.end ?? addDays(today, -1);
-			const open = rows.filter((r) => r.start <= last && (r.end == null || r.end > last)), later = rows.filter((r) => r.start > last);
-			if (!open.length && !later.length) {
-				return json({ status: "already_stopped", name, last_day: rows.map((r) => r.end).sort().pop() ?? null, message: `${name} is already stopped; nothing changed.` });
+			const real = rows.filter((r) => !empty(r));
+			// Default last day: yesterday, or today when a row started today (stopping on the day it started).
+			const last = a.end ?? (real.some((r) => r.start === today) ? today : addDays(today, -1));
+			// Rows that already started (on or before today) are history: a stop never deletes them.
+			const started = real.filter((r) => r.start > last && r.start <= today);
+			if (started.length) {
+				return err(`${name} has a protocol row in effect from ${started[0].start}; a stop cannot end before it. Give end ${started[0].start} or later. Nothing changed.`);
 			}
+			const open = real.filter((r) => r.start <= last && (r.end == null || r.end > last)), later = real.filter((r) => r.start > last);
+			if (!open.length && !later.length) {
+				return json({ status: "already_stopped", name, last_day: real.map((r) => r.end).sort().pop() ?? null, message: `${name} is already stopped; nothing changed.` });
+			}
+			// Only planned rows: keep the first as a never-in-effect row, so the medication stays listed as stopped.
+			const keep = real.some((r) => r.start <= last) ? null : later[0];
+			const notes = a.notes !== undefined ? { notes: a.notes.trim() || null } : {};
 			await env.DB.batch([
-				...open.map((r) => upd(r, { end: last, ...(a.notes !== undefined ? { notes: a.notes.trim() || null } : {}) })),
-				...later.map((r) => env.DB.prepare("DELETE FROM med_protocol WHERE id = ?").bind(r.id)),
+				...open.map((r) => upd(r, { end: last, stopped: 1, ...notes })),
+				...later.filter((r) => r !== keep).map((r) => env.DB.prepare("DELETE FROM med_protocol WHERE id = ?").bind(r.id)),
+				...(keep ? [upd(keep, { end: addDays(keep.start, -1), stopped: 1, ...notes })] : []),
 			]);
-			return json({ status: "stopped", name, last_day: last, ended_rows: open.map((r) => ({ start: r.start, end: last })), cancelled_planned_rows: later.map(showRow) });
+			return json({ status: "stopped", name, last_day: keep ? null : last, ended_rows: open.map((r) => ({ start: r.start, end: last })), cancelled_planned_rows: later.map((r) => showRow(r)) });
 		}
 
 		const s0 = a.start ?? today;
@@ -175,14 +203,23 @@ export function registerMedTools(server: McpServer) {
 			const set: Row = { ...given, ...(a.end !== undefined ? { end: a.end } : {}) };
 			const changes = diff(r, set);
 			const before = rows.filter((x) => x !== r && x.start < r.start && (x.end == null || x.end >= r.start)).pop();
-			const stmts = [];
+			const stmts = [...pre];
 			if (changes.length) stmts.push(upd(r, Object.fromEntries(Object.entries(set).filter(([c]) => canon(c, r[c]) !== canon(c, set[c])))));
 			if (before) stmts.push(upd(before, { end: addDays(r.start, -1) }));
 			if (!stmts.length) return json({ status: "unchanged", name, row: showRow(r) });
 			await env.DB.batch(stmts);
 			const now = await env.DB.prepare("SELECT * FROM med_protocol WHERE id = ?").bind(r.id).first<Row>();
-			return json({ status: "updated", name, changes, ...(before ? { previous: { start: before.start, end: addDays(r.start, -1) } } : {}), row: showRow(now!) });
+			return json({ status: stoppedRow ? "restarted" : "updated", name, changes, ...(before ? { previous: { start: before.start, end: addDays(r.start, -1) } } : {}), row: showRow(now!) });
 		};
+		// A restart inside a stopped row (e.g. stopped with end today, restarted from today): reopen that row first.
+		const pre: D1PreparedStatement[] = [];
+		const stoppedRow = rows.find((r) => r.stopped && r.start <= s0 && r.end >= s0);
+		if (stoppedRow) {
+			const next = rows.find((r) => r.start > stoppedRow.start);
+			stoppedRow.end = a.end !== undefined ? a.end : next ? addDays(next.start, -1) : null;
+			stoppedRow.stopped = 0;
+			pre.push(upd(stoppedRow, { end: stoppedRow.end, stopped: 0 }));
+		}
 		const same = rows.find((r) => r.start === s0);
 		if (same) return edit(same);
 		const cur = inEffect(rows, s0);
@@ -197,9 +234,9 @@ export function registerMedTools(server: McpServer) {
 		const vals = { name, dose: pick("dose"), unit: pick("unit"), schedule: pick("schedule"), days: pick("days"), start: s0, end, notes: pick("notes") };
 		const ins = env.DB.prepare(`INSERT INTO med_protocol (name, dose, unit, schedule, days, start, "end", notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`)
 			.bind(...Object.values(vals));
-		const res = await env.DB.batch<Row>(cur ? [ins, upd(cur, { end: addDays(s0, -1) })] : [ins]);
+		const res = await env.DB.batch<Row>([...pre, ins, ...(cur ? [upd(cur, { end: addDays(s0, -1) })] : [])]);
 		return json({
-			status: cur ? "changed" : carry ? "restarted" : "created", name, row: showRow(res[0].results[0]),
+			status: stoppedRow || (!cur && carry) ? "restarted" : cur ? "changed" : "created", name, row: showRow(res[pre.length].results[0]),
 			...(cur ? { previous: { ...showRow(cur), end: addDays(s0, -1) }, changes: diff(cur, given).filter((c) => c.field !== "notes") } : {}),
 			...(!cur && carry ? { carried_from: { start: carry.start, end: carry.end } } : {}),
 			...(s0 > today ? { upcoming: true } : {}),
@@ -208,7 +245,8 @@ export function registerMedTools(server: McpServer) {
 
 	server.registerTool("log_medication", {
 		description: "Log a dose taken: name, dose (amount taken), unit, taken_at (local YYYY-MM-DDTHH:MM, default now, not in "
-			+ "the future), notes. Without dose, the dose and unit of the protocol row in effect that day are used; a dose "
+			+ "the future), notes. Without dose, the dose and unit of the protocol row in effect that day are used "
+			+ "(on a paused day: the last dose before the pause, with a warning that it is paused); a dose "
 			+ "without unit takes the protocol's unit. Replies: 'logged'; 'already_logged' (same entry_id stored already; nothing "
 			+ "written); 'possible_duplicate' (the same medication, dose and unit, taken within 2 hours of a dose logged in the "
 			+ "last 2 hours, without entry_id: NOT written; if it was a re-send it is already logged; if it was really taken "
@@ -236,8 +274,11 @@ export function registerMedTools(server: McpServer) {
 		const warnings: string[] = [];
 		if (rows.length) cols.name = rows[rows.length - 1].name;
 		else warnings.push(`'${cols.name}' is not in the protocol (get_med_protocol lists it); the dose is logged anyway. Add it with update_med_protocol to track adherence.`);
-		if (cols.dose === undefined && cur) { cols.dose = cur.dose; cols.unit ??= cur.unit; }
-		else if (cols.dose !== undefined && cols.unit === undefined && cur) cols.unit = cur.unit;
+		// On a paused day (dose 0) the defaults come from the last row before it with a dose.
+		const ref = cur?.dose === 0 ? rows.filter((r) => r.start < cur.start && r.dose > 0).pop() : cur;
+		if (cur?.dose === 0) warnings.push(`${cols.name} is paused (dose 0) on ${String(cols.taken_at).slice(0, 10)}; the dose is logged anyway. Resume it with update_med_protocol.`);
+		if (cols.dose === undefined && ref) { cols.dose = ref.dose; cols.unit ??= ref.unit; }
+		else if (cols.dose !== undefined && cols.unit === undefined && ref) cols.unit = ref.unit;
 		const out = await logOne({
 			kind: "med_log", k: medKind, cols, entryId: a.entry_id, force: a.force, timeGiven: a.taken_at !== undefined, unit: u, tool: "log_medication", windowMin: 120,
 			same: (r) => lc(r.name) === lc(cols.name) && (r.dose ?? null) === (cols.dose ?? null) && lc(r.unit) === lc(cols.unit),
@@ -251,7 +292,8 @@ export function registerMedTools(server: McpServer) {
 		description: "Doses taken between two local dates (oldest first, each with entry_id), plus adherence per day against the "
 			+ "protocol row in effect that day: due (intakes scheduled: times_per_day on a scheduled day; 0 on other weekdays, "
 			+ "off days of every_n_days and paused days), taken (doses logged that day), missed (due - taken, past days only; "
-			+ "today shows left instead). summary per medication: due, taken (up to due), missed, adherence_pct. "
+			+ "today shows left instead). summary per medication: due, taken (up to due), missed, left (today and later, not yet "
+			+ "taken), adherence_pct = taken / (taken + missed): doses still left today do not count against it. "
 			+ "Default: the last 7 days. name = only this medication.",
 		inputSchema: z.object({
 			start_date: day.optional().describe("YYYY-MM-DD, inclusive; default 6 days before end_date"),
@@ -267,12 +309,12 @@ export function registerMedTools(server: McpServer) {
 		const names = new Map<string, string>();
 		for (const [k, v] of protocol) names.set(k, v[v.length - 1].name);
 		for (const l of logs) if (!names.has(lc(l.name))) names.set(lc(l.name), l.name);
-		const sum = new Map<string, { name: string; due: number; taken: number; missed: number }>();
+		const sum = new Map<string, { name: string; due: number; taken: number; missed: number; left: number }>();
 		const days: unknown[] = [];
 		for (let d = r.start; d <= r.end; d = addDays(d, 1)) {
 			const meds: unknown[] = [];
 			for (const [k, nm] of names) {
-				const row = inEffect(protocol.get(k) ?? [], d), due = row ? dueOn(row, d) : 0;
+				const mine = protocol.get(k) ?? [], row = inEffect(mine, d), due = row ? dueOn(row, d, anchorOf(mine, row)) : 0;
 				const taken = logs.filter((l) => lc(l.name) === k && l.taken_at.slice(0, 10) === d).length;
 				if (!due && !taken) continue;
 				const past = d < today, missed = past ? Math.max(0, due - taken) : 0;
@@ -281,15 +323,15 @@ export function registerMedTools(server: McpServer) {
 					status: !due ? "not_scheduled" : taken >= due ? "taken" : past ? (taken ? "partly_missed" : "missed") : "open",
 					...(row ? { dose: row.dose, unit: row.unit } : {}),
 				});
-				const t = sum.get(k) ?? { name: nm, due: 0, taken: 0, missed: 0 };
-				t.due += due; t.taken += Math.min(taken, due); t.missed += missed;
+				const t = sum.get(k) ?? { name: nm, due: 0, taken: 0, missed: 0, left: 0 };
+				t.due += due; t.taken += Math.min(taken, due); t.missed += missed; if (!past) t.left += Math.max(0, due - taken);
 				sum.set(k, t);
 			}
 			days.push({ date: d, meds });
 		}
 		return json({
 			start_date: r.start, end_date: r.end, today,
-			summary: [...sum.values()].map((t) => ({ ...t, adherence_pct: t.due ? Math.round((100 * t.taken) / t.due) : null })),
+			summary: [...sum.values()].map((t) => ({ ...t, adherence_pct: t.taken + t.missed ? Math.round((100 * t.taken) / (t.taken + t.missed)) : null })),
 			days, count: Math.min(logs.length, 5000), doses: logs.slice(0, 5000).map((l) => medKind.show(l, "kg")),
 			...(logs.length > 5000 ? { truncated: true } : {}),
 		});

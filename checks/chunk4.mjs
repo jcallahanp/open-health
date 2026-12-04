@@ -174,4 +174,89 @@ await check("routine_duration", async () => {
 	return "create_routine/get_routines duration_s (plank 3 x 60 s)";
 });
 
+// Fixes after the chunk 4 checker (each failed on the old code).
+const addD = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+const today = (await call("get_med_log", {})).data.today;
+
+await check("med_restart_today", async () => {
+	await upd({ name: "Zinc", dose: 15, unit: "mg", start: addD(today, -5) });
+	const st = await upd({ name: "Zinc", stop: true, end: today });
+	want(st.data.status === "stopped" && st.data.last_day === today, "stop with last day today", st.data);
+	want(!medOf(await proto({ date: addD(today, 1) }), "Zinc"), "tomorrow: not in effect after the stop");
+	const rs = await upd({ name: "Zinc", start: today });
+	want(rs.data.status === "restarted" && rs.data.row.end === null && rs.data.row.dose === 15, "restart from today reopens it", rs.data);
+	want(medOf(await proto({ date: addD(today, 1) }), "Zinc")?.dose === 15, "tomorrow: in effect again");
+	return "stop end=today then restart from today -> restarted, in effect again";
+});
+
+await check("med_every_n_anchor", async () => {
+	await upd({ name: "Electrolyte", dose: 1, unit: "tab", every_n_days: 2, start: "2025-03-01" });
+	const ch = await upd({ name: "Electrolyte", dose: 2, start: "2025-03-04" });
+	want(ch.data.status === "changed", "dose change on a rest day", ch.data);
+	const g = (await call("get_med_log", { start_date: "2025-03-01", end_date: "2025-03-08", name: "electrolyte" })).data;
+	const due = g.days.filter((d) => d.meds.some((m) => m.due)).map((d) => d.date).join(" ");
+	want(due === "2025-03-01 2025-03-03 2025-03-05 2025-03-07", "every 2 days keeps the cycle across the dose change", due);
+	want(medOf(await proto({ date: "2025-03-05" }), "Electrolyte")?.due_on_date === 1, "03-05 due (cycle from 03-01)");
+	await upd({ name: "Electrolyte", stop: true, end: "2025-03-08" });
+	await upd({ name: "Electrolyte", start: "2025-03-12" });
+	const g2 = (await call("get_med_log", { start_date: "2025-03-12", end_date: "2025-03-15", name: "Electrolyte" })).data;
+	const due2 = g2.days.filter((d) => d.meds.some((m) => m.due)).map((d) => d.date).join(" ");
+	want(due2 === "2025-03-12 2025-03-14", "a restart after a stop starts a new cycle", due2);
+	return `due ${due}; after restart ${due2}`;
+});
+
+await check("med_stop_visible", async () => {
+	await upd({ name: "Probiotic", dose: 1, unit: "cap" });
+	const st = await upd({ name: "Probiotic", stop: true });
+	want(st.data.status === "stopped" && st.data.last_day === today, "stop on the day it started: last day today", st.data);
+	const p = await proto({ name: "Probiotic", date: addD(today, 1) });
+	want(p.status !== "not_found" && p.stopped?.some((s) => s.name === "Probiotic" && s.last_day === today), "tomorrow: still listed as stopped", p);
+	await upd({ name: "Iron", dose: 18, unit: "mg", start: addD(today, 10) });
+	const si = await upd({ name: "Iron", stop: true });
+	want(si.data.status === "stopped", "planned-only stop", si.data);
+	const all = await proto({});
+	want(all.stopped?.some((s) => s.name === "Iron") && !all.upcoming.some((u) => u.name === "Iron"), "planned-only stop: listed as stopped, not upcoming", all);
+	const again = await upd({ name: "Iron", stop: true });
+	want(again.data.status === "already_stopped", "stop again already_stopped", again.data);
+	return "stop on start day keeps a row ending today; stopped plan stays listed as stopped";
+});
+
+await check("med_backdated_stop", async () => {
+	await upd({ name: "Biotin", dose: 10, unit: "mcg", start: "2025-03-01" });
+	await upd({ name: "Biotin", dose: 20, start: "2025-03-10" });
+	const st = await upd({ name: "Biotin", stop: true, end: "2025-03-05" });
+	want(st.isError && /2025-03-10/.test(st.text), "stop before a row that already started refused", st.data);
+	const hist = (await proto({ name: "Biotin", history: true })).rows;
+	want(hist.length === 2 && hist[1].dose === 20 && hist[1].start === "2025-03-10", "the 03-10 row is kept", hist);
+	return "backdated stop does not delete a row that was in force";
+});
+
+await check("med_paused_log", async () => {
+	const l = await call("log_medication", { name: "Magnesium", taken_at: "2025-03-21T08:00" });
+	want(l.data.status === "logged" && l.data.warnings?.some((w) => /paused/.test(w)) && l.data.rows[0].dose === 400, "paused day: logged with last dose 400 and a paused warning", l.data);
+	return "log on a paused day -> logged + warning";
+});
+
+await check("med_adherence_today", async () => {
+	await upd({ name: "Omega", dose: 1, unit: "cap", times_per_day: 2, start: addD(today, -2) });
+	for (const d of [addD(today, -2), addD(today, -1)]) for (const t of ["T08:00", "T20:00"]) await call("log_medication", { name: "Omega", taken_at: d + t });
+	const s = (await call("get_med_log", { start_date: addD(today, -2), end_date: today, name: "Omega" })).data.summary[0];
+	want(s.adherence_pct === 100 && s.left === 2 && s.missed === 0, "doses left today do not lower adherence", s);
+	return `due ${s.due}, taken ${s.taken}, left ${s.left}, ${s.adherence_pct}%`;
+});
+
+await check("bloodwork_fixes", async () => {
+	const p = await call("log_bloodwork", { date: "2025-05-01", results: [{ marker: "Platelets", value_text: "1,234,567", unit: "/uL" }] });
+	want(p.data.rows?.[0]?.value === 1234567, "'1,234,567' parses to 1234567", p.data);
+	const l = await call("log_bloodwork", { date: "2025-06-01", results: [{ marker: "ldl", value: 95, unit: "mg/dL", ref_high: 100 }] });
+	want(l.data.status === "logged" && l.data.rows[0].marker === "LDL", "'ldl' stored with the first-seen spelling LDL", l.data);
+	const re = await call("log_bloodwork", { date: "2025-06-01", results: [{ marker: "LDL", value: 95, unit: "mg/dL", ref_high: 100 }] });
+	want(re.data.status === "already_logged", "re-send in another case is already_logged", re.data);
+	const t = (await call("get_bloodwork", { marker: "Ldl" })).data;
+	want(t.trend?.length === 2 && t.trend[1].value === 95, "trend across spellings", t.trend);
+	const lat = (await call("get_bloodwork", {})).data.latest.filter((r) => r.marker.toLowerCase() === "ldl");
+	want(lat.length === 1 && lat[0].marker === "LDL" && lat[0].value === 95, "one latest LDL, first-seen spelling", lat);
+	return "thousands separators; case-insensitive markers with first-seen spelling (dedupe, trend, latest)";
+});
+
 process.exit(failedAny());

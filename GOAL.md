@@ -61,6 +61,9 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
 
 - 2026-12-04 (chunk 3): update_entry/delete_entry take optional `exercise` and `set_no` for kind `workout`
   (one entry = many sets), so a single set can be fixed or removed. docs/DESIGN.md updated.
+- 2026-12-04 (chunk 3 fix): workout duplicate guard only for calls with 2+ sets; a single-set call is
+  always the next set (set-by-set logging). set_no computed in the insert (race-safe); update_entry
+  renumbers sets moved to another date or exercise. docs/DESIGN.md updated.
 
 ## Open questions
 

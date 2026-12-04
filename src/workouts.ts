@@ -184,12 +184,13 @@ export function registerWorkoutTools(server: McpServer) {
 			+ "Each set: set_type (warmup | normal (default) | failure | dropset), weight in `unit` ('kg' or 'lb', default from "
 			+ "settings; leave out for bodyweight), reps, rpe, or duration_s (planks, cardio) and distance_m (runs, rows: 5 km = "
 			+ "5000). Each set needs reps, duration_s or distance_m. date = the local day (YYYY-MM-DD, default today, not in the "
-			+ "future). Set numbers (set_no) count per exercise per day and continue across calls, so logging set by set is fine. "
-			+ "routine = the routine name if the user follows one (optional). All sets of a call share one entry_id. "
-			+ "Replies: 'logged' (written; rows with set_no); 'already_logged' (this entry_id is stored already: nothing written; "
-			+ "differences lists sets that differ); 'possible_duplicate' (the same sets were logged for that day in the last 2 hours "
-			+ "without entry_id: NOT written. If it was a re-send, say it is already logged; if the user really did them again, "
-			+ "e.g. another identical set when logging set by set, call again with force=true). Fix a set with update_entry, "
+			+ "future). Set numbers (set_no) count per exercise per day and continue across calls. Logging set by set is fine: "
+			+ "a call with ONE set is always written as the next set, even if it is identical to the last one (3 x 10 at 60 kg "
+			+ "sent one set per call = sets 1, 2, 3). routine = the routine name if the user follows one (optional). All sets of "
+			+ "a call share one entry_id. Replies: 'logged' (written; rows with set_no); 'already_logged' (this entry_id is stored "
+			+ "already: nothing written; differences lists sets that differ); 'possible_duplicate' (only for calls with 2 or more "
+			+ "sets: the same sets were logged for that day in the last 2 hours without entry_id: NOT written. If it was a re-send, "
+			+ "say it is already logged; if the user really did them all again, call again with force=true). Fix a set with update_entry, "
 			+ "remove sets with delete_entry (kind 'workout', entry_id, exercise, set_no).",
 		inputSchema: z.object({
 			date: day.optional().describe("Local day the workout was done, YYYY-MM-DD; default today"),
@@ -250,30 +251,30 @@ export function registerWorkoutTools(server: McpServer) {
 			env.DB.prepare("SELECT * FROM workout_sets WHERE date = ? ORDER BY id").bind(d.ok),
 			env.DB.prepare("SELECT name FROM routines WHERE lower(name) = lower(?)").bind(routine ?? ""),
 		]);
-		if (!a.entry_id && !a.force) {
+		// A single set is always the next set (set-by-set logging); only a re-sent multi-set call is a likely duplicate.
+		if (!a.entry_id && !a.force && sets.length > 1) {
 			const since = utcAgo(DUP_MS), recent = new Map<string, Record<string, any>[]>();
 			for (const r of dayRows.results) if (r.created_at >= since) recent.set(r.entry_id, [...(recent.get(r.entry_id) ?? []), r]);
 			for (const [eid, rows] of recent) {
 				if (!sameMultiset(rows.map(sig), mine)) continue;
 				return json({
 					status: "possible_duplicate", written: false, entry_id: eid,
-					message: `NOT WRITTEN: the same ${rows.length === 1 ? "set was" : `${rows.length} sets were`} logged for ${d.ok} less than 2 hours ago (entry_id '${eid}').`,
-					what_to_do: "Do not say it is logged now. If this was a re-send, it is already logged. If the user really did these sets again (e.g. another identical set), call log_workout again with the same arguments plus force=true.",
+					message: `NOT WRITTEN: the same ${rows.length} sets were logged for ${d.ok} less than 2 hours ago (entry_id '${eid}').`,
+					what_to_do: "Do not say it is logged now. If this was a re-send, it is already logged. If the user really did all these sets again, call log_workout again with the same arguments plus force=true.",
 					rows: show(rows),
 				});
 			}
 		}
-		// set_no continues per exercise for the day.
-		const last = new Map<string, number>();
-		for (const r of dayRows.results) last.set(lc(r.exercise), Math.max(last.get(lc(r.exercise)) ?? 0, r.set_no ?? 0));
-		for (const x of sets) { const k = lc(x.exercise); last.set(k, (last.get(k) ?? 0) + 1); x.set_no = last.get(k); }
 		const id = a.entry_id ?? crypto.randomUUID(), now = utcAgo(0);
 		const cols = ["entry_id", "date", "routine", "exercise", "set_no", ...SET_COLS, "notes", "created_at"];
 		// One transaction. The first insert skips an entry_id that exists (a concurrent retry); each later insert runs only
 		// when the one before it wrote its row (changes() = 1), so an entry is written whole or not at all.
+		// set_no is computed inside each insert (next number per exercise for the day), so concurrent calls never share one.
+		const val = (c: string) => (c === "set_no" ? "COALESCE((SELECT MAX(set_no) FROM workout_sets WHERE date = ? AND lower(exercise) = lower(?)), 0) + 1" : "?");
+		const arg = (c: string, x: Record<string, any>) => (c === "set_no" ? [x.date, x.exercise] : [c === "entry_id" ? id : c === "created_at" ? now : x[c] ?? null]);
 		const stmts = sets.map((x, i) => env.DB.prepare(
-			`INSERT INTO workout_sets (${cols.join(", ")}) SELECT ${cols.map(() => "?").join(", ")} WHERE ${i === 0 ? "NOT EXISTS (SELECT 1 FROM workout_sets WHERE entry_id = ?)" : "changes() = 1"} RETURNING *`,
-		).bind(...cols.map((c) => (c === "entry_id" ? id : c === "created_at" ? now : x[c] ?? null)), ...(i === 0 ? [id] : [])));
+			`INSERT INTO workout_sets (${cols.join(", ")}) SELECT ${cols.map(val).join(", ")} WHERE ${i === 0 ? "NOT EXISTS (SELECT 1 FROM workout_sets WHERE entry_id = ?)" : "changes() = 1"} RETURNING *`,
+		).bind(...cols.flatMap((c) => arg(c, x)), ...(i === 0 ? [id] : [])));
 		const res = await env.DB.batch<Record<string, any>>(stmts);
 		const rows = res.flatMap((r) => r.results);
 		if (!rows.length) return already(id, await stored(id));

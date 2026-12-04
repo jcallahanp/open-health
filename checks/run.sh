@@ -171,7 +171,9 @@ check_session() {
   ck=$(curl -s -o /dev/null -D - -X POST "$BASE/signin" -H "Origin: $BASE" --data-urlencode "passphrase=$PASSPHRASE" \
     | sed -n 's/^set-cookie: *\(__Host-oh_session=[^;]*\).*/\1/Ip' | tr -d '\r')
   home=$(curl -s -H "Cookie: $ck" "$BASE/")
-  bad=$(curl -s -o /dev/null -w '%{http_code}' -H "Cookie: ${ck%?}x" "$BASE/")
+  # Tamper a middle character (the last base64url one may carry only padding bits) with one that surely differs.
+  local i=$(( ${#ck} - 10 )) c; c=${ck:$i:1}; [ "$c" = A ] && c=B || c=A
+  bad=$(curl -s -o /dev/null -w '%{http_code}' -H "Cookie: ${ck:0:$i}$c${ck:$((i+1))}" "$BASE/")
   if [[ "$r" == "302 "*"/signin" ]] && [ "$w" = 403 ] && [ -n "$ck" ] && echo "$home" | grep -q "Signed in" && [ "$bad" = 302 ]; then
     pass session "/ signed out -> /signin; wrong passphrase 403; right -> __Host-oh_session; / with it says Signed in; tampered cookie -> 302"
   else

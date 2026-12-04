@@ -45,7 +45,8 @@ export function registerEntryTools(server: McpServer) {
 			+ "that may be empty. Values are checked like the log tools check them (bounds, local time format, not in the future); "
 			+ "if any change is refused, nothing changes. Weights in changes are in `unit` (default from settings). "
 			+ `Fields per kind: ${fieldList()}. A workout entry holds many sets: date and routine change the whole entry; `
-			+ "exercise renames (give exercise = the current name when the entry has several exercises); set fields (weight, reps, "
+			+ "exercise renames (give exercise = the current name when the entry has several exercises); sets moved to another date "
+			+ "or exercise get the next set numbers there (reply lists renumbered); set fields (weight, reps, "
 			+ "rpe, set_type, duration_s, distance_m, notes) need exercise + set_no to pick the one set (see get_workouts). "
 			+ "Never adds rows (use the log_* tools) and never changes entry_id.",
 		inputSchema: z.object({
@@ -90,14 +91,27 @@ export function registerEntryTools(server: McpServer) {
 		const cols = Object.keys(set);
 		const changed = rows.flatMap((r) => cols.filter((c) => r[c] !== set[c]).map((c) => ({ id: r.id, field: c, from: r[c], to: set[c] })));
 		if (!changed.length) return json({ status: "unchanged", kind, entry_id, rows: rows.map((r) => k.show(r, u)) });
-		const ids = rows.map((r) => r.id as number);
-		const { results } = await env.DB.prepare(`UPDATE ${k.table} SET ${cols.map((c) => `${c} = ?`).join(", ")} WHERE entry_id = ? AND id IN (${ids.map(() => "?").join(", ")}) RETURNING *`)
-			.bind(...cols.map((c) => set[c]), entry_id, ...ids).all<Record<string, any>>();
-		results.sort((a, b) => a.id - b.id);
+		const ids = rows.map((r) => r.id as number), inIds = ids.map(() => "?").join(", ");
+		// Workout sets that move to another day or exercise get the next set numbers there (in their old order), so
+		// set_no stays unique per day + exercise. All in one transaction.
+		const key = (r: Record<string, any>) => `${r.date}|${lc(r.exercise)}`;
+		const moved = k.multiRow ? rows.filter((r) => key(r) !== key({ ...r, ...set })).sort((a, b) => (a.set_no ?? 0) - (b.set_no ?? 0) || a.id - b.id) : [];
+		const stmts = [env.DB.prepare(`UPDATE ${k.table} SET ${cols.map((c) => `${c} = ?`).join(", ")} WHERE entry_id = ? AND id IN (${inIds})`).bind(...cols.map((c) => set[c]), entry_id, ...ids)];
+		if (moved.length) {
+			stmts.push(env.DB.prepare(`UPDATE ${k.table} SET set_no = NULL WHERE id IN (${moved.map(() => "?").join(", ")})`).bind(...moved.map((r) => r.id)));
+			for (const r of moved) {
+				stmts.push(env.DB.prepare(`UPDATE ${k.table} SET set_no = COALESCE((SELECT MAX(w.set_no) FROM ${k.table} w WHERE w.date = ${k.table}.date AND lower(w.exercise) = lower(${k.table}.exercise)), 0) + 1 WHERE id = ?`).bind(r.id));
+			}
+		}
+		stmts.push(env.DB.prepare(`SELECT * FROM ${k.table} WHERE entry_id = ? AND id IN (${inIds}) ORDER BY id`).bind(entry_id, ...ids));
+		const res = await env.DB.batch<Record<string, any>>(stmts);
+		const results = res[res.length - 1].results;
+		const renumbered = moved.flatMap((r) => { const n = results.find((x) => x.id === r.id); return n && n.set_no !== r.set_no ? [{ exercise: n.exercise, date: n.date, from_set_no: r.set_no, to_set_no: n.set_no }] : []; });
 		const warnings = results.flatMap((r) => k.warn?.(r) ?? []);
 		return json({
 			status: "updated", kind, entry_id, rows_changed: new Set(changed.map((c) => c.id)).size,
 			changes: changed.map(({ field, from, to }) => ({ field, from: typeof from === "number" ? round(from, 2) : from, to })),
+			...(renumbered.length ? { renumbered } : {}),
 			rows: results.map((r) => k.show(r, u)), ...(warnings.length ? { warnings } : {}),
 		});
 	});

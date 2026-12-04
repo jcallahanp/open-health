@@ -173,12 +173,19 @@ await check("duplicate", async () => {
 	const del = await call("delete_entry", { kind: "workout", entry_id: f.data.entry_id });
 	want(del.data.status === "deleted" && del.data.rows_deleted === 14, "delete the forced copy (14 rows)", del.data);
 	const one = { date: D2, exercises: [{ exercise: "Pull-up", sets: [{ reps: 10 }] }] };
-	const p1 = await call("log_workout", one), p2 = await call("log_workout", one), p3 = await call("log_workout", { ...one, force: true });
-	want(p1.data.status === "logged" && p2.data.status === "possible_duplicate" && p3.data.status === "logged" && p3.data.rows[0].set_no === 2, "set by set: identical next set -> possible_duplicate, force -> set 2", [p1.data.status, p2.data.status, p3.data.rows]);
+	const p = [await call("log_workout", one), await call("log_workout", one), await call("log_workout", one)];
+	want(p.every((x) => x.data.status === "logged") && p.map((x) => x.data.rows[0].set_no).join() === "1,2,3", "set by set: three identical single-set calls -> sets 1,2,3, no force", p.map((x) => x.data));
 	const other = await call("log_workout", { date: D2, exercises: [{ exercise: "Pull-up", sets: [{ reps: 8 }] }] });
-	want(other.data.status === "logged" && other.data.rows[0].set_no === 3, "a different set logs straight away as set 3", other.data);
-	for (const e of [p1, p3, other]) await call("delete_entry", { kind: "workout", entry_id: e.data.entry_id });
-	return "re-send -> possible_duplicate (nothing written); force writes; set-by-set identical set needs force; different set logs";
+	want(other.data.status === "logged" && other.data.rows[0].set_no === 4, "a different set logs as set 4", other.data);
+	const two = { date: D2, exercises: [{ exercise: "Chin-up", sets: [{ reps: 8 }, { reps: 8 }] }] };
+	const t1 = await call("log_workout", two), t2 = await call("log_workout", two);
+	want(t1.data.status === "logged" && t2.data.status === "possible_duplicate" && t2.data.written === false && t2.data.entry_id === t1.data.entry_id, "re-sent identical 2-set call -> possible_duplicate", t2.data);
+	const conc = await Promise.all([call("log_workout", { date: D2, exercises: [{ exercise: "Dip", sets: [{ reps: 12 }] }] }), call("log_workout", { date: D2, exercises: [{ exercise: "Dip", sets: [{ reps: 12 }] }] })]);
+	const cn = conc.map((x) => x.data.rows?.[0]?.set_no).sort().join();
+	want(conc.every((x) => x.data.status === "logged") && cn === "1,2", "two concurrent single-set calls -> distinct set_no 1,2", conc.map((x) => x.data));
+	for (const e of [...p, other, t1, ...conc]) await call("delete_entry", { kind: "workout", entry_id: e.data.entry_id });
+	want((await day(D2)).sets === 4, "day 2 back to 4 sets");
+	return "multi-set re-send -> possible_duplicate (nothing written); force writes; 3 identical single sets -> 1,2,3; concurrent singles -> distinct set_no";
 });
 
 await check("update_entry", async () => {
@@ -196,6 +203,14 @@ await check("update_entry", async () => {
 	want(rt.data.status === "updated" && rt.data.rows_changed === 4 && rt.data.rows.every((r) => r.date === "2025-04-09" && r.routine === "Lower B"), "routine + date for the whole entry", rt.data);
 	const back = await call("update_entry", { kind: "workout", entry_id: "chk-wo-2", changes: { date: D2 } });
 	want(back.data.status === "updated", "date back", back.data);
+	const x = await call("log_workout", { date: "2025-04-09", entry_id: "chk-wo-move", exercises: [{ exercise: "Back Squat", sets: [{ weight: 100, reps: 5 }, { weight: 100, reps: 5 }] }] });
+	want(x.data.rows.map((r) => r.set_no).join() === "1,2", "squat sets 1,2 on 04-09", x.data);
+	const mv = await call("update_entry", { kind: "workout", entry_id: "chk-wo-move", changes: { date: D2 } });
+	const sqD2 = exOf(await day(D2), "Back Squat").sets.map((s) => s.set_no).join();
+	want(mv.data.status === "updated" && mv.data.rows.map((r) => r.set_no).join() === "4,5" && mv.data.renumbered?.length === 2 && sqD2 === "1,2,3,4,5", "date move onto a day with 3 squat sets renumbers to 4,5", [mv.data, sqD2]);
+	const rn = await call("update_entry", { kind: "workout", entry_id: "chk-wo-move", exercise: "Back Squat", changes: { exercise: "Front Squat" } });
+	want(rn.data.rows.map((r) => r.set_no).join() === "1,2", "rename to a new exercise renumbers to 1,2", rn.data);
+	await call("delete_entry", { kind: "workout", entry_id: "chk-wo-move" });
 	const clr = await call("update_entry", { kind: "workout", entry_id: ids.s1, exercise: "Plank", set_no: 1, changes: { duration_s: null } });
 	want(clr.isError && /needs reps, duration_s or distance_m/.test(clr.data.message), "clearing the plank's only measure refused", clr.data);
 	const rpe = await call("update_entry", { kind: "workout", entry_id: ids.s1, exercise: "Plank", set_no: 1, changes: { rpe: 11 } });
@@ -206,7 +221,7 @@ await check("update_entry", async () => {
 	want(none.isError && none.data.status === "not_found", "unknown set -> not_found", none.data);
 	const mealSel = await call("update_entry", { kind: "meal", entry_id: ids.s1, exercise: "x", changes: { kcal: 1 } });
 	want(mealSel.isError, "kind meal never touches a workout entry", mealSel.data);
-	return "one set by exercise+set_no; set field on many sets refused; rename one exercise; date/routine for whole entry; bounds and row check";
+	return "one set by exercise+set_no; set field on many sets refused; rename one exercise; date/routine for whole entry; date move/rename renumber; bounds and row check";
 });
 
 await check("delete_entry", async () => {

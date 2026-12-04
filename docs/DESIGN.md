@@ -81,9 +81,13 @@ All tools read/write D1 only. Weights accept `unit` (`kg`|`lb`), default from se
 - Bloodwork: `log_bloodwork` (many markers per call), `get_bloodwork`
 - Corrections: `update_entry`, `delete_entry` (by kind + entry_id). A workout entry holds many sets:
   `exercise` (+ `set_no`) narrows it to some sets; set fields (weight, reps, rpe, ...) change one set only.
+  Sets moved to another date or renamed to another exercise get the next set numbers there.
 
 Duplicate guard: same meal/medication/workout/body reading content within 2 h without `entry_id` returns
-`possible_duplicate` (nothing written) unless `force: true`.
+`possible_duplicate` (nothing written) unless `force: true`. Workouts: only calls with 2+ sets are
+checked; a single-set call is always the next set (set-by-set logging, e.g. 3 x 10 sent one set at a
+time = sets 1, 2, 3). `set_no` counts per day + exercise and is computed inside the insert, so
+concurrent calls never share a number.
 
 ## Wearable ingest
 

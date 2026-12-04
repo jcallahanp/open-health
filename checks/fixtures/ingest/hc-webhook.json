@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-11-21T08:00:00.123Z",
+  "app_version": "0.0.0-fixture",
+  "timezone": "UTC",
+  "steps": [
+    { "count": 3200, "start_time": "2026-11-20T15:00:00Z", "end_time": "2026-11-20T18:00:00Z", "metadata": { "data_origin": "com.example.fakefit", "recording_method": "automatically_recorded", "id": "fake-steps-1", "last_modified_time": "2026-11-20T18:01:00Z" } },
+    { "count": 4100, "start_time": "2026-11-20T20:00:00Z", "end_time": "2026-11-20T23:00:00Z", "metadata": { "data_origin": "com.example.fakefit", "recording_method": "automatically_recorded", "id": "fake-steps-2", "last_modified_time": "2026-11-20T23:01:00Z" } },
+    { "count": 500, "start_time": "2026-11-21T07:30:00Z", "end_time": "2026-11-21T07:55:00Z", "metadata": { "data_origin": "com.example.fakefit", "recording_method": "automatically_recorded", "id": "fake-steps-3", "last_modified_time": "2026-11-21T07:56:00Z" } }
+  ],
+  "active_calories": [
+    { "calories": 210.5, "start_time": "2026-11-20T15:00:00Z", "end_time": "2026-11-20T18:00:00Z", "metadata": { "data_origin": "com.example.fakefit", "recording_method": "automatically_recorded", "id": "fake-kcal-1" } },
+    { "calories": 180.0, "start_time": "2026-11-20T20:00:00Z", "end_time": "2026-11-20T23:00:00Z", "metadata": { "data_origin": "com.example.fakefit", "recording_method": "automatically_recorded", "id": "fake-kcal-2" } }
+  ],
+  "resting_heart_rate": [
+    { "bpm": 56, "time": "2026-11-20T14:00:00Z", "metadata": { "data_origin": "com.example.fakefit", "recording_method": "automatically_recorded", "id": "fake-rhr-1" } }
+  ],
+  "heart_rate_variability": [
+    { "time": "2026-11-20T13:00:00Z", "avg": 40, "min": 30, "max": 52, "rmssd_millis": 40, "metadata": { "data_origin": "com.example.fakefit", "recording_method": "automatically_recorded", "id": "fake-hrv-1" } },
+    { "time": "2026-11-20T13:05:00Z", "avg": 50, "min": 41, "max": 60, "rmssd_millis": 50, "metadata": { "data_origin": "com.example.fakefit", "recording_method": "automatically_recorded", "id": "fake-hrv-2" } }
+  ],
+  "vo2_max": [
+    { "ml_per_kg_per_min": 46.3, "time": "2026-11-20T18:30:00Z", "metadata": { "data_origin": "com.example.fakefit", "recording_method": "automatically_recorded", "id": "fake-vo2-1" } }
+  ],
+  "weight": [
+    { "kilograms": 82.4, "time": "2026-11-20T15:10:00Z", "metadata": { "data_origin": "com.example.fakescale", "recording_method": "automatically_recorded", "id": "fake-weight-1" } }
+  ],
+  "body_fat": [
+    { "percentage": 17.9, "time": "2026-11-20T15:10:00Z", "metadata": { "data_origin": "com.example.fakescale", "recording_method": "automatically_recorded", "id": "fake-fat-1" } }
+  ],
+  "blood_pressure": [
+    { "systolic": 118, "diastolic": 76, "time": "2026-11-20T16:00:00Z", "metadata": { "data_origin": "com.example.fakecuff", "recording_method": "manual_entry", "id": "fake-bp-1" } }
+  ],
+  "sleep": [
+    {
+      "session_end_time": "2026-11-20T14:30:00Z",
+      "duration_seconds": 27000,
+      "stages": [
+        { "stage": "4", "start_time": "2026-11-20T07:00:00Z", "end_time": "2026-11-20T09:00:00Z", "duration_seconds": 7200 },
+        { "stage": "5", "start_time": "2026-11-20T09:00:00Z", "end_time": "2026-11-20T10:30:00Z", "duration_seconds": 5400 },
+        { "stage": "6", "start_time": "2026-11-20T10:30:00Z", "end_time": "2026-11-20T12:00:00Z", "duration_seconds": 5400 },
+        { "stage": "1", "start_time": "2026-11-20T12:00:00Z", "end_time": "2026-11-20T12:30:00Z", "duration_seconds": 1800 },
+        { "stage": "4", "start_time": "2026-11-20T12:30:00Z", "end_time": "2026-11-20T14:30:00Z", "duration_seconds": 7200 }
+      ],
+      "metadata": { "data_origin": "com.example.fakefit", "recording_method": "automatically_recorded", "id": "fake-sleep-1" }
+    },
+    {
+      "session_end_time": "2026-11-20T23:00:00Z",
+      "duration_seconds": 1800,
+      "stages": [],
+      "metadata": { "data_origin": "com.example.fakefit", "recording_method": "manual_entry", "id": "fake-nap-1" }
+    }
+  ],
+  "heart_rate": [
+    { "time": "2026-11-20T15:00:00Z", "avg": 71, "min": 64, "max": 80, "bpm": 71 },
+    { "time": "2026-11-20T15:01:00Z", "avg": 73, "min": 66, "max": 82, "bpm": 73 }
+  ],
+  "exercise": [
+    { "type": "56", "start_time": "2026-11-20T23:30:00Z", "end_time": "2026-11-21T00:10:00Z", "duration_seconds": 2400 }
+  ],
+  "deleted": [
+    { "type": "steps", "id": "fake-steps-0" }
+  ]
+}

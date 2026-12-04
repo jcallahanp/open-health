@@ -6,6 +6,8 @@ import { dashboard } from "./dashboard";
 import { exportData, settingsPage } from "./settings";
 import { defaultHandler, isDemo, isLocal, isOwner, localBypass, signin, signout } from "./auth";
 import { DEMO_DEFAULTS, demoSeed, localNow } from "./demo-seed.js";
+import { INGEST_ROUTES, ingest } from "./ingest";
+import { FAVICON_SVG } from "./layout";
 import { registerTools } from "./tools";
 
 const VERSION = "0.1.0";
@@ -50,6 +52,11 @@ export default {
 		if (path === "/healthz") return Response.json({ ok: true, version: VERSION, demo: isDemo(env) });
 		if (path === "/signin") return signin(request, env);
 		if (path === "/signout") return signout(request);
+		if (path === "/favicon.ico" || path === "/favicon.svg") {
+			return new Response(FAVICON_SVG, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" } });
+		}
+		// Wearable push: its own token (settings), not the owner session (src/ingest.ts).
+		if (path in INGEST_ROUTES) return ingest(request, env, INGEST_ROUTES[path]);
 
 		// Demo mode skips all auth; LOCAL_NO_AUTH=1 skips it for localhost requests only.
 		if (path === "/mcp" && (isDemo(env) || localBypass(env, url))) return mcpHandler(request, env, ctx);

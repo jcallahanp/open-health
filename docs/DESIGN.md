@@ -79,7 +79,8 @@ with the same `entry_id` returns the existing rows and writes nothing).
 - `bloodwork(id, entry_id, date, marker, value, value_text, unit, ref_low, ref_high, lab, grp, created_at)` (created_at
   added in migration 0003). One lab report = one entry_id over one row per marker; value_text as printed (`<5`), value
   its number.
-- `ingest_log(id, received_at, source, records, error)`
+- `ingest_log(id, received_at, source, records, error, ignored)` (ignored added in migration 0005)
+- `ingest_samples(source, kind, key, date, value)` (migration 0005): wearable records behind the daily sums/averages; see Wearable ingest.
 
 ## MCP tools (v1)
 
@@ -116,16 +117,63 @@ checked; a single-set call is always the next set (set-by-set logging, e.g. 3 x 
 time = sets 1, 2, 3). `set_no` counts per day + exercise and is computed inside the insert, so
 concurrent calls never share a number.
 
-## Wearable ingest
+## Wearable ingest (chunk 8, src/ingest.ts)
 
-- Apple Health: Health Auto Export "REST API" automation JSON (`data.metrics[]` with `name`,
-  `units`, `data[]`; also `data.workouts[]`). Map step_count, active_energy, resting_heart_rate,
-  heart_rate_variability, sleep_analysis, weight_body_mass, body_fat_percentage, blood_pressure,
-  vo2_max into `daily_metrics` / `body_readings`. Units converted. Unknown metrics ignored, counted.
-- Health Connect: the JSON posted by `mcnaveen/health-connect-webhook` (verify its format from
-  the repo source). Same mapping.
-- Upsert by date (daily) or by source timestamp (readings); idempotent on resend. Body ≤ 5 MB.
-- Fixtures under `checks/fixtures/` written from the published formats (no real data).
+`POST /ingest/apple-health` and `POST /ingest/health-connect`.
+
+- Auth: the ingest token as `Authorization: Bearer <token>` (preferred); `?token=` only for apps without a header field
+  (URLs end up in logs). SHA-256 of the given token compared with `settings.ingest_token_hash` in constant time; missing,
+  wrong or rotated-away token 401. Failed attempts per IP: KV counter (written only on a failure), 30 per 10 min, then 429.
+  Demo mode: 403 (read-only demo). Not POST: 405. Body > 5 MB: 413. Not JSON / not an object (HAE: no `data`): 400.
+- Every request past the token check gets one `ingest_log` row (received_at UTC, source, records, ignored, error).
+- Local dates and times in `settings.timezone`. Times converted from the payload's offset. Exception: HAE entries at
+  exactly 00:00:00 are day (or hour) buckets HAE grouped on the phone's calendar and keep their written date.
+- Daily values (`daily_metrics`): steps and active kcal are sums, resting HR, HRV and VO2 max averages over the day's vendor
+  records. Both apps send only what is new since their last sync, so each vendor record is kept in `ingest_samples`
+  (migration 0005; key = HC `metadata.id`, else the record's start/time; HAE: date + source) and the touched days are
+  rebuilt from all their records. A resend replaces its own rows: idempotent. An edited HC record (same id) replaces the
+  old one. Only the columns the payload carries are written (`COALESCE`), so a hand-typed value is replaced only by a
+  vendor value that is present. `daily_metrics.source` = last writer.
+- Sleep: one night per date (the local wake date): sleep_h = deep + rem + light (+ unstaged asleep), awake_h, bed/wake
+  time. It replaces the stored night when it is the same night (same bed time) or longer, so a nap never overwrites it.
+- Body readings: weight (lb -> kg; kg; g), body fat %, BP as `body_readings` with source `apple_health` | `health_connect`,
+  one row per source and local minute (entry_id `ingest:<source>:<measured_at>`, partial unique index), so weight + body
+  fat at the same minute are one row and a resend updates instead of adding. The day's latest reading also sets
+  `daily_metrics.weight_kg` / `body_fat_pct`.
+- Out-of-range or incomplete records (BP without diastolic, no qty, bad time) are skipped; unknown metrics/types counted and
+  ignored (reply `ignored.unknown`). Not used in v1: heart rate series, workouts / exercise, distance, nutrition, HC `deleted`.
+- Writes: one atomic `db.batch` (counts as one D1 query); lists bound as one JSON parameter each and expanded with
+  `json_each` (D1: 100 bound params per statement), at most 2,000 rows per statement. Unit conversions: kJ / 4.184 = kcal,
+  lb x 0.45359237 = kg, sleep `min` / 60 = h.
+- The dashboard's "Latest data" lists the last successful push per source (ingest_log) and the newest daily row / reading.
+
+Formats (verified 2026-12-04; fixtures in `checks/fixtures/ingest/` are fake values in these shapes):
+
+- Apple Health, Health Auto Export "REST API" automation, JSON. Sources: HAE help center
+  <https://help.healthyapps.dev/en/health-auto-export/export-format> (+ `/health-metrics`, `/workouts`,
+  `/automations/rest-api`; the GitHub wiki page "API Export - JSON Format" now points there), and the vendor's own
+  receiver <https://github.com/HealthyApps/health-auto-export-server> (`server/src/models/MetricName.ts`, `Metric.ts`,
+  commit d0f3a78). Verified: `{"data": {"metrics": [{"name", "units", "data": [{"date", "qty", "source"}]}],
+  "workouts": [...]}}`, dates `yyyy-MM-dd HH:mm:ss Z` (`2024-02-06 14:30:00 -0800`); names `step_count` (count),
+  `active_energy` (kcal; kJ when the phone uses kilojoules), `resting_heart_rate`, `heart_rate_variability`,
+  `weight_body_mass`, `body_fat_percentage`, `vo2max` (vendor server; `vo2_max` also accepted), `blood_pressure`
+  (`systolic`, `diastolic`, mmHg), `heart_rate` (`Min`/`Avg`/`Max`), `sleep_analysis` (units `hr`): summarized =
+  `totalSleep`, `asleep`, `core`, `deep`, `rem`, `awake`, `inBed`, `sleepStart`, `sleepEnd`, `inBedStart`, `inBedEnd`;
+  not summarized = one segment per entry with `startDate`/`endDate` and `value` Awake | Asleep | In Bed | Core | REM | Deep
+  | Unspecified. Custom headers (key/value) on the automation; "Batch Requests" splits large exports.
+  Not verified (no source showed them): the exact units strings for weight (`lb`/`kg` assumed; other units skipped),
+  HRV (`ms`) and VO2 max. Apple HRV is SDNN, Health Connect HRV is RMSSD: both stored as `hrv_ms`.
+- Android Health Connect, HC Webhook app (mcnaveen/health-connect-webhook), JSON POST. Sources: `docs/webhook.md` and
+  `app/src/main/java/com/hcwebhook/app/SyncManager.kt` (`buildJsonPayload`), `HealthConnectManager.kt`, `PayloadTime.kt`
+  at commit 9348ec5; stage numbers from androidx `SleepSessionRecord.kt`. Verified: root `timestamp`, `app_version`,
+  `timezone` + one array per type (omitted when empty); times ISO-8601 with `Z` or an offset; `steps` {count, start_time,
+  end_time}, `active_calories` {calories (kcal), ...}, `resting_heart_rate` {bpm, time}, `heart_rate_variability`
+  {rmssd_millis, time} or bucket {avg, min, max, rmssd_millis}, `vo2_max` {ml_per_kg_per_min, time}, `weight`
+  {kilograms, time}, `body_fat` {percentage, time}, `blood_pressure` {systolic, diastolic, time}, `sleep`
+  {session_end_time, duration_seconds, stages: [{stage, start_time, end_time, duration_seconds}]}; raw records carry
+  `metadata.id` (edits resent with the same id), buckets do not. `stage` is the androidx constant as text: 0 unknown,
+  1 awake, 2 sleeping, 3 out of bed, 4 light, 5 deep, 6 rem, 7 awake in bed (names also accepted). Auth: custom headers
+  per webhook; no built-in signature.
 
 ## Agent guidance (ships in repo)
 

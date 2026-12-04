@@ -15,7 +15,7 @@
 export const DEMO_DEFAULTS = { timezone: "America/New_York", units: "imperial" };
 const DAYS = 60;
 // Wiped before seeding (every table of the schema).
-const TABLES = ["routine_items", "routines", "meals", "goals", "workout_sets", "body_readings", "daily_metrics", "med_protocol", "med_log", "bloodwork", "ingest_log", "settings"];
+const TABLES = ["routine_items", "routines", "meals", "goals", "workout_sets", "body_readings", "daily_metrics", "med_protocol", "med_log", "bloodwork", "ingest_log", "ingest_samples", "settings"];
 
 // --- Small helpers ---
 
@@ -52,6 +52,13 @@ export function localNow(tz, ms = Date.now()) {
 			.formatToParts(new Date(ms)).map((x) => [x.type, x.value]),
 	);
 	return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+// A local 'YYYY-MM-DDTHH:MM' in tz as a real UTC timestamp 'YYYY-MM-DDTHH:MM:SSZ' (ingest_log.received_at is shown in
+// local time on the dashboard).
+function utcOf(local, tz) {
+	const guess = Date.parse(`${local}:00Z`), off = Date.parse(`${localNow(tz, guess)}:00Z`) - guess;
+	return new Date(guess - off).toISOString().slice(0, 19) + "Z";
 }
 
 const lit = (v) => (v == null ? "NULL" : typeof v === "number" ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
@@ -397,7 +404,7 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 	dates.slice(-14).forEach((d, k) => {
 		const r = rng(`ingest-${k}`), t = hm(between(r, 7 * 60 + 30, 8 * 60 + 30));
 		if (!done(d, t)) return;
-		ingest.push({ received_at: created(d, t), source: "health_connect", records: intIn(r, 9, 16), error: k === 5 ? "partial: sleep stages missing, retried" : null });
+		ingest.push({ received_at: utcOf(`${d}T${t}`, timezone), source: "health_connect", records: intIn(r, 9, 16), error: k === 5 ? "partial: sleep stages missing, retried" : null });
 	});
 	out.push(...inserts("ingest_log", ingest));
 

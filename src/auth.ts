@@ -4,6 +4,7 @@
 // - Form posts must be same-origin (Origin header, or Sec-Fetch-Site when Origin is absent).
 // - Session cookie "<payload>.<HMAC-SHA256>" signed with a key derived from the passphrase, so
 //   changing the passphrase signs everyone out and there is no second secret.
+import { FAVICON_LINK } from "./layout";
 import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 
 const SESSION = "__Host-oh_session";
@@ -111,7 +112,7 @@ button{border:0;border-radius:10px;height:44px;padding:0 18px;background:#4f8cff
 
 export function html(body: string, status = 200, headers: Record<string, string> = {}) {
 	return new Response(
-		`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>open-health</title><meta name="color-scheme" content="dark">${STYLE}</head><body>${body}</body></html>`,
+		`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>open-health</title><meta name="color-scheme" content="dark">${FAVICON_LINK}${STYLE}</head><body>${body}</body></html>`,
 		{ status, headers: { "content-type": "text/html; charset=utf-8", ...noStore, ...noFrame, ...headers } },
 	);
 }

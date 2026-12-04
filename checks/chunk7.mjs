@@ -9,7 +9,7 @@ import { check, failedAny, want } from "./lib.mjs";
 const [BASE, MODE, COOKIE, PERSIST] = process.argv.slice(2);
 if (!BASE || !["auth", "demo"].includes(MODE)) { console.error("usage: chunk7.mjs <base> auth <cookie> <persist> | <base> demo"); process.exit(2); }
 const EXPECTED = (process.env.EXPECTED_TOOLS ?? "").split(/\s+/).filter(Boolean).sort();
-const TABLES = ["settings", "meals", "goals", "routines", "routine_items", "workout_sets", "body_readings", "daily_metrics", "med_protocol", "med_log", "bloodwork", "ingest_log"];
+const TABLES = ["settings", "meals", "goals", "routines", "routine_items", "workout_sets", "body_readings", "daily_metrics", "med_protocol", "med_log", "bloodwork", "ingest_log", "ingest_samples"];
 const ck = MODE === "auth" ? { cookie: COOKIE } : {};
 const get = (path, h = {}) => fetch(BASE + path, { redirect: "manual", headers: { ...ck, ...h } });
 let nid = 1, pv = null;
@@ -181,7 +181,8 @@ await check(`export_${MODE}`, async () => {
 	want(JSON.stringify(keys) === JSON.stringify(TABLES), "every table", keys);
 	want(j.tables.meals.length >= 1 && j.tables.meals.some((m) => /Console check bowl/.test(m.description)), "meals include the console write");
 	const counts = keys.map((k) => `${k}:${j.tables[k].length}`).join(" ");
-	if (MODE === "demo") want(keys.every((k) => j.tables[k].length > 0), "demo: every table has rows", counts);
+	// ingest_samples holds raw records of real wearable pushes (chunk 8); the demo seeds daily values directly.
+	if (MODE === "demo") want(keys.every((k) => k === "ingest_samples" || j.tables[k].length > 0), "demo: every table (but ingest_samples) has rows", counts);
 	const c = await get("/export?format=csv&table=meals");
 	const csv = await c.text(), lines = csv.trim().split(/\r\n/);
 	want(c.status === 200 && /text\/csv/.test(c.headers.get("content-type")) && /attachment; filename="open-health-meals-/.test(c.headers.get("content-disposition")), "CSV attachment", c.headers.get("content-disposition"));

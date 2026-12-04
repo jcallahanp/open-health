@@ -15,8 +15,9 @@ case "$CHUNK" in
   5) CHECKS="typecheck seed" ;;
   6) CHECKS="typecheck seedmorning dashboard" ;;
   7) CHECKS="typecheck console" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console" ;;
-  *) echo "usage: $0 <1|2|3|4|5|6|7|all>"; exit 2 ;;
+  8) CHECKS="typecheck ingest" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console ingest" ;;
+  *) echo "usage: $0 <1|2|3|4|5|6|7|8|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
 
@@ -447,6 +448,26 @@ check_console() {
   for f in console-1440 console-390 settings-1440 settings-390; do [ -s "docs/screenshots/$f.png" ] || missing="$missing $f"; done
   if [ -z "$missing" ]; then pass console_screens "docs/screenshots/console-{1440,390}.png and settings-{1440,390}.png present"
   else fail console_screens "missing:$missing"; fi
+}
+
+check_ingest() {
+  # 1. Local server (LOCAL_NO_AUTH for the owner pages and /mcp; ingest still needs its token), seeded with hand-typed
+  #    values and CSV probes. checks/chunk8.mjs posts the fixtures and reads the results back through the MCP tools.
+  AUTH_UP=""
+  SEED_SQL=checks/fixtures/ingest/hand.sql start_dev ingest --var LOCAL_NO_AUTH:1 || { fail ingest "wrangler dev did not start ($TMP/ingest-dev.log)"; return; }
+  local out
+  out=$(node checks/chunk8.mjs "$BASE" 2>&1) || FAILED=1
+  echo "$out"
+  stop_dev
+
+  # 2. Demo mode: ingest is off (403), whatever the token.
+  start_dev ingest-demo --var DEMO_MODE:1 || { fail ingest_demo "wrangler dev (DEMO_MODE=1) did not start"; return; }
+  local a b
+  a=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/ingest/apple-health" -H 'Authorization: Bearer anything' -H 'content-type: application/json' --data-binary @checks/fixtures/ingest/hae-export.json)
+  b=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE/ingest/health-connect?token=anything" -H 'content-type: application/json' --data-binary @checks/fixtures/ingest/hc-webhook.json)
+  stop_dev
+  if [ "$a" = 403 ] && [ "$b" = 403 ]; then pass ingest_demo "DEMO_MODE=1: /ingest/apple-health and /ingest/health-connect -> 403"
+  else fail ingest_demo "demo ingest -> $a / $b (want 403)"; fi
 }
 
 check_secrets() {

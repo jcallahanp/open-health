@@ -1,5 +1,9 @@
 // The header shared by the owner pages (dashboard, console, settings): brand, page links, sign-out.
 
+// The app icon (served at /favicon.svg and /favicon.ico): the header's ring logo.
+export const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#23272e" stroke="#ff5c70" stroke-width="6"/><text x="32" y="41" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#f1f2f4" text-anchor="middle">oh</text></svg>`;
+export const FAVICON_LINK = `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`;
+
 export type Page = "dashboard" | "console" | "settings";
 const PAGES: [Page, string, string][] = [["dashboard", "/", "Dashboard"], ["console", "/console", "Console"], ["settings", "/settings", "Settings"]];
 

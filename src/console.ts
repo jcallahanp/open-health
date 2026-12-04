@@ -5,7 +5,7 @@
 // It needs the owner (session, demo mode or the local no-auth bypass) AND a same-origin request, and runs the message
 // in-process through the SAME MCP handler Claude uses at /mcp. Nothing goes over the network to /mcp.
 import { esc, isOwner, noStore, toSignin } from "./auth";
-import { TOPBAR_CSS, topbar } from "./layout";
+import { FAVICON_LINK, TOPBAR_CSS, topbar } from "./layout";
 
 export type Handler = (request: Request, env: Env, ctx: ExecutionContext) => Promise<Response>;
 
@@ -229,7 +229,9 @@ function go(){var args,e=$("ferr");e.textContent="";
   else{var c=collect();if(c.errs.length){e.textContent=c.errs.join("\\n");return;}args=c.args;}
   var b=$("run");b.disabled=true;b.textContent="Running…";
   return rpc("tools/call",{name:cur.name,arguments:args}).then(function(r){record(r);show(r);b.disabled=false;b.textContent="Run";return r;});}
-function example(x){var t=tools.filter(function(t){return t.name===x[1];})[0];if(!t)return;select(t);setRaw(true,JSON.stringify(x[2],null,2));go();}
+function example(x){var t=tools.filter(function(t){return t.name===x[1];})[0];if(!t)return;select(t);setRaw(true,JSON.stringify(x[2],null,2));
+  // Stacked layout (phones): the result is far below, so bring it into view.
+  var p=go();if(p&&window.matchMedia("(max-width:900px)").matches)p.then(function(){$("result").closest("section").scrollIntoView({block:"start"});});}
 function drawList(){var q=$("q").value.trim().toLowerCase(),ul=clear($("tools"));
   var shown=tools.filter(function(t){return!q||t.name.toLowerCase().indexOf(q)>=0||(t.description||"").toLowerCase().indexOf(q)>=0;});
   $("count").textContent=(q?shown.length+" of ":"")+tools.length+(tools.length===1?" tool":" tools");
@@ -252,7 +254,7 @@ rpc("initialize",{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:
 
 const PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MCP console · open-health</title><meta name="color-scheme" content="dark"><meta name="robots" content="noindex"><style>${CSS}</style></head>
+<title>MCP console · open-health</title><meta name="color-scheme" content="dark">${FAVICON_LINK}<meta name="robots" content="noindex"><style>${CSS}</style></head>
 <body>{{TOPBAR}}<div class="wrap" id="console">
 <div><h1>MCP console</h1><div class="sub">The same tools your AI calls at /mcp. Every run shows the real JSON-RPC request and response.</div></div>
 <div class="strip" aria-label="Connection"><span>Server <b id="sv">…</b></span><span>Transport <b>Streamable HTTP</b></span><span>Endpoint <code>{{ENDPOINT}}</code></span><span>Protocol <b id="pv">…</b></span><span>Auth <b>{{AUTH}}</b></span><span id="st" role="status"></span></div>
@@ -261,7 +263,7 @@ const PAGE = `<!doctype html>
 <section class="card" aria-label="Tools"><div class="hd"><h3 class="ct">TOOLS</h3><span class="k" id="count">loading…</span></div>
 <input id="q" type="search" placeholder="Search tools" aria-label="Search tools" autocomplete="off"><div class="tl" id="tools"></div></section>
 <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-<section class="card" aria-label="Selected tool" id="detail"><div class="empty">Pick a tool on the left, or try an example above.</div></section>
+<section class="card" aria-label="Selected tool" id="detail"><div class="empty">Pick a tool from the list, or tap an example.</div></section>
 <section class="card" aria-label="Result"><div class="hd"><h3 class="ct">RESULT</h3></div><div id="result" style="display:flex;flex-direction:column;gap:10px"><div class="empty">Nothing run yet.</div></div></section>
 </div></div>
 <section class="card" aria-label="History"><div class="hd"><h3 class="ct">HISTORY</h3><span class="k" id="hn"></span></div><ol class="hist" id="hist"></ol></section>

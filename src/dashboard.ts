@@ -2,7 +2,7 @@
 // One D1 batch per render (all statements in one round trip); the numbers reuse the tool modules' logic
 // (goalsOn, dueOn/inEffect/anchorOf, flagOf, epley/setText). Every stored text is escaped with esc().
 import { esc, noFrame, noStore } from "./auth";
-import { TOPBAR_CSS, topbar } from "./layout";
+import { FAVICON_LINK, TOPBAR_CSS, topbar } from "./layout";
 import { flagOf } from "./bloodwork";
 import { anchorOf, byName, dueOn, inEffect, lc } from "./meds";
 import { goalsOn, type GoalRow } from "./nutrition";
@@ -112,6 +112,7 @@ async function load(env: Env, days: number) {
 		p("SELECT * FROM med_protocol ORDER BY lower(name), start, id"),
 		p("SELECT taken_at, name FROM med_log WHERE taken_at >= ? ORDER BY taken_at DESC, id DESC LIMIT 20000", since),
 		p("SELECT id, date, marker, value, value_text, unit, ref_low, ref_high, grp FROM bloodwork ORDER BY date, id LIMIT 5000"),
+		p("SELECT source, MAX(received_at) AS at FROM ingest_log WHERE error IS NULL GROUP BY source"),
 	];
 	const r = (await env.DB.batch<Row>(stmts)).map((x) => x.results);
 	// Capped lists are read newest first (a cap drops the oldest rows), then put back in date order.
@@ -121,7 +122,7 @@ async function load(env: Env, days: number) {
 		statements: stmts.length,
 		timezone: (s.timezone as string) || "UTC", units: (s.units as string) === "imperial" ? "imperial" : "metric",
 		goals: r[1] as GoalRow[], mealDays: r[2], meals: r[3], sets: r[4], routines: r[5], items: r[6], body: r[7], daily: r[8],
-		protocol: r[9], medlog: r[10], labs: r[11],
+		protocol: r[9], medlog: r[10], labs: r[11], pushes: r[12],
 	};
 }
 type Data = Awaited<ReturnType<typeof load>>;
@@ -177,7 +178,7 @@ ${parts.meds}${parts.labs}
 <script>${SCRIPT}</script>`;
 
 	return new Response(
-		`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>open-health</title><meta name="color-scheme" content="dark"><style>${CSS}</style></head><body>${body}</body></html>`,
+		`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>open-health</title><meta name="color-scheme" content="dark">${FAVICON_LINK}<style>${CSS}</style></head><body>${body}</body></html>`,
 		{
 			headers: {
 				"content-type": "text/html; charset=utf-8", ...noStore, ...noFrame,
@@ -296,10 +297,15 @@ function todayList(c: Ctx) {
 	return `<section class="side-sec" aria-labelledby="today-h"><div class="sh"><span id="today-h">Today</span><span class="num">${done} of ${tasks.length} done</span></div><ul class="tasks" data-card="today">${li}</ul></section>`;
 }
 
+// Latest data per source: the last successful wearable push (ingest_log, local time) and the newest daily row or body
+// reading per source, whichever is later.
+const SOURCE_NAMES: Record<string, string> = { apple_health: "Apple Health", health_connect: "Health Connect" };
 function lastData(c: Ctx) {
 	const latest = new Map<string, string>();
-	for (const r of c.D.daily) latest.set(r.source || "wearable", r.date);
-	for (const r of c.D.body) latest.set(r.source || "manual", r.measured_at);
+	const see = (s: string, at: string) => { const k = SOURCE_NAMES[s] ?? s; if (!latest.has(k) || at > latest.get(k)!) latest.set(k, at); };
+	for (const r of c.D.daily) see(r.source || "wearable", r.date);
+	for (const r of c.D.body) see(r.source || "manual", r.measured_at);
+	for (const r of c.D.pushes) { const ms = Date.parse(r.at); if (Number.isFinite(ms)) see(r.source, localTime(c.D.timezone, ms)); }
 	if (!latest.size) return `<div class="ts">Nothing logged in the last weeks.</div>`;
 	return [...latest].sort((a, b) => (a[1] < b[1] ? 1 : -1)).slice(0, 4).map(([s, at]) => {
 		const d = at.slice(0, 10), when = d === c.today ? "today" : d === addDays(c.today, -1) ? "yesterday" : short(d);

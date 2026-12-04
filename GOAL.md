@@ -81,6 +81,10 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
 - 2026-12-04 (chunk 7): owner pages share one header (brand, Dashboard | Console | Settings, sign out; src/layout.ts).
   settings gains `ingest_token_created` (shown, never the token); `/export` leaves out `ingest_token_hash`.
   `/signin?next=console|settings` returns there (fixed list). docs/DESIGN.md updated.
+- 2026-12-04 (chunk 8): wearable ingest keeps each vendor record in `ingest_samples` (migration 0005) and rebuilds the
+  day's sums/averages from them (both apps send only new records, so a resend or edit must not double count); wearable
+  body readings are one row per source and minute (partial unique index on `ingest:` entry_ids); `ingest_log.ignored`;
+  failed ingest tokens rate-limited 30 per 10 min per IP; demo ingest 403. docs/DESIGN.md updated.
 
 ## Open questions
 

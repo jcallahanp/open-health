@@ -28,7 +28,8 @@ Brainstorm, 2026-12-04. **John chose Option A, SQLite, full v1 scope, Apple Heal
     once). Covers Apple Watch, Oura, Garmin, WHOOP, Withings via Apple Health.
   - Android Health Connect via an open-source webhook app (e.g. health-connect-webhook).
   - Optional direct WHOOP + Withings sync (port from health-mcp; user registers own dev apps).
-- **Dashboard:** port the health-mcp dashboard, generic (no meds/bloodwork on a public view).
+- **MCP server is the core.** Remote MCP + stdio, plus the web MCP console to demo it.
+- **Dashboard:** port the health-mcp dashboard, generic. Private to the owner like everything else; no public view.
 
 ## Option A: one-click Cloudflare (recommended)
 
@@ -83,7 +84,7 @@ people who refuse Cloudflare. The local `npm run demo` covers the recruiter case
 | 0 | Decisions recorded | Done 2026-12-04 |
 | 1 | Skeleton: Worker, D1 schema, passphrase OAuth, `npm run demo` with fake data | `/mcp` 401 without token; demo starts with one command |
 | 2 | Tools ported to SQL (meals, workouts, body, meds, bloodwork) | round-trip checks pass |
-| 3 | Dashboard ported, generic | demo shows sample data |
+| 3 | Dashboard + web MCP console ported | demo shows sample data; console lists and runs every tool |
 | 4 | `/ingest`: Apple Health (HAE JSON) + Health Connect webhook | fixture payloads land in daily metrics |
 | 5 | Skills, AGENTS.md, README, deploy button, stranger test | a fresh agent follows README to a working deploy |
 | 6 | Public release | John says go |

@@ -43,12 +43,20 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
 - 2026-12-04: architecture = PLAN.md Option A: Cloudflare Worker + D1 + KV + cron, "Deploy to
   Cloudflare" button, local `npm run demo` with fake data. Cost to John and users $0.
 - 2026-12-04: database = SQLite (D1). No Notion. CSV/JSON export.
-- 2026-12-04: v1 scope = meals/macros, workouts, body + wearable metrics, meds + bloodwork
-  (meds and bloodwork never on a public view).
+- 2026-12-04: v1 scope = meals/macros, workouts, body + wearable metrics, meds + bloodwork.
 - 2026-12-04: v1 wearables = Apple Health (Health Auto Export app) and Android Health Connect
   (open-source webhook app), both through one `/ingest` endpoint. No direct WHOOP/Withings in v1.
   John (Galaxy) tests Health Connect; Apple Health is tested with fixture payloads.
 
+- 2026-12-04: privacy model: everything is private to the owner. No public view, no per-field
+  redaction. The dashboard, console and MCP all sit behind the owner's sign-in. (health-mcp's
+  public view and redactions were John's personal setup, not the default.) The only open instance
+  is the demo, which holds fake data.
+- 2026-12-04: license MIT.
+- 2026-12-04: the MCP server is the core of the product and the thing to demonstrate. Ship the
+  web MCP console (port of health-mcp `/console`): live tool list, a form per tool, real JSON-RPC
+  request/response. In `npm run demo` and the hosted demo it runs against fake data.
+
 ## Open questions
 
-- License (MIT suggested).
+- None blocking.

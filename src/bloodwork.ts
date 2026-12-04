@@ -102,11 +102,14 @@ export function registerBloodworkTools(server: McpServer) {
 			rows.push(r);
 		}
 		// Marker names match case-insensitively; a marker seen before keeps its first-seen spelling.
-		const lcs = [...seen];
-		const { results: known } = await env.DB.prepare(`SELECT marker FROM bloodwork WHERE lower(marker) IN (${lcs.map(() => "?").join(", ")}) ORDER BY id`)
-			.bind(...lcs).all<Row>();
-		const first = new Map<string, string>();
-		for (const k of known) if (!first.has(lc(k.marker))) first.set(lc(k.marker), k.marker);
+		// D1 allows 100 bound parameters per query: look the names up 100 at a time.
+		const lcs = [...seen], first = new Map<string, string>();
+		for (let i = 0; i < lcs.length; i += 100) {
+			const part = lcs.slice(i, i + 100);
+			const { results: known } = await env.DB.prepare(`SELECT marker FROM bloodwork WHERE lower(marker) IN (${part.map(() => "?").join(", ")}) ORDER BY id`)
+				.bind(...part).all<Row>();
+			for (const k of known) if (!first.has(lc(k.marker))) first.set(lc(k.marker), k.marker);
+		}
 		for (const r of rows) r.marker = first.get(lc(r.marker)) ?? r.marker;
 		const show = (rs: Row[]) => rs.map((r) => bloodworkKind.show(r, "kg"));
 		const mine = rows.map(sig);

@@ -132,7 +132,7 @@ export function registerMedTools(server: McpServer) {
 			+ "started today) and cancels rows planned after today; an end before a row that already started is refused. A "
 			+ "stopped medication stays listed as stopped. After a stop, a call with dose (or anything) restarts it from start "
 			+ "(status restarted), carrying the last dose and schedule unless given; a restart inside the stopped row's last "
-			+ "days (e.g. stopped today, restarted today) reopens it. A new medication needs dose.",
+			+ "days (e.g. stopped today, restarted today) reopens it; a restart of a plan stopped before it began replaces it with a row from start. A restart is open-ended unless end is given. A new medication needs dose.",
 		inputSchema: z.object({
 			name: z.string().min(1).describe("Medication or supplement name, e.g. 'Vitamin D'"),
 			dose: z.number().optional().describe("Amount per intake in unit; 0 = paused"),
@@ -197,12 +197,17 @@ export function registerMedTools(server: McpServer) {
 		const canon = (c: string, v: unknown) => (c === "unit" ? lc(v) : c === "schedule" ? String(Number(v) > 1 ? Number(v) : 1) : v ?? null);
 		const diff = (r: Row, set: Row) => Object.keys(set).filter((c) => canon(c, r[c]) !== canon(c, set[c])).map((c) => ({ field: c === "schedule" ? "times_per_day" : c, from: r[c] ?? null, to: set[c] ?? null }));
 
+		// Rows a stop cancelled before they began (end = start - 1) only keep a stopped plan listed. Any other write ignores
+		// them and deletes them, so a restart is a new open-ended row from its start (unless end is given).
+		const cancelled = rows.filter(empty), real = rows.filter((r) => !empty(r));
+		const pre: D1PreparedStatement[] = cancelled.map((r) => env.DB.prepare("DELETE FROM med_protocol WHERE id = ?").bind(r.id));
+
 		// Edit a row in place (same start sent again, or only notes/end): writes only what differs. A row before it that
 		// still runs into it (an interrupted change) ends the day before.
 		const edit = async (r: Row) => {
 			const set: Row = { ...given, ...(a.end !== undefined ? { end: a.end } : {}) };
 			const changes = diff(r, set);
-			const before = rows.filter((x) => x !== r && x.start < r.start && (x.end == null || x.end >= r.start)).pop();
+			const before = real.filter((x) => x !== r && x.start < r.start && (x.end == null || x.end >= r.start)).pop();
 			const stmts = [...pre];
 			if (changes.length) stmts.push(upd(r, Object.fromEntries(Object.entries(set).filter(([c]) => canon(c, r[c]) !== canon(c, set[c])))));
 			if (before) stmts.push(upd(before, { end: addDays(r.start, -1) }));
@@ -211,24 +216,25 @@ export function registerMedTools(server: McpServer) {
 			const now = await env.DB.prepare("SELECT * FROM med_protocol WHERE id = ?").bind(r.id).first<Row>();
 			return json({ status: stoppedRow ? "restarted" : "updated", name, changes, ...(before ? { previous: { start: before.start, end: addDays(r.start, -1) } } : {}), row: showRow(now!) });
 		};
-		// A restart inside a stopped row (e.g. stopped with end today, restarted from today): reopen that row first.
-		const pre: D1PreparedStatement[] = [];
-		const stoppedRow = rows.find((r) => r.stopped && r.start <= s0 && r.end >= s0);
+		// A restart inside a stopped row (e.g. stopped with end today, restarted from today): reopen that row first. It
+		// runs to the day before the next row, or stays open.
+		const stoppedRow = real.find((r) => r.stopped && r.start <= s0 && r.end >= s0);
 		if (stoppedRow) {
-			const next = rows.find((r) => r.start > stoppedRow.start);
+			const next = real.find((r) => r.start > stoppedRow.start);
 			stoppedRow.end = a.end !== undefined ? a.end : next ? addDays(next.start, -1) : null;
 			stoppedRow.stopped = 0;
 			pre.push(upd(stoppedRow, { end: stoppedRow.end, stopped: 0 }));
 		}
-		const same = rows.find((r) => r.start === s0);
+		const same = real.find((r) => r.start === s0);
 		if (same) return edit(same);
-		const cur = inEffect(rows, s0);
+		const cur = inEffect(real, s0);
 		if (cur && !DOSING.some((c) => c in given && canon(c, cur[c]) !== canon(c, given[c]))) return edit(cur);
 
-		// A new row from s0: a dose/schedule change (cur ends the day before), a restart after a stop, or a new medication.
-		const carry = cur ?? rows.filter((r) => r.start < s0).pop() ?? rows[0];
+		// A new row from s0: a dose/schedule change (cur ends the day before), a restart after a stop (carries the last
+		// dose and schedule, also from a cancelled plan), or a new medication.
+		const carry = cur ?? real.filter((r) => r.start < s0).pop() ?? real[0] ?? cancelled[0];
 		if (!carry && a.dose === undefined) return err(`'${nm}' is new: give dose (and unit, schedule). Nothing changed.`);
-		const next = rows.find((r) => r.start > s0);
+		const next = real.find((r) => r.start > s0);
 		const pick = (c: string) => (c in given ? given[c] : carry?.[c] ?? null);
 		const end = a.end !== undefined ? a.end : cur ? cur.end : next ? addDays(next.start, -1) : null;
 		const vals = { name, dose: pick("dose"), unit: pick("unit"), schedule: pick("schedule"), days: pick("days"), start: s0, end, notes: pick("notes") };

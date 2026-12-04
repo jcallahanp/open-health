@@ -259,4 +259,37 @@ await check("bloodwork_fixes", async () => {
 	return "thousands separators; case-insensitive markers with first-seen spelling (dedupe, trend, latest)";
 });
 
+// Fixes after the chunk 4 recheck (each failed on the old code).
+await check("med_restart_cancelled_plan", async () => {
+	await upd({ name: "Folate", dose: 1, unit: "mg", start: addD(today, 14) });
+	const st = await upd({ name: "Folate", stop: true });
+	want(st.data.status === "stopped", "stop a plan before it begins", st.data);
+	const rs = await upd({ name: "Folate" });
+	want(rs.data.status === "restarted" && rs.data.row.start === today && rs.data.row.end === null && rs.data.row.dose === 1, "restart today: open-ended row carrying 1 mg", rs.data);
+	want(medOf(await proto({ date: addD(today, 30) }), "Folate")?.dose === 1, "in effect a month later (no hidden end)");
+	const hist = (await proto({ name: "Folate", history: true })).rows;
+	want(hist.length === 1 && hist[0].start === today, "the cancelled plan row is gone", hist);
+	return "plan stopped before it began, restarted today -> open-ended, in effect later, cancelled row removed";
+});
+
+await check("med_restart_cancelled_start_day", async () => {
+	await upd({ name: "Inositol", dose: 2, unit: "g", start: addD(today, 10) });
+	await upd({ name: "Inositol", stop: true });
+	const rs = await upd({ name: "Inositol", start: addD(today, 10) });
+	want(rs.data.status === "restarted" && rs.data.row.start === addD(today, 10) && rs.data.row.end === null, "restart on the cancelled start day takes effect", rs.data);
+	want(medOf(await proto({ date: addD(today, 12) }), "Inositol")?.dose === 2, "in effect after that day");
+	const all = await proto({});
+	want(all.upcoming.some((u) => u.name === "Inositol") && !all.stopped?.some((s) => s.name === "Inositol"), "today: upcoming, not stopped", all);
+	return "restart on the cancelled plan's own start day -> restarted, in effect";
+});
+
+await check("bloodwork_many_markers", async () => {
+	const results = Array.from({ length: 150 }, (_, i) => ({ marker: `Marker ${i + 1}`, value: i + 1, unit: "u" }));
+	const r = await call("log_bloodwork", { date: "2025-07-01", results });
+	want(!r.isError && r.data.status === "logged" && r.data.markers_written === 150, "150 markers in one entry logged", r.isError ? r.text : r.data.status);
+	const again = await call("log_bloodwork", { date: "2025-07-01", results });
+	want(again.data.status === "already_logged", "re-send of 150 markers is already_logged", again.isError ? again.text : again.data.status);
+	return "150 markers logged (name lookup in chunks of 100); re-send found";
+});
+
 process.exit(failedAny());

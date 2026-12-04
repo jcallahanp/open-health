@@ -93,8 +93,9 @@ All tools read/write D1 only. Weights accept `unit` (`kg`|`lb`), default from se
 - Meds behaviour: a dose/schedule change starts a new protocol row from `start` (default today) and ends the row in
   effect the day before; the same change again is unchanged; `stop` ends open rows (last day = end, default yesterday,
   today when it started today), deletes rows planned after today and refuses an end before a row that already started;
-  a stopped medication stays listed as stopped. A later call restarts it (a new row, or the stopped row reopened when
-  the restart falls inside it). log_medication on a paused day logs with a warning. get_med_log adherence per day: due
+  a stopped medication stays listed as stopped. A later call restarts it: a new open-ended row from start (end only when
+  given), or the stopped row reopened when the restart falls inside it; a cancelled plan row (end = start - 1) is deleted.
+  Bloodwork marker-name lookups bind at most 100 parameters per query (D1 limit). log_medication on a paused day logs with a warning. get_med_log adherence per day: due
   (times_per_day on scheduled days), taken, missed (past days), left (today); adherence_pct = taken / (taken + missed).
 - Bloodwork markers match case-insensitively (dedupe, trend, latest) and keep their first-seen spelling; value_text
   numbers drop thousands separators (`1,234,567`).

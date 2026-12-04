@@ -11,8 +11,8 @@ case "$CHUNK" in
   1) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets" ;;
   2) CHECKS="typecheck tools" ;;
   3) CHECKS="typecheck workouts" ;;
-  4) CHECKS="typecheck meds" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts meds" ;;
+  4) CHECKS="typecheck migration4 meds" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds" ;;
   *) echo "usage: $0 <1|2|3|4|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
@@ -268,6 +268,11 @@ check_workouts() {
   out=$(node checks/chunk3.mjs "$BASE" 2>&1) || FAILED=1
   echo "$out"
   stop_dev
+}
+
+check_migration4() {
+  # Migration 0004 on old rows (in-memory SQLite, fake rows): old stopped rows get stopped = 1.
+  node --no-warnings checks/migration4.mjs || FAILED=1
 }
 
 check_meds() {

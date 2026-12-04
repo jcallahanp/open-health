@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 6 (dashboard).
+**Now:** chunk 7 (MCP console + settings + export).
 
 ## Waiting on John
 
@@ -35,3 +35,4 @@
 - 2026-12-04: chunk 5 checker PASS (fresh clone: install 35s, demo ready 17s). Seed follow-ups folded into chunk 6: morning events before wake time; demo must use its own persist dir; change values that match the health-mcp mockup.
 - 2026-12-04: chunk 6 built: dashboard `/` (src/dashboard.ts: server-rendered, Today list + Nutrition, Sleep & recovery, Lifts, Weight + BP, Meds, Bloodwork with tap-for-trend; ?range=today|7|30|90; one D1 batch of 12 statements per render; helpers reused from tool modules; all text escaped); seed follow-ups (morning events after wake + hm rounding bug, demo own persist dir .wrangler/demo-state, values changed, quiet seed, --persist-to validated); scripts/shot.mjs; docs/screenshots/dashboard-1440.png + -390.png. `checks/run.sh 6`: 9/9 PASS; `all`: 67/67 PASS.
 - 2026-12-04: chunk 6 checker fixes: weight line joined across days without a weigh-in (x by date); calorie bars by meaning (today grey, past day >5% over goal amber), sleep bars amber only under goal (no red); BP pill = AHA category (Normal/Elevated/Stage 1/Stage 2); lift change = best e1RM last 2 weeks vs first 2 weeks (labelled); capped set/reading/med-log queries keep the newest rows; bloodwork trend opens under the tapped tile's row; demo med plans start on the first seeded day (90-day adherence 85-90%). New checks dashboard_bp, dashboard_charts_*, dashboard_caps; screenshots re-taken. `checks/run.sh all`: 73/73 PASS.
+- 2026-12-04: chunk 6 checker FAIL (weight line gaps, red last bar), fixed (fb32590, 73/73); orchestrator verified new screenshots; Done.

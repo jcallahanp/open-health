@@ -24,7 +24,7 @@ making the repo public). Ask with AskUserQuestion, recommendation first; `notify
 4. **PASS:** push, mark Done in PLAN.md and PROGRESS.md, next chunk.
 5. **FAIL:** one new builder gets the checker's report. A second FAIL: write it under "Blocked" in
    PROGRESS.md, `notify` John, move on to any chunk that does not depend on it.
-6. One builder at a time (8 GB RAM; one `wrangler dev` at a time).
+6. One builder at a time (16 GB RAM shared with other sessions; one `wrangler dev` at a time).
 
 ## Rules
 

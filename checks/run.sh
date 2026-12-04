@@ -15,8 +15,8 @@ case "$CHUNK" in
   5) CHECKS="typecheck seed" ;;
   6) CHECKS="typecheck seedmorning dashboard" ;;
   7) CHECKS="typecheck console" ;;
-  8) CHECKS="typecheck ingest" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console ingest" ;;
+  8) CHECKS="typecheck migration7 ingest" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 ingest" ;;
   *) echo "usage: $0 <1|2|3|4|5|6|7|8|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
@@ -277,6 +277,11 @@ check_workouts() {
 check_migration4() {
   # Migration 0004 on old rows (in-memory SQLite, fake rows): old stopped rows get stopped = 1.
   node --no-warnings checks/migration4.mjs || FAILED=1
+}
+
+check_migration7() {
+  # Migration 0007 on old ingest_samples keys (in-memory SQLite, fake rows): epoch spans, start:end keys.
+  node --no-warnings checks/migration7.mjs || FAILED=1
 }
 
 check_meds() {

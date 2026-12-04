@@ -198,6 +198,86 @@ await check("ingest_sleep_split", async () => {
 	return "night split over two syncs: 3.5 h + 3.25 h -> 6.75 h (light 4, deep 1, rem 1.75, awake 0.25), 23:30 -> 06:30";
 });
 
+// A sleep app re-stages a night it already sent (boundaries move, stages change): the new export replaces the old
+// segments over the stretch it covers. Overlapping segments in one export count once (awake wins), so the night is
+// never longer than its wall-clock span.
+await check("ingest_sleep_restage", async () => {
+	const seg = (a, b, value) => ({ startDate: `${a} -0800`, endDate: `${b} -0800`, date: `${a} -0800`, qty: 0, value, source: "Sample Watch" });
+	const night = (...segs) => hae([{ name: "sleep_analysis", units: "hr", data: segs }]);
+	const v1 = night(seg("2026-11-03 23:00:00", "2026-11-04 02:50:00", "Core"), seg("2026-11-04 02:50:00", "2026-11-04 04:00:00", "Deep"), seg("2026-11-04 04:00:00", "2026-11-04 07:00:00", "REM"));
+	const v2 = night(seg("2026-11-03 23:00:00", "2026-11-04 02:55:00", "Core"), seg("2026-11-04 02:55:00", "2026-11-04 04:10:00", "Deep"), seg("2026-11-04 04:10:00", "2026-11-04 07:00:00", "REM"));
+	const v3 = night(seg("2026-11-03 23:00:00", "2026-11-04 07:00:00", "Asleep"));
+	const r = [await post(AH, v1), await post(AH, v2)];
+	let d = (await days("2026-11-04", "2026-11-04"))["2026-11-04"];
+	want(near(d.sleep_h, 8) && near(d.light_h, 3.92) && near(d.deep_h, 1.25) && near(d.rem_h, 2.83) && d.bed_time === "23:00" && d.wake_time === "07:00",
+		"boundary moved 02:50 -> 02:55: still 8 h (light 3.92, deep 1.25, rem 2.83), old stages replaced", d);
+	r.push(await post(AH, v3));
+	d = (await days("2026-11-04", "2026-11-04"))["2026-11-04"];
+	want(near(d.sleep_h, 8) && d.deep_h == null && d.rem_h == null, "re-exported unstaged: 8 h asleep, the old staging gone", d);
+	const overlap = night(seg("2026-11-04 22:50:00", "2026-11-05 05:10:00", "In Bed"), seg("2026-11-04 23:00:00", "2026-11-05 05:00:00", "Core"), seg("2026-11-05 01:00:00", "2026-11-05 01:30:00", "Awake"));
+	r.push(await post(AH, overlap));
+	want(r.every((x) => x.status === 200), "-> 200", r.map((x) => x.text));
+	sent.ok += r.length;
+	d = (await days("2026-11-05", "2026-11-05"))["2026-11-05"];
+	want(near(d.sleep_h, 5.5) && near(d.light_h, 5.5) && near(d.awake_h, 0.5) && d.bed_time === "23:00" && d.wake_time === "05:00",
+		"Awake inside Core counts once (5.5 h asleep + 0.5 awake = the 6 h span)", d);
+	return "re-staged night 8 h (not 9+), re-exported unstaged 8 h (not 16), awake overlapping core 5.5 + 0.5 = 6 h span";
+});
+
+// The same Health Connect buckets sent with UTC times, then with local offsets (app setting or phone time zone change),
+// are the same samples; finer buckets inside a stored one are already counted; a span over stored ones replaces them.
+await check("ingest_hc_time_keys", async () => {
+	const pay = (steps, kcal = []) => JSON.stringify({ timestamp: "2026-11-03T12:00:00Z", app_version: "0", timezone: "UTC",
+		steps: steps.map(([s, e, count]) => ({ count, start_time: s, end_time: e })), ...(kcal.length ? { active_calories: kcal.map(([s, e, calories]) => ({ calories, start_time: s, end_time: e })) } : {}) });
+	const utc = pay([["2026-11-02T16:00:00Z", "2026-11-02T16:15:00Z", 300], ["2026-11-02T16:15:00Z", "2026-11-02T16:30:00Z", 200]], [["2026-11-02T16:00:00Z", "2026-11-02T16:15:00Z", 412]]);
+	const local = pay([["2026-11-02T08:00:00-08:00", "2026-11-02T08:15:00-08:00", 300], ["2026-11-02T08:15:00.000-08:00", "2026-11-02T08:30:00-08:00", 200]],
+		[["2026-11-02T08:00:00-08:00", "2026-11-02T08:15:00-08:00", 412]]);
+	const r = [await post(HC, utc), await post(HC, local)];
+	let d = (await days("2026-11-02", "2026-11-02"))["2026-11-02"];
+	want(d.steps === 500 && near(d.active_kcal, 412), "UTC then local-offset resend: steps 500, kcal 412 (not 1000 / 824)", d);
+	r.push(await post(HC, pay([["2026-11-02T16:00:00Z", "2026-11-02T16:05:00Z", 999]])));
+	d = (await days("2026-11-02", "2026-11-02"))["2026-11-02"];
+	want(d.steps === 500, "a 5-min bucket inside a stored 15-min bucket is already counted", d.steps);
+	r.push(await post(HC, pay([["2026-11-02T16:00:00Z", "2026-11-02T17:00:00Z", 800]])));
+	want(r.every((x) => x.status === 200), "-> 200", r.map((x) => x.text));
+	sent.ok += r.length;
+	d = (await days("2026-11-02", "2026-11-02"))["2026-11-02"];
+	want(d.steps === 800, "an hour over both stored buckets replaces them (800, not 1300)", d.steps);
+	return "UTC <-> local offsets keyed by epoch ms: 500 steps / 412 kcal (not 1000 / 824); nested bucket not added; covering span replaces";
+});
+
+// Payload names that are also Object.prototype properties are just unknown names.
+await check("ingest_proto_names", async () => {
+	const a = await post(AH, `{"data":{"metrics":[{"name":"constructor","units":"count","data":[{"date":"2026-11-01 10:00:00 -0800","qty":1}]},
+{"name":"__proto__","units":"count","data":[{"date":"2026-11-01 10:00:00 -0800","qty":1}]},{"name":"toString","units":"count","data":[{"date":"2026-11-01 10:00:00 -0800","qty":1}]},
+{"name":"sleep_analysis","units":"hr","data":[{"startDate":"2026-11-01 01:00:00 -0800","endDate":"2026-11-01 02:00:00 -0800","value":"constructor"}]}]}}`);
+	const b = await post(HC, `{"timestamp":"2026-11-03T12:00:00Z","constructor":[{}],"__proto__":[{}],"toString":[{}],"hasOwnProperty":[{}],
+"sleep":[{"session_end_time":"2026-11-01T14:00:00Z","duration_seconds":3600,"stages":[{"stage":"constructor","start_time":"2026-11-01T13:00:00Z","end_time":"2026-11-01T14:00:00Z"}]}]}`);
+	want(a.status === 200 && b.status === 200, "-> 200 (not 500)", [a.text, b.text]);
+	sent.ok += 2;
+	const ua = a.body.ignored.unknown, ub = b.body.ignored.unknown;
+	want(ua.constructor === 1 && ua["__proto__"] === 1 && ua.toString === 1 && a.body.ignored.skipped === 1, "HAE: 3 unknown metrics counted, sleep stage 'constructor' skipped", a.body);
+	want(ub.constructor === 1 && ub["__proto__"] === 1 && ub.toString === 1 && ub.hasOwnProperty === 1, "HC: 4 unknown types counted", b.body);
+	return "constructor / __proto__ / toString / hasOwnProperty as metric, type or stage: 200, counted as unknown";
+});
+
+// Broken clocks: samples before 2000 or more than a day ahead are skipped; an HC span over 36 h is not a day's total.
+await check("ingest_time_range", async () => {
+	const f = new Date(Date.now() + 3 * 86400000).toISOString(), future = `${f.slice(0, 10)} ${f.slice(11, 19)} +0000`;
+	const a = await post(AH, hae([{ name: "step_count", units: "count", data: [{ date: "1999-12-31 10:00:00 -0800", qty: 100 }, { date: future, qty: 100 },
+		{ date: "2026-11-01 10:00:00 -0800", qty: 123 }] }]));
+	const b = await post(HC, JSON.stringify({ timestamp: "2026-11-03T12:00:00Z", steps: [
+		{ count: 100, start_time: "1999-12-31T10:00:00Z", end_time: "1999-12-31T10:15:00Z" },
+		{ count: 50000, start_time: "2026-11-01T00:00:00-08:00", end_time: "2026-11-02T16:00:00-08:00" },
+		{ count: 100, start_time: f, end_time: new Date(Date.parse(f) + 900000).toISOString() }], weight: [{ kilograms: 80, time: f }] }));
+	want(a.status === 200 && b.status === 200, "-> 200", [a.text, b.text]);
+	sent.ok += 2;
+	want(a.body.ignored.skipped === 2 && b.body.ignored.skipped === 4, "HAE 1999 + 3 days ahead skipped; HC 1999, 40 h span, future bucket, future weight skipped", [a.body.ignored, b.body.ignored]);
+	const d = (await days("2026-11-01", "2026-11-01"))["2026-11-01"];
+	want(d.steps === 123, "only the in-range sample counted", d);
+	return "HAE: 2 skipped (1999, +3 d); HC: 4 skipped (1999, 40 h span, +3 d bucket and weight); 2026-11-01 steps 123";
+});
+
 await check("ingest_stream_cap", async () => {
 	// Chunked body, no content-length, that never ends after 6 MB: the server must answer 413 without waiting for the end.
 	const chunk = new Uint8Array(256 * 1024).fill(32);

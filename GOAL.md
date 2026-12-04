@@ -78,6 +78,11 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
   wipes the `npm run dev` one. Dashboard range toggle is plain links (`?range=`), one D1 batch per render.
   docs/DESIGN.md updated.
 
+- 2026-12-04 (chunk 8 recheck): a wearable sample is identified by (source, kind, start, end) in epoch ms (HC raw
+  records by their id); HC step/energy spans never overlap once stored (cover replaces, inside dropped, partial merged);
+  a sleep export replaces stored segments over the stretch it covers, overlapping stages count once. Migration 0007
+  re-keys old rows. docs/DESIGN.md updated.
+
 - 2026-12-04 (chunk 7): owner pages share one header (brand, Dashboard | Console | Settings, sign out; src/layout.ts).
   settings gains `ingest_token_created` (shown, never the token); `/export` leaves out `ingest_token_hash`.
   `/signin?next=console|settings` returns there (fixed list). docs/DESIGN.md updated.

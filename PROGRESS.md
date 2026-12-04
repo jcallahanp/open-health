@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 2 (nutrition + body tools). Runs unattended per CLAUDE.md loop.
+**Now:** chunk 3 (workout tools).
 
 ## Waiting on John
 
@@ -19,3 +19,4 @@
 - 2026-12-04: chunk 1 built: Worker skeleton (D1 schema all tables, OAuth provider w/ passphrase /authorize, /signin session, LOCAL_NO_AUTH, DEMO_MODE, /healthz, /mcp get_settings/set_settings, npm run demo, checks/run.sh). `checks/run.sh 1`: 8/8 PASS (typecheck, noauth, metadata, oauth, session, bypass, demo, secrets).
 - 2026-12-04: chunk 1 checker PASS (8/8 + manual demo, auth, rate limit). Follow-ups folded into chunk 2: frame-ancestors header, consent page shows redirect host, checks for rate limit + demo banner, tool errors as isError.
 - 2026-12-04: chunk 2 built (resumed after reboot): log_meal, get_meals, get_nutrition_summary, set_goal, get_goals, log_body_reading, get_body_readings, get_daily_metrics, update_entry/delete_entry (KINDS registry), units, tz, entry_id idempotency, 2 h duplicate guard, bounds, isError; chunk 1 follow-ups (no-frame headers, consent shows redirect host, ratelimit + demo banner checks). `checks/run.sh 2`: 14/14 PASS; `checks/run.sh 1`: 9/9 PASS.
+- 2026-12-04: chunk 2 checker PASS (14/14 + 9/9, manual agent run). Follow-up in chunk 3: calendar-valid date check (2026-02-30 accepted by set_goal/get_goals).

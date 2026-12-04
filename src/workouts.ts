@@ -101,7 +101,7 @@ export function registerWorkoutTools(server: McpServer) {
 			+ "existing routine's notes and whole item list are replaced. items are in the order they are done; the same exercise "
 			+ "may appear more than once (e.g. Squat 1 set x 1 rep @ RPE 8 as a top single, then Squat 5 x 8 back-offs). Per item: "
 			+ "sets, rep_min/rep_max (a range like 8-12, or the same number for fixed reps), target_weight in `unit` (default from "
-			+ "settings), target_rpe, rest_s, notes. A routine is a plan only; log what was done with log_workout.",
+			+ "settings), target_rpe, duration_s (timed items: plank 3 x 60 s = sets 3, duration_s 60), rest_s, notes. A routine is a plan only; log what was done with log_workout.",
 		inputSchema: z.object({
 			name: z.string().min(1).describe("Routine name, e.g. 'Lower A'"),
 			notes: z.string().optional(),
@@ -113,6 +113,7 @@ export function registerWorkoutTools(server: McpServer) {
 				rep_max: z.number().int().optional().describe("High end of a rep range; default rep_min"),
 				target_weight: z.number().optional().describe("Planned load in `unit`"),
 				target_rpe: z.number().optional().describe("Planned RPE 1-10"),
+				duration_s: z.number().int().optional().describe("Seconds per set for timed items (plank 60 s = 60)"),
 				rest_s: z.number().int().optional().describe("Rest between sets, seconds"),
 				notes: z.string().optional(),
 			})).min(1).max(100).describe("Exercises in order"),
@@ -132,19 +133,20 @@ export function registerWorkoutTools(server: McpServer) {
 			if (kg !== null && (kg < 0 || kg > 1000)) return err(`${at}: target_weight ${it.target_weight} ${u} is not possible. Nothing written.`);
 			if (it.target_rpe !== undefined && (it.target_rpe < 1 || it.target_rpe > 10)) return err(`${at}: target_rpe must be 1 to 10. Nothing written.`);
 			if (it.rest_s !== undefined && (it.rest_s < 0 || it.rest_s > 3600)) return err(`${at}: rest_s must be 0 to 3600. Nothing written.`);
-			rows.push([i + 1, it.exercise.trim(), it.sets ?? null, it.rep_min ?? null, repMax ?? null, kg, it.target_rpe ?? null, it.rest_s ?? null, it.notes?.trim() || null]);
+			if (it.duration_s !== undefined && (it.duration_s < 1 || it.duration_s > 86400)) return err(`${at}: duration_s must be 1 to 86400. Nothing written.`);
+			rows.push([i + 1, it.exercise.trim(), it.sets ?? null, it.rep_min ?? null, repMax ?? null, kg, it.target_rpe ?? null, it.duration_s ?? null, it.rest_s ?? null, it.notes?.trim() || null]);
 		}
 		const old = await env.DB.prepare("SELECT id, name FROM routines WHERE lower(name) = lower(?)").bind(nm).first<{ id: number; name: string }>();
-		const ins = "INSERT INTO routine_items (routine_id, ord, exercise, sets, rep_min, rep_max, target_kg, target_rpe, rest_s, notes) ";
+		const ins = "INSERT INTO routine_items (routine_id, ord, exercise, sets, rep_min, rep_max, target_kg, target_rpe, duration_s, rest_s, notes) ";
 		const stmts = old
 			? [
 				env.DB.prepare("UPDATE routines SET name = ?, notes = ? WHERE id = ?").bind(nm, notes?.trim() || null, old.id),
 				env.DB.prepare("DELETE FROM routine_items WHERE routine_id = ?").bind(old.id),
-				...rows.map((r) => env.DB.prepare(`${ins}VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(old.id, ...r)),
+				...rows.map((r) => env.DB.prepare(`${ins}VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(old.id, ...r)),
 			]
 			: [
 				env.DB.prepare("INSERT INTO routines (name, notes) VALUES (?, ?)").bind(nm, notes?.trim() || null),
-				...rows.map((r) => env.DB.prepare(`${ins}SELECT id, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM routines WHERE name = ?`).bind(...r, nm)),
+				...rows.map((r) => env.DB.prepare(`${ins}SELECT id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM routines WHERE name = ?`).bind(...r, nm)),
 			];
 		await env.DB.batch(stmts);
 		const [routine] = await loadRoutines(nm, u);
@@ -153,7 +155,7 @@ export function registerWorkoutTools(server: McpServer) {
 
 	server.registerTool("get_routines", {
 		description: "List the saved routines (workout templates) with their items in order: exercise, sets, rep_min/rep_max, "
-			+ "target_weight (in `unit`, default from settings), target_rpe, rest_s, notes. name returns just that routine.",
+			+ "target_weight (in `unit`, default from settings), target_rpe, duration_s (timed items), rest_s, notes. name returns just that routine.",
 		inputSchema: z.object({ name: z.string().optional().describe("Only this routine (case-insensitive)"), unit: weightUnit }),
 	}, async ({ name, unit }) => {
 		const u = unitOf(unit, await getSettings());
@@ -393,7 +395,7 @@ async function loadRoutines(name: string | undefined, u: "kg" | "lb"): Promise<R
 		items: items.results.filter((i) => i.routine_id === r.id).map((i) => ({
 			order: i.ord, exercise: i.exercise, sets: i.sets, rep_min: i.rep_min, rep_max: i.rep_max,
 			reps: i.rep_min == null ? null : i.rep_max != null && i.rep_max !== i.rep_min ? `${i.rep_min}-${i.rep_max}` : String(i.rep_min),
-			target_weight: fromKg(i.target_kg, u), target_rpe: i.target_rpe, rest_s: i.rest_s, notes: i.notes,
+			target_weight: fromKg(i.target_kg, u), target_rpe: i.target_rpe, duration_s: i.duration_s, rest_s: i.rest_s, notes: i.notes,
 		})),
 	}));
 }

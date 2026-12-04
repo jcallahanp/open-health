@@ -58,13 +58,17 @@ with the same `entry_id` returns the existing rows and writes nothing).
 - `settings(key PK, value)`: timezone, units (`metric`|`imperial`), ingest_token_hash.
 - `meals(id, entry_id, logged_at, meal_type, description, kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg, notes, created_at)`
 - `goals(id, metric, target, since)` — metric in kcal/protein/carbs/fat/fiber/sugar/sodium/weight/steps/sleep; latest `since` <= day applies.
-- `routines(id, name UNIQUE, notes)`; `routine_items(id, routine_id, ord, exercise, sets, rep_min, rep_max, target_kg, target_rpe, rest_s, notes)`
+- `routines(id, name UNIQUE, notes)`; `routine_items(id, routine_id, ord, exercise, sets, rep_min, rep_max, target_kg, target_rpe, rest_s, notes, duration_s)` (duration_s added in migration 0003: timed items, plank 3 x 60 s)
 - `workout_sets(id, entry_id, date, routine, exercise, set_no, set_type, weight_kg, reps, rpe, duration_s, distance_m, notes, created_at)`
 - `body_readings(id, entry_id, measured_at, weight_kg, body_fat_pct, systolic, diastolic, pulse, source, created_at)` (created_at added in migration 0002; writers set it)
 - `daily_metrics(date PK, steps, active_kcal, resting_hr, hrv_ms, sleep_h, deep_h, rem_h, light_h, awake_h, bed_time, wake_time, weight_kg, body_fat_pct, vo2max, source, updated_at)`
-- `med_protocol(id, name, dose, unit, schedule, days, start, end, notes)`
-- `med_log(id, entry_id, taken_at, name, dose, unit, notes)`
-- `bloodwork(id, entry_id, date, marker, value, value_text, unit, ref_low, ref_high, lab, grp)`
+- `med_protocol(id, name, dose, unit, schedule, days, start, end, notes)`: several rows per medication over time; the row
+  with start <= day <= end (no end = open) applies, latest start wins. `schedule` = times per day (empty = 1); `days` =
+  empty (daily), weekdays `Mon,Wed,Fri`, or `every N days` (counted from the row's start). dose 0 = paused.
+- `med_log(id, entry_id, taken_at, name, dose, unit, notes, created_at)` (created_at added in migration 0003)
+- `bloodwork(id, entry_id, date, marker, value, value_text, unit, ref_low, ref_high, lab, grp, created_at)` (created_at
+  added in migration 0003). One lab report = one entry_id over one row per marker; value_text as printed (`<5`), value
+  its number.
 - `ingest_log(id, received_at, source, records, error)`
 
 ## MCP tools (v1)
@@ -82,6 +86,14 @@ All tools read/write D1 only. Weights accept `unit` (`kg`|`lb`), default from se
 - Corrections: `update_entry`, `delete_entry` (by kind + entry_id). A workout entry holds many sets:
   `exercise` (+ `set_no`) narrows it to some sets; set fields (weight, reps, rpe, ...) change one set only.
   Sets moved to another date or renamed to another exercise get the next set numbers there.
+  Kinds: meal, body_reading, workout, med_log, bloodwork. A bloodwork entry holds many markers: `marker` narrows it to
+  one result; value_text and value stay in step (new text sets the number, a new number alone sets the text).
+- Meds behaviour: a dose/schedule change starts a new protocol row from `start` (default today) and ends the row in
+  effect the day before; the same change again is unchanged; `stop` ends open rows (last day = end, default yesterday)
+  and deletes rows planned after it; a later call restarts with a new row. get_med_log adherence per day: due
+  (times_per_day on scheduled days), taken, missed (past days).
+- Bloodwork re-send: without entry_id, the exact same results for that date already stored are returned
+  (already_logged), not written twice.
 
 Duplicate guard: same meal/medication/workout/body reading content within 2 h without `entry_id` returns
 `possible_duplicate` (nothing written) unless `force: true`. Workouts: only calls with 2+ sets are

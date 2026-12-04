@@ -11,10 +11,11 @@ case "$CHUNK" in
   1) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets" ;;
   2) CHECKS="typecheck tools" ;;
   3) CHECKS="typecheck workouts" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts" ;;
-  *) echo "usage: $0 <1|2|3|all>"; exit 2 ;;
+  4) CHECKS="typecheck meds" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts meds" ;;
+  *) echo "usage: $0 <1|2|3|4|all>"; exit 2 ;;
 esac
-EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history"
+EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
 
 FAILED=0
 pass() { echo "PASS $1: $2"; }
@@ -265,6 +266,19 @@ check_workouts() {
   else fail workouts "tools/list got '$names', want '$want_tools'"; fi
   # One PASS/FAIL line per round-trip group (fake data only).
   out=$(node checks/chunk3.mjs "$BASE" 2>&1) || FAILED=1
+  echo "$out"
+  stop_dev
+}
+
+check_meds() {
+  AUTH_UP=""
+  start_dev meds --var LOCAL_NO_AUTH:1 || { fail meds "wrangler dev did not start ($TMP/meds-dev.log)"; return; }
+  local names out
+  names=$(tool_names "$BASE/mcp")
+  if [ "$names" = "$want_tools" ]; then pass meds "tools/list exactly: $names"
+  else fail meds "tools/list got '$names', want '$want_tools'"; fi
+  # One PASS/FAIL line per round-trip group (fake data only).
+  out=$(node checks/chunk4.mjs "$BASE" 2>&1) || FAILED=1
   echo "$out"
   stop_dev
 }

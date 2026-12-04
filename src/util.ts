@@ -129,8 +129,11 @@ export type Kind = {
 	check?: (row: Record<string, any>) => string | null;
 	// Warnings for a row that is stored but looks odd.
 	warn?: (row: Record<string, any>) => string[];
-	// Multi-row kinds (workout): update_entry/delete_entry may narrow an entry to rows by exercise and set_no.
+	// Multi-row kinds (workout, bloodwork): update_entry/delete_entry may narrow an entry to some rows
+	// (workout: exercise + set_no; bloodwork: marker).
 	multiRow?: boolean;
+	// Raw changes made complete before checking, e.g. bloodwork keeps value and value_text in step; or an error text.
+	normalize?: (changes: Record<string, unknown>) => { ok: Record<string, unknown> } | { error: string };
 	// A stored row as the tools return it.
 	show: (row: Record<string, any>, unit: "kg" | "lb") => Record<string, unknown>;
 };
@@ -188,7 +191,7 @@ function differences(k: Kind, stored: Record<string, any>, cols: Record<string, 
 // - else inserts; the insert itself skips an entry_id that exists (a concurrent retry), so it stays one row.
 export async function logOne(o: {
 	kind: string; k: Kind; cols: Record<string, unknown>; entryId?: string; force?: boolean; timeGiven: boolean;
-	same: (stored: Record<string, any>) => boolean; unit: "kg" | "lb"; tool: string;
+	same: (stored: Record<string, any>) => boolean; unit: "kg" | "lb"; tool: string; windowMin?: number;
 }) {
 	const { kind, k, cols, unit } = o;
 	const show = (rows: Record<string, any>[]) => rows.map((r) => k.show(r, unit));
@@ -209,7 +212,7 @@ export async function logOne(o: {
 	} else if (!o.force) {
 		const { results } = await env.DB.prepare(`SELECT * FROM ${k.table} WHERE created_at >= ? ORDER BY id DESC LIMIT 100`)
 			.bind(utcAgo(DUP_MS)).all<Record<string, any>>();
-		const dup = results.find((r) => o.same(r) && minutesApart(String(r[k.time]), String(cols[k.time])) <= DUP_WINDOW_MIN);
+		const dup = results.find((r) => o.same(r) && minutesApart(String(r[k.time]), String(cols[k.time])) <= (o.windowMin ?? DUP_WINDOW_MIN));
 		if (dup) {
 			const d = differences(k, dup, cols, o.timeGiven);
 			return json({

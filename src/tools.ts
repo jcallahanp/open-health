@@ -6,6 +6,8 @@ import { registerBodyTools } from "./body";
 import { registerEntryTools } from "./entries";
 import { registerNutritionTools } from "./nutrition";
 import { registerWorkoutTools } from "./workouts";
+import { registerMedTools } from "./meds";
+import { registerBloodworkTools } from "./bloodwork";
 import { err, getSettings, json, validTimezone } from "./util";
 
 export function registerTools(server: McpServer) {
@@ -38,5 +40,7 @@ export function registerTools(server: McpServer) {
 	registerNutritionTools(server);
 	registerBodyTools(server);
 	registerWorkoutTools(server);
+	registerMedTools(server);
+	registerBloodworkTools(server);
 	registerEntryTools(server);
 }

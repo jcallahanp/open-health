@@ -65,6 +65,11 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
   always the next set (set-by-set logging). set_no computed in the insert (race-safe); update_entry
   renumbers sets moved to another date or exercise. docs/DESIGN.md updated.
 
+- 2026-12-04 (chunk 4): migration 0003 adds `created_at` to med_log and bloodwork (duplicate guard, re-send lookup)
+  and `duration_s` to routine_items. med_protocol `schedule` = times per day, `days` = weekdays or `every N days`.
+  update_entry/delete_entry take `marker` for kind `bloodwork`. Medication duplicate window: taken within 2 h.
+  docs/DESIGN.md updated.
+
 ## Open questions
 
 - None blocking.

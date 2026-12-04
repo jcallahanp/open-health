@@ -1,0 +1,297 @@
+// Medication tools: get_med_protocol, update_med_protocol, log_medication, get_med_log.
+// med_protocol keeps several rows per medication over time: the row with start <= day <= end (no end = open)
+// applies; the latest start wins. A dose or schedule change starts a new row, so past days keep the old dose.
+// Columns: schedule = times per day (empty = 1); days = empty (daily), 'Mon,Wed,Fri' or 'every N days' (from start).
+import { env } from "cloudflare:workers";
+import type { McpServer } from "@modelcontextprotocol/server";
+import { z } from "zod";
+import {
+	addDays, cleanValue, day, endOf, entryIdArg, err, forceArg, getSettings, json, localTime, localToday, logOne, range, unitOf, type Kind,
+} from "./util";
+
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+type Row = Record<string, any>;
+const norm = (x: unknown) => String(x ?? "").trim().replace(/\s+/g, " ");
+const lc = (x: unknown) => norm(x).toLowerCase();
+
+export const medKind: Kind = {
+	table: "med_log",
+	time: "taken_at",
+	fields: {
+		taken_at: { col: "taken_at", type: "time", required: true },
+		name: { col: "name", type: "text", required: true },
+		dose: { col: "dose", type: "number", min: 0, max: 1000000 },
+		unit: { col: "unit", type: "text" },
+		notes: { col: "notes", type: "text" },
+	},
+	show: ({ id, created_at, ...r }) => r,
+};
+
+// --- Schedules ---
+
+const weekday = (d: string) => WEEKDAYS[(new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7];
+const daysApart = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+function parseDays(v: unknown): { weekdays: string[] | null; every: number | null } {
+	const s = norm(v);
+	if (!s) return { weekdays: null, every: null };
+	const m = /^every (\d+) days$/.exec(s);
+	return m ? { weekdays: null, every: Number(m[1]) } : { weekdays: s.split(","), every: null };
+}
+// The days column from the call's days / every_n_days; undefined when neither is given.
+function daysCol(days?: string[], every?: number): string | null | undefined {
+	if (every !== undefined && every > 1) return `every ${every} days`;
+	if (days !== undefined) {
+		const set = WEEKDAYS.filter((w) => days.includes(w));
+		return set.length && set.length < 7 ? set.join(",") : null;
+	}
+	return every === 1 ? null : undefined;
+}
+const timesOf = (r: Row) => (Number(r.schedule) >= 1 ? Number(r.schedule) : 1);
+// Intakes due on day d under row r (0 = not due: paused, another weekday, or not an every-N day).
+export function dueOn(r: Row, d: string) {
+	if (r.dose === 0) return 0;
+	const { weekdays, every } = parseDays(r.days);
+	if (weekdays && !weekdays.includes(weekday(d))) return 0;
+	if (every && daysApart(r.start, d) % every !== 0) return 0;
+	return timesOf(r);
+}
+const applies = (r: Row, d: string) => r.start <= d && (r.end == null || r.end >= d);
+// The row in effect on d: the latest start among the rows that apply.
+export const inEffect = (rows: Row[], d: string) =>
+	rows.filter((r) => applies(r, d)).sort((a, b) => (a.start < b.start ? 1 : a.start > b.start ? -1 : b.id - a.id))[0];
+
+function showRow(r: Row) {
+	const { weekdays, every } = parseDays(r.days), times = timesOf(r);
+	const when = every ? `every ${every} days (from ${r.start})` : weekdays ? weekdays.join(", ") : "daily";
+	return {
+		id: r.id, name: r.name, dose: r.dose, unit: r.unit, times_per_day: times, days: weekdays, every_n_days: every,
+		schedule: `${times > 1 ? `${times} x ` : ""}${when}`, start: r.start, end: r.end, notes: r.notes, ...(r.dose === 0 ? { paused: true } : {}),
+	};
+}
+
+const protocolRows = (name?: string) => (name
+	? env.DB.prepare("SELECT * FROM med_protocol WHERE lower(name) = ? ORDER BY start, id").bind(lc(name))
+	: env.DB.prepare("SELECT * FROM med_protocol ORDER BY lower(name), start, id")).all<Row>().then((r) => r.results);
+const byName = (rows: Row[]) => {
+	const m = new Map<string, Row[]>();
+	for (const r of rows) m.set(lc(r.name), [...(m.get(lc(r.name)) ?? []), r]);
+	return m;
+};
+
+export function registerMedTools(server: McpServer) {
+	server.registerTool("get_med_protocol", {
+		description: "The medication protocol on a date (default today): per medication the row in effect: name, dose (amount per "
+			+ "intake), unit, times_per_day, days (weekdays; null = daily) or every_n_days (counted from that row's start), "
+			+ "schedule (the same as text), start, end (null = open), notes; paused: true when dose is 0. due_on_date = intakes "
+			+ "due that day. upcoming lists rows that start after the date (a new medication or a planned dose change); stopped "
+			+ "lists medications with no row in effect and none planned. history=true returns every row (all dose changes).",
+		inputSchema: z.object({
+			date: day.optional().describe("YYYY-MM-DD; default today"),
+			name: z.string().optional().describe("Only this medication (case-insensitive)"),
+			history: z.boolean().optional().describe("true: every protocol row over time, oldest first"),
+		}),
+	}, async ({ date, name, history }) => {
+		const d = date ?? localToday((await getSettings()).timezone);
+		const rows = await protocolRows(name);
+		if (name && !rows.length) return err(`'${name}' is not in the protocol.`, { status: "not_found" });
+		if (history) return json({ date: d, rows: rows.map((r) => ({ ...showRow(r), in_effect_on_date: applies(r, d) })) });
+		const medications: unknown[] = [], upcoming: unknown[] = [], stopped: unknown[] = [];
+		for (const mine of byName(rows).values()) {
+			const cur = inEffect(mine, d), later = mine.filter((r) => r.start > d);
+			if (cur) medications.push({ ...showRow(cur), due_on_date: dueOn(cur, d) });
+			upcoming.push(...later.map((r) => ({ ...showRow(r), upcoming: true })));
+			if (!cur && !later.length) stopped.push({ name: mine[mine.length - 1].name, last_day: mine.map((r) => r.end).sort().pop() ?? null });
+		}
+		return json({ date: d, medications, upcoming, ...(stopped.length ? { stopped } : {}) });
+	});
+
+	server.registerTool("update_med_protocol", {
+		description: "Add or change one medication in the protocol, matched by name (case-insensitive). dose = amount per intake "
+			+ "(0 = paused: never due, not stopped); unit e.g. mg, mcg, IU, mL, tab; times_per_day = intakes on a scheduled day "
+			+ "('250 mg twice daily' = dose 250, times_per_day 2); days = weekdays (['Mon','Thu']; [] or all 7 = daily) OR "
+			+ "every_n_days (2 = every other day, counted from start; 1 = daily), not both. start = first day of this "
+			+ "dose/schedule (default today). A change of dose, unit, times_per_day, days or every_n_days starts a NEW row from "
+			+ "start and ends the row in effect the day before, so past days keep the old dose; fields not given carry over (a "
+			+ "fixed course keeps its end). Notes or end alone edit the row in effect. Sending the same change again changes "
+			+ "nothing (status unchanged). stop=true ends every open row (last day = end, default yesterday) and cancels rows "
+			+ "planned after it. After a stop, a call with dose (or anything) restarts it as a new row from start, carrying the "
+			+ "last dose and schedule unless given. A new medication needs dose.",
+		inputSchema: z.object({
+			name: z.string().min(1).describe("Medication or supplement name, e.g. 'Vitamin D'"),
+			dose: z.number().optional().describe("Amount per intake in unit; 0 = paused"),
+			unit: z.string().optional().describe("e.g. mg, mcg, IU, g, mL, tab"),
+			times_per_day: z.number().int().optional().describe("Intakes on a scheduled day (default 1)"),
+			days: z.array(z.enum(WEEKDAYS)).optional().describe("Weekdays it is taken, e.g. ['Mon','Wed','Fri']; [] = daily"),
+			every_n_days: z.number().int().optional().describe("Every N days from start (2 = every other day); 1 = daily"),
+			start: day.optional().describe("First day of this dose/schedule, YYYY-MM-DD; default today"),
+			end: day.nullable().optional().describe("Last day (a fixed course); null clears it"),
+			notes: z.string().optional().describe("e.g. 'with breakfast'"),
+			stop: z.boolean().optional().describe("true: stop the medication (last day = end, default yesterday)"),
+		}),
+	}, async (a) => {
+		const nm = norm(a.name), today = localToday((await getSettings()).timezone);
+		if (!nm) return err("name is empty. Nothing changed.");
+		if (a.dose !== undefined && !(a.dose >= 0 && a.dose <= 1000000)) return err(`dose ${a.dose} is not possible: give 0 (paused) or more. Nothing changed.`);
+		if (a.times_per_day !== undefined && !(a.times_per_day >= 1 && a.times_per_day <= 12)) return err("times_per_day must be 1 to 12. Nothing changed.");
+		if (a.every_n_days !== undefined && !(a.every_n_days >= 1 && a.every_n_days <= 90)) return err("every_n_days must be 1 to 90. Nothing changed.");
+		if (a.days?.length && a.every_n_days !== undefined && a.every_n_days > 1) return err("Give days or every_n_days, not both. Nothing changed.");
+		const rows = await protocolRows(nm);
+		const name = rows.length ? rows[rows.length - 1].name : nm;
+		const upd = (r: Row, set: Row) => env.DB.prepare(`UPDATE med_protocol SET ${Object.keys(set).map((c) => `"${c}" = ?`).join(", ")} WHERE id = ?`).bind(...Object.values(set), r.id);
+
+		if (a.stop) {
+			if ([a.dose, a.unit, a.times_per_day, a.days, a.every_n_days, a.start].some((v) => v !== undefined)) {
+				return err("stop takes only name, end (the last day) and notes. Nothing changed.");
+			}
+			if (!rows.length) return err(`'${nm}' is not in the protocol. Nothing changed.`, { status: "not_found" });
+			const last = a.end ?? addDays(today, -1);
+			const open = rows.filter((r) => r.start <= last && (r.end == null || r.end > last)), later = rows.filter((r) => r.start > last);
+			if (!open.length && !later.length) {
+				return json({ status: "already_stopped", name, last_day: rows.map((r) => r.end).sort().pop() ?? null, message: `${name} is already stopped; nothing changed.` });
+			}
+			await env.DB.batch([
+				...open.map((r) => upd(r, { end: last, ...(a.notes !== undefined ? { notes: a.notes.trim() || null } : {}) })),
+				...later.map((r) => env.DB.prepare("DELETE FROM med_protocol WHERE id = ?").bind(r.id)),
+			]);
+			return json({ status: "stopped", name, last_day: last, ended_rows: open.map((r) => ({ start: r.start, end: last })), cancelled_planned_rows: later.map(showRow) });
+		}
+
+		const s0 = a.start ?? today;
+		if (a.end && a.end < s0) return err(`end ${a.end} is before start ${s0}. Nothing changed.`);
+		const given: Row = {};
+		if (a.dose !== undefined) given.dose = a.dose;
+		if (a.unit !== undefined) given.unit = a.unit.trim() || null;
+		if (a.times_per_day !== undefined) given.schedule = a.times_per_day > 1 ? String(a.times_per_day) : null;
+		const dc = daysCol(a.days, a.every_n_days);
+		if (dc !== undefined) given.days = dc;
+		if (a.notes !== undefined) given.notes = a.notes.trim() || null;
+		const DOSING = ["dose", "unit", "schedule", "days"];
+		const canon = (c: string, v: unknown) => (c === "unit" ? lc(v) : c === "schedule" ? String(Number(v) > 1 ? Number(v) : 1) : v ?? null);
+		const diff = (r: Row, set: Row) => Object.keys(set).filter((c) => canon(c, r[c]) !== canon(c, set[c])).map((c) => ({ field: c === "schedule" ? "times_per_day" : c, from: r[c] ?? null, to: set[c] ?? null }));
+
+		// Edit a row in place (same start sent again, or only notes/end): writes only what differs. A row before it that
+		// still runs into it (an interrupted change) ends the day before.
+		const edit = async (r: Row) => {
+			const set: Row = { ...given, ...(a.end !== undefined ? { end: a.end } : {}) };
+			const changes = diff(r, set);
+			const before = rows.filter((x) => x !== r && x.start < r.start && (x.end == null || x.end >= r.start)).pop();
+			const stmts = [];
+			if (changes.length) stmts.push(upd(r, Object.fromEntries(Object.entries(set).filter(([c]) => canon(c, r[c]) !== canon(c, set[c])))));
+			if (before) stmts.push(upd(before, { end: addDays(r.start, -1) }));
+			if (!stmts.length) return json({ status: "unchanged", name, row: showRow(r) });
+			await env.DB.batch(stmts);
+			const now = await env.DB.prepare("SELECT * FROM med_protocol WHERE id = ?").bind(r.id).first<Row>();
+			return json({ status: "updated", name, changes, ...(before ? { previous: { start: before.start, end: addDays(r.start, -1) } } : {}), row: showRow(now!) });
+		};
+		const same = rows.find((r) => r.start === s0);
+		if (same) return edit(same);
+		const cur = inEffect(rows, s0);
+		if (cur && !DOSING.some((c) => c in given && canon(c, cur[c]) !== canon(c, given[c]))) return edit(cur);
+
+		// A new row from s0: a dose/schedule change (cur ends the day before), a restart after a stop, or a new medication.
+		const carry = cur ?? rows.filter((r) => r.start < s0).pop() ?? rows[0];
+		if (!carry && a.dose === undefined) return err(`'${nm}' is new: give dose (and unit, schedule). Nothing changed.`);
+		const next = rows.find((r) => r.start > s0);
+		const pick = (c: string) => (c in given ? given[c] : carry?.[c] ?? null);
+		const end = a.end !== undefined ? a.end : cur ? cur.end : next ? addDays(next.start, -1) : null;
+		const vals = { name, dose: pick("dose"), unit: pick("unit"), schedule: pick("schedule"), days: pick("days"), start: s0, end, notes: pick("notes") };
+		const ins = env.DB.prepare(`INSERT INTO med_protocol (name, dose, unit, schedule, days, start, "end", notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`)
+			.bind(...Object.values(vals));
+		const res = await env.DB.batch<Row>(cur ? [ins, upd(cur, { end: addDays(s0, -1) })] : [ins]);
+		return json({
+			status: cur ? "changed" : carry ? "restarted" : "created", name, row: showRow(res[0].results[0]),
+			...(cur ? { previous: { ...showRow(cur), end: addDays(s0, -1) }, changes: diff(cur, given).filter((c) => c.field !== "notes") } : {}),
+			...(!cur && carry ? { carried_from: { start: carry.start, end: carry.end } } : {}),
+			...(s0 > today ? { upcoming: true } : {}),
+		});
+	});
+
+	server.registerTool("log_medication", {
+		description: "Log a dose taken: name, dose (amount taken), unit, taken_at (local YYYY-MM-DDTHH:MM, default now, not in "
+			+ "the future), notes. Without dose, the dose and unit of the protocol row in effect that day are used; a dose "
+			+ "without unit takes the protocol's unit. Replies: 'logged'; 'already_logged' (same entry_id stored already; nothing "
+			+ "written); 'possible_duplicate' (the same medication, dose and unit, taken within 2 hours of a dose logged in the "
+			+ "last 2 hours, without entry_id: NOT written; if it was a re-send it is already logged; if it was really taken "
+			+ "again call again with force=true). Fix with update_entry, remove with delete_entry (kind 'med_log').",
+		inputSchema: z.object({
+			name: z.string().min(1).describe("Medication name as in the protocol (case-insensitive)"),
+			dose: z.number().optional().describe("Amount taken; default the protocol dose"),
+			unit: z.string().optional().describe("Default the protocol unit"),
+			taken_at: z.string().optional().describe("Local YYYY-MM-DDTHH:MM (24-hour, owner's time zone); default now"),
+			notes: z.string().optional(),
+			entry_id: entryIdArg,
+			force: forceArg,
+		}),
+	}, async (a) => {
+		const s = await getSettings(), u = unitOf(undefined, s);
+		const cols: Row = {};
+		for (const f of ["taken_at", "name", "dose", "unit", "notes"] as const) {
+			if (a[f] === undefined) continue;
+			const c = cleanValue(f, medKind.fields[f], f === "name" ? norm(a[f]) : a[f], u, s.timezone);
+			if ("error" in c) return err(`${c.error} Nothing written.`);
+			cols[f] = c.ok;
+		}
+		cols.taken_at ??= localTime(s.timezone);
+		const rows = await protocolRows(cols.name), cur = inEffect(rows, String(cols.taken_at).slice(0, 10));
+		const warnings: string[] = [];
+		if (rows.length) cols.name = rows[rows.length - 1].name;
+		else warnings.push(`'${cols.name}' is not in the protocol (get_med_protocol lists it); the dose is logged anyway. Add it with update_med_protocol to track adherence.`);
+		if (cols.dose === undefined && cur) { cols.dose = cur.dose; cols.unit ??= cur.unit; }
+		else if (cols.dose !== undefined && cols.unit === undefined && cur) cols.unit = cur.unit;
+		const out = await logOne({
+			kind: "med_log", k: medKind, cols, entryId: a.entry_id, force: a.force, timeGiven: a.taken_at !== undefined, unit: u, tool: "log_medication", windowMin: 120,
+			same: (r) => lc(r.name) === lc(cols.name) && (r.dose ?? null) === (cols.dose ?? null) && lc(r.unit) === lc(cols.unit),
+		});
+		if (!warnings.length) return out;
+		const body = JSON.parse(out.content[0].text);
+		return json({ ...body, warnings: [...(body.warnings ?? []), ...warnings] });
+	});
+
+	server.registerTool("get_med_log", {
+		description: "Doses taken between two local dates (oldest first, each with entry_id), plus adherence per day against the "
+			+ "protocol row in effect that day: due (intakes scheduled: times_per_day on a scheduled day; 0 on other weekdays, "
+			+ "off days of every_n_days and paused days), taken (doses logged that day), missed (due - taken, past days only; "
+			+ "today shows left instead). summary per medication: due, taken (up to due), missed, adherence_pct. "
+			+ "Default: the last 7 days. name = only this medication.",
+		inputSchema: z.object({
+			start_date: day.optional().describe("YYYY-MM-DD, inclusive; default 6 days before end_date"),
+			end_date: day.optional().describe("YYYY-MM-DD, inclusive; default today"),
+			name: z.string().optional().describe("Only this medication (case-insensitive)"),
+		}),
+	}, async ({ start_date, end_date, name }) => {
+		const s = await getSettings(), today = localToday(s.timezone), r = range(start_date, end_date, s.timezone, 7, 366);
+		if ("error" in r) return err(r.error!);
+		const { results: logs } = await env.DB.prepare(`SELECT * FROM med_log WHERE taken_at >= ? AND taken_at < ? ${name ? "AND lower(name) = ?" : ""} ORDER BY taken_at, id LIMIT 5001`)
+			.bind(r.start, endOf(r.end), ...(name ? [lc(name)] : [])).all<Row>();
+		const protocol = byName(await protocolRows(name));
+		const names = new Map<string, string>();
+		for (const [k, v] of protocol) names.set(k, v[v.length - 1].name);
+		for (const l of logs) if (!names.has(lc(l.name))) names.set(lc(l.name), l.name);
+		const sum = new Map<string, { name: string; due: number; taken: number; missed: number }>();
+		const days: unknown[] = [];
+		for (let d = r.start; d <= r.end; d = addDays(d, 1)) {
+			const meds: unknown[] = [];
+			for (const [k, nm] of names) {
+				const row = inEffect(protocol.get(k) ?? [], d), due = row ? dueOn(row, d) : 0;
+				const taken = logs.filter((l) => lc(l.name) === k && l.taken_at.slice(0, 10) === d).length;
+				if (!due && !taken) continue;
+				const past = d < today, missed = past ? Math.max(0, due - taken) : 0;
+				meds.push({
+					name: nm, due, taken, ...(past ? { missed } : { left: Math.max(0, due - taken) }),
+					status: !due ? "not_scheduled" : taken >= due ? "taken" : past ? (taken ? "partly_missed" : "missed") : "open",
+					...(row ? { dose: row.dose, unit: row.unit } : {}),
+				});
+				const t = sum.get(k) ?? { name: nm, due: 0, taken: 0, missed: 0 };
+				t.due += due; t.taken += Math.min(taken, due); t.missed += missed;
+				sum.set(k, t);
+			}
+			days.push({ date: d, meds });
+		}
+		return json({
+			start_date: r.start, end_date: r.end, today,
+			summary: [...sum.values()].map((t) => ({ ...t, adherence_pct: t.due ? Math.round((100 * t.taken) / t.due) : null })),
+			days, count: Math.min(logs.length, 5000), doses: logs.slice(0, 5000).map((l) => medKind.show(l, "kg")),
+			...(logs.length > 5000 ? { truncated: true } : {}),
+		});
+	});
+}

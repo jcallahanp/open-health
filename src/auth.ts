@@ -5,7 +5,7 @@
 // - Session cookie "<payload>.<HMAC-SHA256>" signed with a key derived from the passphrase, so
 //   changing the passphrase signs everyone out and there is no second secret.
 import { errorPage, simplePage } from "./layout";
-import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
+import { authorizationErrorRedirect, type AuthRequest, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 
 const SESSION = "__Host-oh_session";
 const DAYS = 30;
@@ -110,14 +110,17 @@ export function html(body: string, status = 200, headers: Record<string, string>
 
 // Form posts back to the same URL (action omitted), so /authorize keeps its query string.
 // The error sits right under the field and is tied to it (aria-describedby, aria-invalid).
-function passphraseForm(title: string, note: string, button: string, error = "", status = 200) {
+// o.before: HTML between the note and the field (the consent rows); o.deny: a secondary Deny button that skips the
+// passphrase (formnovalidate) and posts decision=deny.
+function passphraseForm(title: string, note: string, button: string, error = "", status = 200, o: { before?: string; deny?: boolean } = {}) {
 	const err = error ? ` aria-invalid="true" aria-describedby="pp-err"` : "";
+	const submit = `<button class="btn" type="submit"${o.deny ? ' name="decision" value="allow"' : ""}>${esc(button)}</button>`;
 	return html(`<form class="c" method="post"><h1>${esc(title)}</h1>
-<p class="m">${esc(note)}</p>
+<p class="m">${esc(note)}</p>${o.before ?? ""}
 <div class="f"><label for="pp">Passphrase</label>
 <input id="pp" type="password" name="passphrase" autocomplete="current-password" required autofocus${err}>
 ${error ? `<p class="fe" id="pp-err" role="alert">${esc(error)}</p>` : ""}</div>
-<button class="btn" type="submit">${esc(button)}</button></form>`, status, {}, title);
+${o.deny ? `<div class="acts">${submit}<button class="btn sec" type="submit" name="decision" value="deny" formnovalidate>Deny</button></div>` : submit}</form>`, status, {}, title);
 }
 
 // --- /authorize (OAuth grant for MCP clients) ---
@@ -149,13 +152,19 @@ async function authorize(request: Request, env: ProviderEnv) {
 	// The name is self-chosen by the client; the redirect host is where the grant really goes.
 	let host = req.redirectUri;
 	try { host = new URL(req.redirectUri).host || req.redirectUri; } catch {}
+	// Consent component: what asks, where the access goes, what it allows, as labelled rows; then Allow or Deny.
+	const rows = `<dl class="kv"><div><dt>App (the name it gave itself)</dt><dd>${esc(name)}</dd></div><div><dt>Access is sent to</dt><dd>${esc(host)}</dd></div><div><dt>It can</dt><dd>Read and write your health data</dd></div></dl>`;
 	const page = (error = "", status = 200) =>
-		passphraseForm("Connect to open-health", `"${name}" wants to read and write your health data. Access will be sent to ${host}. Allow only if you recognise that address. Enter your passphrase to allow it.`, "Allow", error, status);
+		passphraseForm("Connect to open-health", "Allow only if you started this connection and recognise the address.", "Allow", error, status, { before: rows, deny: true });
 
 	if (request.method === "GET") return page();
 	if (request.method !== "POST") return errorPage(405);
 	if (!sameOrigin(request)) return errorPage(403, "Forbidden: cross-site form post.");
 	const form = await request.formData();
+	// Deny (OAuth 2.1 / RFC 6749 4.1.2.1): back to the client's registered redirect URI with error=access_denied and its state.
+	if (form.get("decision") === "deny") {
+		return new Response(null, { status: 302, headers: { location: authorizationErrorRedirect(req, "access_denied"), ...noStore } });
+	}
 	const ok = await verify(env, request, String(form.get("passphrase") ?? ""), page);
 	if (ok !== "ok") return ok;
 	return grant(env, req);
@@ -200,7 +209,7 @@ export async function signin(request: Request, env: Env) {
 // GET shows a button; only a same-origin POST clears the session (no sign-out by link or image).
 export function signout(request: Request) {
 	if (request.method === "GET") {
-		return html(`<form class="c" method="post"><h1>Sign out?</h1><p class="m">You will need your passphrase to sign in again.</p><div class="acts"><button class="btn" type="submit">Sign out</button><a class="lk" href="/">Cancel</a></div></form>`, 200, {}, "Sign out");
+		return html(`<form class="c" method="post"><h1>Sign out?</h1><p class="m">You will need your passphrase to sign in again.</p><div class="acts"><button class="btn" type="submit">Sign out</button><a class="btn sec" href="/">Cancel</a></div></form>`, 200, {}, "Sign out");
 	}
 	if (request.method !== "POST") return errorPage(405);
 	if (!sameOrigin(request)) return errorPage(403, "Forbidden: sign out with the button.");

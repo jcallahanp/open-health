@@ -242,6 +242,8 @@ check_demo() {
     h=$(curl -s -m 5 "http://localhost:$port/healthz") && [ -n "$h" ] && break
     sleep 1
   done
+  # The URL list prints once demo.sh's own probe answers; on a slow machine that can trail ours.
+  for i in $(seq 1 30); do grep -q "localhost:$port/mcp" "$TMP/demo.log" && break; sleep 1; done
   local names banner; names=$(tool_names "http://localhost:$port/mcp")
   banner=$(curl -s "http://localhost:$port/" | grep -c "Demo: fake data")
   if [ "$(echo "$h" | jq -r '.demo' 2>/dev/null)" = true ] && [ "$names" = "$want_tools" ] && grep -q "localhost:$port/mcp" "$TMP/demo.log" && [ "$banner" -ge 1 ]; then

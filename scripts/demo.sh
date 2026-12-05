@@ -32,11 +32,11 @@ trap 'exit 130' INT TERM
 
 # The URLs only once the server answers.
 for _ in $(seq 1 120); do
-  curl -s -m 2 -o /dev/null "http://localhost:$PORT/healthz" && break
+  curl -s -m 10 -o /dev/null "http://localhost:$PORT/healthz" && break
   kill -0 "$DEV" 2>/dev/null || exit 1
   sleep 1
 done
-curl -s -m 2 -o /dev/null "http://localhost:$PORT/healthz" || { echo "the demo server did not answer on port $PORT"; exit 1; }
+curl -s -m 10 -o /dev/null "http://localhost:$PORT/healthz" || { echo "the demo server did not answer on port $PORT"; exit 1; }
 cat <<MSG
 
 open-health demo is ready (fake data, no sign-in):

@@ -7,6 +7,10 @@ account. A private dashboard and a web MCP console show it. Wearable data (Apple
 Health Connect) can be pushed in. The server makes no LLM calls and needs no API keys: your agent
 estimates macros, the server stores them.
 
+**Live demo** (fake data, resets daily, no sign-in): https://open-health-demo.jcallahanp.workers.dev ·
+[console](https://open-health-demo.jcallahanp.workers.dev/console) · MCP endpoint
+`https://open-health-demo.jcallahanp.workers.dev/mcp`
+
 | Dashboard | MCP console |
 |---|---|
 | ![Dashboard with fake demo data](docs/screenshots/dashboard-1440.png) | ![Web MCP console calling a tool](docs/screenshots/console-1440.png) |

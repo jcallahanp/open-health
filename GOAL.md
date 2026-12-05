@@ -106,6 +106,7 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
 - 2026-12-04: ingest keying (chunk 10b): every sample by (source, metric, start, end), except day aggregates (by the
   vendor-local date as sent, so a phone time zone change replaces a day instead of adding to it) and sleep (by night:
   a new export replaces every stored segment it overlaps); newer export wins; migration 0008 rebuilds stored daily totals.
+- 2026-12-05: John approved: hosted demo deployed to https://open-health-demo.jcallahanp.workers.dev (DEMO_MODE=1, own D1 + KV, config in gitignored wrangler.demo.jsonc); repo made public; history left as is.
 
 ## Open questions
 

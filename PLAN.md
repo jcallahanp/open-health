@@ -20,4 +20,4 @@ Decisions: GOAL.md. Design: docs/DESIGN.md. Options study (2026-12-04): `docs/op
 | 10a | Known issues: docs/dup-guard guidance, demo friction, meds taper | each known issue has a failing-then-passing check; `all` PASS | Done |
 | 10b | Known issues: ingest time-zone change, moved re-staged night, migration 0007 recompute | same | Done |
 | 10c | Release prep: full `checks/run.sh all`, secrets/personal-data audit of history, GitHub Actions CI (typecheck + offline checks, no API key) | all PASS; audit clean; CI green | Done |
-| 11 | **John:** approve hosted demo deploy (public URL) and making the repo public | John says yes | Waiting on John later |
+| 11 | **John:** approve hosted demo deploy (public URL) and making the repo public | John says yes | Done |

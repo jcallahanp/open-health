@@ -1,11 +1,11 @@
 # Progress
 
-**Now:** chunk 11 waiting on John: approve public demo deploy (workers.dev) and making the repo public.
+**Now:** v1 released. Demo live; repo public. Nothing open.
 
 ## Waiting on John
 
 - [x] Architecture, database, scope, wearables, license (2026-12-04).
-- [ ] Later (chunk 11): hosted demo deploy + make repo public.
+- [x] Hosted demo deploy + make repo public (2026-12-05).
 
 ## Blocked
 
@@ -54,3 +54,4 @@
 - 2026-12-05: 10a/10b checked (meds PASS; one tz partial-day ingest defect + nits fixed in e38e0fb, 130 PASS). 10a, 10b Done; final verification happens in 10c.
 - 2026-12-05: chunk 10c built: GitHub Actions CI (.github/workflows/ci.yml: Node 22, npm ci cached, typecheck, `checks/run.sh all` offline, fetch-depth 0, no secrets/keys; run 47454956460 green, 130 PASS); history audit docs/release-audit.md (clean; one old GOAL.md line names the health-mcp domain, current line fixed, history rewrite left to John); package.json repository/engines/cloudflare.bindings description; SECURITY.md; README "Known issues and limitations"; demo URL probe 10 s + demo check waits for the URL line (CI cold-start race). `checks/run.sh all`: 130 PASS, exit 0.
 - 2026-12-05: 10c Done: CI green on GitHub (130 PASS, no keys), history audit clean (docs/release-audit.md). Waiting on John for chunk 11.
+- 2026-12-05: chunk 11: demo deployed (open-health-demo.jcallahanp.workers.dev, seeded, /healthz demo:true, ingest 403), repo public, private vulnerability reporting on.

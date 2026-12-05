@@ -36,17 +36,17 @@ export const workoutKind: Kind = {
 // --- Showing sets ---
 
 const num = (v: number) => String(round(v, 2));
-// One set as text, e.g. "warmup 60 kg x 5", "140 kg x 1 @ RPE 8", "60 s", "5000 m in 1500 s".
+// One set as text, e.g. "warmup 60 kg × 5", "140 kg × 1 @ RPE 8", "60 s", "5000 m in 1500 s".
 export function setText(r: Record<string, any>, u: "kg" | "lb") {
 	const parts: string[] = [];
-	if (r.weight_kg != null && r.weight_kg > 0) parts.push(`${num(fromKg(r.weight_kg, u)!)} ${u}${r.reps != null ? ` x ${r.reps}` : ""}`);
+	if (r.weight_kg != null && r.weight_kg > 0) parts.push(`${num(fromKg(r.weight_kg, u)!)} ${u}${r.reps != null ? ` × ${r.reps}` : ""}`);
 	else if (r.reps != null) parts.push(`${r.reps} reps`);
 	if (r.distance_m != null) parts.push(`${num(r.distance_m)} m`);
 	if (r.duration_s != null) parts.push(`${parts.length ? "in " : ""}${r.duration_s} s`);
 	if (r.rpe != null) parts.push(`@ RPE ${num(r.rpe)}`);
 	return `${r.set_type && r.set_type !== "normal" ? `${r.set_type} ` : ""}${parts.join(" ")}`;
 }
-// Consecutive identical sets as one line ("5 x 120 kg x 8 @ RPE 8"); different sets never merge.
+// Consecutive identical sets as one line ("5 sets: 120 kg × 8 @ RPE 8"); different sets never merge.
 function summary(rows: Record<string, any>[], u: "kg" | "lb") {
 	const out: { text: string; n: number }[] = [];
 	for (const r of rows) {
@@ -292,7 +292,7 @@ export function registerWorkoutTools(server: McpServer) {
 	server.registerTool("get_workouts", {
 		description: "Logged workouts, grouped by date (oldest first), then by exercise in the order first done that day, with "
 			+ "every set in order (set_no, set_type, weight in `unit`, reps, rpe, duration_s, distance_m, notes, entry_id). Each "
-			+ "exercise also has summary lines: identical consecutive sets merge ('5 sets: 120 kg x 8 @ RPE 8'), different sets "
+			+ "exercise also has summary lines: identical consecutive sets merge ('5 sets: 120 kg × 8 @ RPE 8'), different sets "
 			+ "never do, so a top single and its back-offs stay separate lines. Filter by start_date/end_date (default the last "
 			+ "30 days), exercise and routine (case-insensitive), or entry_id (any date). Up to 5,000 sets.",
 		inputSchema: z.object({

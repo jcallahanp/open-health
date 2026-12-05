@@ -40,9 +40,9 @@ await check("seed_lifts", async () => {
 	const h = (await get("get_exercise_history", { exercise: "Squat" })).exercises[0];
 	const s = [...h.recent_sessions].reverse(); // oldest first
 	want(s.length >= 5, "at least 5 squat sessions", s.length);
-	const tops = s.filter((x) => /x 1 @ RPE/.test(x.best_set ?? ""));
+	const tops = s.filter((x) => /× 1 @ RPE (7\.5|8|8\.5)$/.test(x.best_set ?? ""));
 	want(tops.length >= 4 && tops[tops.length - 1].best_e1rm > tops[0].best_e1rm, "top singles go up", tops.map((x) => x.best_set));
-	want(s.some((x) => !/x 1 @/.test(x.best_set ?? "")), "a deload session (no top single)", s.map((x) => x.best_set));
+	want(s.some((x) => /× 1 @ RPE 6\.5$/.test(x.best_set ?? "")), "a deload session (easy single @ RPE 6.5, lighter back-offs)", s.map((x) => x.best_set));
 	want(h.last_date >= addDays(TODAY, -10), "squatted in the last 10 days", h.last_date);
 	const w = await get("get_workouts", { start_date: addDays(TODAY, -13), end_date: TODAY });
 	want(w.days_count >= 6 && w.days_count <= 8, "~4 workouts a week (6-8 in 14 days)", w.days_count);

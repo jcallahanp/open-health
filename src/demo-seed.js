@@ -128,22 +128,19 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 	const every = (e, n) => Math.floor(e / n);
 	const plank = (e) => 45 + 5 * every(e, 2);
 
-	// Main lift block: warm-ups, top single @ RPE ~8, back-offs. Deload: lighter back-offs only.
+	// Main lift block: warm-ups, top single @ RPE ~8, back-offs. Deload: an easy single at ~90% (intensity kept, so every
+	// week has a heavy day and the dashboard's like-for-like lift change has singles in both windows), lighter back-offs.
 	function mainLift(r, name, top, backPct, backSets, deload) {
 		const sets = [{ exercise: name, set_type: "warmup", lb: 45, reps: 10 }];
-		const work = deload ? round5(top * 0.65) : top;
+		const single = deload ? round5(top * 0.9) : top;
 		for (const [pct, reps] of [[0.4, 5], [0.55, 5], [0.7, 3], [0.8, 2], [0.9, 1]]) {
 			const w = round5(top * pct);
-			if (w > 45 && w < work) sets.push({ exercise: name, set_type: "warmup", lb: w, reps });
+			if (w > 45 && w < single) sets.push({ exercise: name, set_type: "warmup", lb: w, reps });
 		}
-		if (!deload) {
-			const x = r();
-			sets.push({ exercise: name, set_type: "normal", lb: top, reps: 1, rpe: x < 0.12 ? 8.5 : x < 0.24 ? 7.5 : 8, notes: "top single" });
-			const back = round5(top * backPct);
-			for (let s = 0; s < backSets; s++) sets.push({ exercise: name, set_type: "normal", lb: back, reps: 5, rpe: [7, 7.5, 8][Math.min(s, 2)] });
-		} else {
-			for (let s = 0; s < backSets; s++) sets.push({ exercise: name, set_type: "normal", lb: work, reps: 5, rpe: 6 });
-		}
+		const x = r();
+		sets.push({ exercise: name, set_type: "normal", lb: single, reps: 1, rpe: deload ? 6.5 : x < 0.12 ? 8.5 : x < 0.24 ? 7.5 : 8, notes: deload ? "easy single" : "top single" });
+		const back = round5(top * (deload ? 0.65 : backPct));
+		for (let s = 0; s < backSets; s++) sets.push({ exercise: name, set_type: "normal", lb: back, reps: 5, rpe: deload ? 6 : [7, 7.5, 8][Math.min(s, 2)] });
 		return sets;
 	}
 	// Accessory: n sets of reps (the last set sometimes one short), lighter and one set fewer in a deload.
@@ -218,7 +215,8 @@ export function demoSeed({ now, timezone = DEMO_DEFAULTS.timezone, units = DEMO_
 	dates.forEach((d, i) => {
 		const r = rng(`workout-${i}`); // per day, so a skipped day never shifts the others
 		const name = plan[weekday(d)];
-		const miss = rw() < 0.09;
+		// A few skipped sessions, only on Fridays (the second Upper day): each main lift keeps one session a week.
+		const miss = rw() < 0.15 && weekday(d) === 4;
 		if (!name || miss || i < 2 || !done(d, "19:00")) return;
 		const w = weekOf(d), dl = w === deloadW;
 		trained.add(d);

@@ -114,17 +114,17 @@ await check("get_workouts", async () => {
 	const sq = exOf(d, "Back Squat");
 	want(sq.sets.map((s) => s.set_no).join() === "1,2,3,4,5,6,7,8,9", "squat sets 1..9 in order", sq.sets);
 	const sum = sq.summary;
-	want(JSON.stringify(sum) === JSON.stringify(["warmup 60 kg x 5", "warmup 100 kg x 3", "140 kg x 1 @ RPE 8", "5 sets: 120 kg x 8 @ RPE 8", "102.1 kg x 5"]),
+	want(JSON.stringify(sum) === JSON.stringify(["warmup 60 kg × 5", "warmup 100 kg × 3", "140 kg × 1 @ RPE 8", "5 sets: 120 kg × 8 @ RPE 8", "102.1 kg × 5"]),
 		"summary keeps top single and back-offs apart (no '6x1'-style merge)", sum);
 	const lp = exOf(d, "Leg Press").summary;
-	want(lp.join(" | ") === "200 kg x 10 @ RPE 9 | dropset 150 kg x 8 | dropset 100 kg x 8", "dropset chain", lp);
+	want(lp.join(" | ") === "200 kg × 10 @ RPE 9 | dropset 150 kg × 8 | dropset 100 kg × 8", "dropset chain", lp);
 	const pl = exOf(d, "Plank");
 	want(pl.sets[0].duration_s === 60 && pl.sets[0].weight === undefined && pl.summary.join() === "60 s,failure 45 s", "timed plank", pl);
 	const run = exOf(d, "Run");
 	want(run.sets[0].distance_m === 5000 && run.sets[0].duration_s === 1500 && run.sets[0].notes === "easy pace" && run.summary[0] === "5000 m in 1500 s", "5 km run with time", run);
 	const lb = await day(D1, { unit: "lb", exercise: "romanian deadlift" });
 	const rdl = lb.days[0].exercises;
-	want(rdl.length === 1 && rdl[0].sets.every((s) => s.weight === 225) && rdl[0].summary.join(" | ") === "2 sets: 225 lb x 8 | 225 lb x 8 @ RPE 9", "exercise filter + lb display", rdl);
+	want(rdl.length === 1 && rdl[0].sets.every((s) => s.weight === 225) && rdl[0].summary.join(" | ") === "2 sets: 225 lb × 8 | 225 lb × 8 @ RPE 9", "exercise filter + lb display", rdl);
 	const byEntry = (await call("get_workouts", { entry_id: "chk-wo-2" })).data;
 	want(byEntry.sets === 4 && byEntry.days[0].date === D2, "entry_id filter", byEntry);
 	const range = (await call("get_workouts", { start_date: D1, end_date: D2, routine: "lower a" })).data;
@@ -192,7 +192,7 @@ await check("update_entry", async () => {
 	const top = await call("update_entry", { kind: "workout", entry_id: ids.s1, exercise: "back squat", set_no: 3, changes: { weight: 142.5, rpe: 8.5 }, unit: "kg" });
 	want(!top.isError && top.data.status === "updated" && top.data.rows_changed === 1 && top.data.rows[0].weight_kg === 142.5 && top.data.rows[0].set_no === 3, "one set changed by exercise + set_no", top.data);
 	const sq = exOf(await day(D1), "Back Squat");
-	want(sq.summary[2] === "142.5 kg x 1 @ RPE 8.5" && sq.summary[3] === "5 sets: 120 kg x 8 @ RPE 8", "only the top single changed", sq.summary);
+	want(sq.summary[2] === "142.5 kg × 1 @ RPE 8.5" && sq.summary[3] === "5 sets: 120 kg × 8 @ RPE 8", "only the top single changed", sq.summary);
 	const many = await call("update_entry", { kind: "workout", entry_id: ids.s1, changes: { reps: 5 } });
 	want(many.isError && /set_no/.test(many.data.message), "a set field without set_no is refused", many.data);
 	const rename = await call("update_entry", { kind: "workout", entry_id: ids.s1, changes: { exercise: "Hack Squat" } });

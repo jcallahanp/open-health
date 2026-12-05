@@ -19,7 +19,7 @@ Only these. Same versions as `~/projects/health-mcp/package.json` unless a newer
 |---|---|---|
 | `/mcp` | OAuth bearer | MCP, Streamable HTTP |
 | `/authorize`, `/token`, `/register`, `/.well-known/*` | public | OAuth 2.1 provider (dynamic client registration) |
-| `/authorize` page | owner | Asks for `OWNER_PASSPHRASE`; on match, completes the grant |
+| `/authorize` page | owner | Shows the app name, the redirect host and the access as labelled rows; Allow needs `OWNER_PASSPHRASE`, Deny (same-origin POST, no passphrase) redirects to the client with `error=access_denied` and its `state` |
 | `/signin`, `/signout` | owner | Browser session for dashboard and console (passphrase form) |
 | `/` | owner | Dashboard |
 | `/console`, `/console/rpc` | owner | Web MCP console (port of health-mcp `/console`) |
@@ -252,6 +252,20 @@ trend). One `db.batch` per render (header `server-timing: d1;desc="1 batch, N st
 tool modules. Next routine = what followed the latest run of routines last time; a training day = that weekday
 trained in 2+ of the last 4 weeks. All stored text escaped.
 
+Since the 2026-12-05 UI audit (docs/design-system.md): cards sit in grid rows that share edges (Nutrition + Sleep,
+Lifts + Meds, Weight + Bloodwork); on phones the page title and range tabs come first, then Today, the cards, Latest
+data and Connect; a brand-new account gets a "Start here: connect your AI" card first. Every chart shows its top and
+bottom scale values and its first and last date; a day with nothing logged is a gap, a logged 0 a mark on the baseline.
+- Lift change (main lifts): each session's top set (best e1RM); the first 2 weeks of sessions in the period against the
+  last 2 weeks; shown only when both windows have 2+ sessions whose top sets are in the same rep range (1-3, 4-6, 7-12,
+  13+), as the best e1RM of that range, late minus early; else "–" with a footnote.
+- Set counts (Today list, logged session, week volume): only sets that were done (reps >= 1, or a timed / distance set),
+  never warm-ups. Set text uses "×" (also in the tools' `text` / `summary` fields).
+- Blood pressure category (AHA, adults): Normal < 120 and < 80; Elevated 120-129 and < 80; Stage 1 130-139 or 80-89;
+  Stage 2 >= 140 or >= 90; Hypertensive crisis > 180 and/or > 120.
+- Demo seed: deload weeks keep an easy single (~90%, RPE 6.5) and skipped sessions fall only on Fridays, so each main
+  lift has heavy singles in both 2-week windows.
+
 ## Console, settings, export (chunk 7)
 
 - Owner pages share one header (src/layout.ts): brand, Dashboard | Console | Settings, sign out. Signed out -> `/signin?next=`
@@ -260,8 +274,11 @@ trained in 2+ of the last 4 weeks. All stored text escaped.
   notifications/initialized, tools/list, tools/call; run in-process by the same MCP handler as `/mcp`.
 - `/settings` posts (same-origin, form content types): save time zone + units; generate/rotate ingest token (shown once,
   SHA-256 stored, PRG + one-time flash, rotate confirmed). Demo: read-only (403).
-- UI: dark only. Shared design system in `src/layout.ts` (colour/type tokens, one `.btn`, `.ct` card titles, `topbar`,
-  `simplePage` for sign-in/consent/sign-out, `errorPage` for HTML 4xx). Console write examples only fill the form outside
+- UI: dark only. Design system: docs/design-system.md. `src/layout.ts` holds the tokens (colour, type, spacing, radius;
+  checked by `checks/values.mjs --strict`) and every shared component (card, caption, figure, chart, pill, empty state,
+  list row, field, callout, copy value, consent rows), plus `topbar`, `simplePage` for sign-in/consent/sign-out and
+  `errorPage` for HTML 4xx. The console's result pill reports what the tool did (Logged, Not written: possible
+  duplicate, Tool error), the HTTP status second. Console write examples only fill the form outside
   demo mode; required fields are checked in the page before sending. `/export`: JSON of every table (attachment), `?format=csv&table=` from a fixed list.
 
 ## Free-tier budget

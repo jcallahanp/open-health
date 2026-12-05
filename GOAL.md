@@ -107,6 +107,12 @@ Status: **decisions made 2026-12-04. Nothing is built yet.**
   vendor-local date as sent, so a phone time zone change replaces a day instead of adding to it) and sleep (by night:
   a new export replaces every stored segment it overlaps); newer export wins; migration 0008 rebuilds stored daily totals.
 - 2026-12-05: John approved: hosted demo deployed to https://open-health-demo.jcallahanp.workers.dev (DEMO_MODE=1, own D1 + KV, config in gitignored wrangler.demo.jsonc); repo made public; history left as is.
+- 2026-12-05 (UI audit fixes): design system in docs/design-system.md; type, spacing and radius tokens join the colour
+  tokens in src/layout.ts, every shared component is defined once there, and `checks/values.mjs --strict` (vendored)
+  runs in checks/run.sh. Dashboard lift change compares like with like (2+ sessions per 2-week window, same rep range,
+  else "–"); set counts skip 0-rep rows; "×" in set text (tool output too); AHA "Hypertensive crisis" category; consent
+  page has labelled rows and a Deny button (error=access_denied); settings is one column; the demo seed keeps an easy
+  single in deload weeks. docs/DESIGN.md updated.
 
 ## Open questions
 

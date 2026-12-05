@@ -20,8 +20,9 @@ case "$CHUNK" in
   9) CHECKS="typecheck guide demo" ;;
   10a) CHECKS="typecheck fixes10a demo guide meds seed" ;;
   10b) CHECKS="typecheck migration7 migration8 ingest" ;;
-  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 migration8 ingest uiaudit guide fixes10a" ;;
-  *) echo "usage: $0 <1|2|3|4|5|6|7|8|8b|9|10a|10b|all>"; exit 2 ;;
+  uifix) CHECKS="typecheck values uifix oauth dashboard seed workouts console" ;;
+  all) CHECKS="typecheck noauth metadata oauth session ratelimit bypass demo secrets tools workouts migration4 meds seed seedmorning dashboard console migration7 migration8 ingest uiaudit guide fixes10a values uifix" ;;
+  *) echo "usage: $0 <1|2|3|4|5|6|7|8|8b|9|10a|10b|uifix|all>"; exit 2 ;;
 esac
 EXPECTED_TOOLS="get_settings set_settings log_meal get_meals get_nutrition_summary set_goal get_goals log_body_reading get_body_readings get_daily_metrics update_entry delete_entry create_routine get_routines delete_routine log_workout get_workouts get_exercise_history get_med_protocol update_med_protocol log_medication get_med_log log_bloodwork get_bloodwork"
 
@@ -156,6 +157,16 @@ check_oauth() {
   loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$url" -H "Origin: https://evil.example" --data-urlencode "passphrase=$PASSPHRASE")
   case "$loc" in 403\ ) ;; *) fail oauth "cross-origin form post not refused: '$loc'"; return ;; esac
 
+  # Deny: no passphrase needed, same-origin only, back to the client with error=access_denied and its state (OAuth 2.1).
+  grep -q 'name="decision" value="deny" formnovalidate>Deny</button>' "$TMP/form.html" && grep -q '<dt>Access is sent to</dt><dd>localhost:9</dd>' "$TMP/form.html" \
+    || { fail oauth "consent page lacks the labelled rows or the Deny button"; return; }
+  loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$url" -H "Origin: https://evil.example" --data-urlencode "decision=deny")
+  case "$loc" in 403\ ) ;; *) fail oauth "cross-origin deny not refused: '$loc'"; return ;; esac
+  loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$url" -H "Origin: $BASE" --data-urlencode "decision=deny")
+  if [ "${loc%% *}" != 302 ] || ! echo "$loc" | grep -q '^302 http://localhost:9/callback?' || ! echo "$loc" | grep -q 'error=access_denied' || ! echo "$loc" | grep -q 'state=chk123' || echo "$loc" | grep -q 'code='; then
+    fail oauth "Deny did not redirect with error=access_denied + state: '$loc'"; return
+  fi
+
   loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$url" -H "Origin: $BASE" --data-urlencode "passphrase=$PASSPHRASE")
   code=$(echo "$loc" | sed -n 's/.*[?&]code=\([^&]*\).*/\1/p'); code=$(printf '%b' "${code//%/\\x}") # URL-decode
   if [ "${loc%% *}" != 302 ] || [ -z "$code" ] || ! echo "$loc" | grep -q 'state=chk123'; then fail oauth "right passphrase gave no code: '$loc'"; return; fi
@@ -166,7 +177,7 @@ check_oauth() {
 
   names=$(tool_names "$BASE/mcp" -H "Authorization: Bearer $tok")
   if [ "$names" = "$want_tools" ]; then
-    pass oauth "register -> /authorize form (shows redirect host, no-frame headers) -> wrong passphrase 403 -> cross-origin post 403 -> right passphrase 302 code -> /token -> bearer tools/list: $names"
+    pass oauth "register -> /authorize form (labelled app/host rows, Deny, no-frame headers) -> Deny 302 error=access_denied+state (cross-origin deny 403) -> wrong passphrase 403 -> cross-origin post 403 -> right passphrase 302 code -> /token -> bearer tools/list: $names"
   else
     fail oauth "bearer tools/list got '$names', want '$want_tools'"
   fi
@@ -407,6 +418,7 @@ check_dashboard() {
   grep -q 'class="tick"' "$TMP/dash.html" && missing="$missing checkbox-like-tick"
   [ "$(grep -o '<li class="task[^"]*"><a href="#\(weight\|lifts\|meds\|nutrition\)">' "$TMP/dash.html" | wc -l)" = 4 ] || missing="$missing today-rows-not-links"
   grep -qF 'name="back" value="/"' "$TMP/dash.html" || missing="$missing tz-prompt"
+  grep -qF 'Start here: connect your AI' "$TMP/dash.html" || missing="$missing first-step-card"
   hdrs=""
   grep -qi '^cache-control: private, no-store' "$TMP/dash.hdrs" || hdrs="$hdrs cache-control"
   grep -qi "^content-security-policy: frame-ancestors 'none'" "$TMP/dash.hdrs" || hdrs="$hdrs csp"
@@ -438,13 +450,13 @@ check_dashboard() {
   # 2b. Blood pressure label = AHA category of the latest reading, at the category edges.
   local yday bpbad="" i=0 sbp dbp want got
   yday=$(date -u -d yesterday +%F)
-  for t in "119 79 Normal" "120 79 Elevated" "129 79 Elevated" "130 70 Stage 1" "120 80 Stage 1" "139 89 Stage 1" "140 70 Stage 2" "110 90 Stage 2"; do
+  for t in "119 79 Normal" "120 79 Elevated" "129 79 Elevated" "130 70 Stage 1" "120 80 Stage 1" "139 89 Stage 1" "140 70 Stage 2" "110 90 Stage 2" "180 120 Stage 2" "181 70 Hypertensive crisis" "150 121 Hypertensive crisis"; do
     read -r sbp dbp want <<<"$t"; i=$((i + 1))
     call_tool "$BASE/mcp" log_body_reading "$(jq -nc --arg m "${yday}T08:$(printf %02d $i)" --argjson s "$sbp" --argjson d "$dbp" '{measured_at:$m,systolic:$s,diastolic:$d}')" >/dev/null
     got=$(curl -s "$BASE/" | grep -o "$sbp / $dbp</span><small>mmHg</small></div><span class=\"pill [a-z]*\">[^<]*" | sed 's/.*">//')
     [ "$got" = "$want" ] || bpbad="$bpbad $sbp/$dbp:want='$want',got='$got'"
   done
-  if [ -z "$bpbad" ]; then pass dashboard_bp "BP pill = AHA category at the edges (119/79 Normal, 120-129/<80 Elevated, 130/x or x/80-89 Stage 1, 140/x or x/90 Stage 2)"
+  if [ -z "$bpbad" ]; then pass dashboard_bp "BP pill = AHA category at the edges (119/79 Normal, 120-129/<80 Elevated, 130/x or x/80-89 Stage 1, 140/x or x/90 Stage 2, 180/120 Stage 2, >180 or >120 Hypertensive crisis)"
   else fail dashboard_bp "$bpbad"; fi
   stop_dev
 
@@ -575,6 +587,29 @@ check_guide() {
   start_dev guide --var LOCAL_NO_AUTH:1 || { fail guide "wrangler dev did not start ($TMP/guide-dev.log)"; return; }
   local out
   out=$(node checks/chunk9.mjs "$BASE" 2>&1) || FAILED=1
+  echo "$out"
+  stop_dev
+}
+
+check_values() {
+  # Design tokens only (docs/design-system.md): checks/values.mjs (vendored from the ui-audit skill) with the tokens of
+  # src/layout.ts TOKENS_CSS, --strict: any px/rem/hex/rgba size, gap, radius or colour in src/ that is not a token fails.
+  local out
+  node -e 'const s=require("fs").readFileSync("src/layout.ts","utf8");const m=/TOKENS_CSS = `([\s\S]*?)`;/.exec(s);if(!m)process.exit(1);process.stdout.write(m[1])' >"$TMP/tokens.css" \
+    || { fail values "TOKENS_CSS not found in src/layout.ts"; return; }
+  if out=$(node checks/values.mjs --dir src --tokens "$TMP/tokens.css" --strict 2>&1); then
+    pass values "values.mjs --strict: $(echo "$out" | grep -o 'off-token literals: [0-9]*'); type/space/radius/colour only from tokens"
+  else
+    fail values "$(echo "$out" | sed -n '/off-token/,$p' | head -8 | tr '\n' ' ')"
+  fi
+}
+
+check_uifix() {
+  # UI audit 2026-12-05: like-for-like lift change, set count, first-step card (checks/uifix.mjs on a fresh database).
+  AUTH_UP=""
+  start_dev uifix --var LOCAL_NO_AUTH:1 || { fail uifix "wrangler dev did not start ($TMP/uifix-dev.log)"; return; }
+  local out
+  out=$(node checks/uifix.mjs "$BASE" 2>&1) || FAILED=1
   echo "$out"
   stop_dev
 }

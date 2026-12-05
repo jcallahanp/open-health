@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** chunk 10a (known issues: docs, demo, meds).
+**Now:** chunk 10c (release prep: audit, CI).
 
 ## Waiting on John
 
@@ -51,3 +51,4 @@
 - 2026-12-04: chunk 10b built: ingest known issues fixed at the root. HC "Daily" totals keyed by phone-local date + zone (a NY resend replaces the LA day; days of different dates never merge; emptied days cleared, not stale); HAE all-midnight metrics = day buckets keyed `day:<date>` (zone change 5000+7000 -> 7000; day bucket and timed rows of a date replace each other); sleep export deletes every stored segment it overlaps and its night replaces the stored one (moved night 8 h to 06:30, not 8.5 h to 07:00); timeless pre-0007 HC records replaced by a full-day total; migration 0008 rebuilds daily totals. New checks ingest_hc_zone_change, ingest_hae_day_buckets, ingest_sleep_moved, ingest_hc_timeless, migration8 (all FAIL on fdeeac0). `checks/run.sh all`: 125 PASS; 2 FAIL (med_taper_repeat, med_change_on_stop_day) are from uncommitted chunk10a.mjs/meds.ts WIP of another session, not in this commit.
 - 2026-12-04: chunk 10a fix: update_med_protocol stop/change/restart decision is one rule table (meds.ts): inside a stopped row, dose/schedule/notes without end keeps the stop (repeat = unchanged; on the last day = one-day row), only name/start or an end reopens it. New checks med_taper_repeat, med_change_on_stop_day (FAIL on 943614a). `checks/run.sh all`: 127 PASS, exit 0.
 - 2026-12-05: chunk 10 checker fixes: HC partial oldest day after a zone change no longer replaces another zone's full total (only one it covers; else fuller kept); HAE hourly buckets dated by the phone's written date (no double count across days); update_med_protocol description + reply message say how to cancel a planned stop (name only) and restart; dup_guard uses yesterday 07:00. New checks ingest_hc_zone_partial, ingest_hae_hourly_zone, med_cancel_stop (FAIL on 0e7d5a9). `checks/run.sh all`: 130 PASS, exit 0.
+- 2026-12-05: 10a/10b checked (meds PASS; one tz partial-day ingest defect + nits fixed in e38e0fb, 130 PASS). 10a, 10b Done; final verification happens in 10c.

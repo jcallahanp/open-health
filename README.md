@@ -166,13 +166,19 @@ Runs `checks/run.sh all`: type check, OAuth flow, sign-in and rate limit, every 
 seed, dashboard, console, wearable ingest, UI checks and a secrets scan, each against its own local
 `wrangler dev` with a fresh database. Takes a few minutes.
 
-## Limitations
+## Known issues and limitations
 
 - Early software (0.1); not security-audited.
-- One user per deployment; no sharing or multi-user accounts.
-- Wearable ingest has known edge cases (phone time-zone changes, re-staged sleep), and a medication
-  taper edge case; see [Known issues](PROGRESS.md#known-issues-fix-in-chunk-10).
-- Apple Health ingest is tested with fixture payloads, not a live iPhone.
+- One owner per deployment; no sharing or multi-user accounts.
+- Apple Health ingest is tested with fixture payloads, not a live iPhone. The exact unit strings
+  Health Auto Export sends for weight, HRV and VO2 max are unverified (`lb`/`kg` and `ms` assumed;
+  other units are skipped).
+- Apple HRV (SDNN) and Health Connect HRV (RMSSD) are stored in the same field; they are not
+  directly comparable.
+- ChatGPT: full read/write MCP depends on your ChatGPT plan; on some plans connectors are read-only.
+- Claude mobile voice mode with this connector is untested.
+- The server does no nutrition lookup: your AI estimates macros, so values are only as good as its
+  estimate.
 - Not medical software and gives no medical advice.
 
 ## License

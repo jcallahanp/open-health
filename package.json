@@ -4,6 +4,13 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jcallahanp/open-health.git"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "wrangler dev --infer-origin-from-routes=false",
     "demo": "bash scripts/demo.sh",
@@ -21,5 +28,12 @@
   "devDependencies": {
     "typescript": "6.0.3",
     "wrangler": "^4.105.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "OWNER_PASSPHRASE": {
+        "description": "The passphrase you type to sign in to the dashboard and to connect an AI app. Use a long one (4+ random words). Changing it signs everyone out."
+      }
+    }
   }
 }

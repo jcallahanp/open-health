@@ -1,0 +1,43 @@
+# Typecheck + every local check (bash checks/run.sh all). Fully offline: wrangler dev runs locally with
+# a random test passphrase; no Cloudflare login, no secrets, no AI keys.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the secrets check scans the whole git history
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Tools (jq)
+        run: command -v jq || (sudo apt-get update && sudo apt-get install -y jq)
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run type-check
+
+      - name: Checks
+        run: bash checks/run.sh all

@@ -19,5 +19,5 @@ Decisions: GOAL.md. Design: docs/DESIGN.md. Options study (2026-12-04): `docs/op
 | 9 | Agent guidance: MCP `instructions`, `skills/open-health/SKILL.md`, `AGENTS.md`; README with connect steps per client, deploy button, architecture diagram, screenshots | checker (fresh agent) follows README from a clean clone to a running demo and connects Claude Code to local `/mcp` and logs a meal | Done |
 | 10a | Known issues: docs/dup-guard guidance, demo friction, meds taper | each known issue has a failing-then-passing check; `all` PASS | Done |
 | 10b | Known issues: ingest time-zone change, moved re-staged night, migration 0007 recompute | same | Done |
-| 10c | Release prep: full `checks/run.sh all`, secrets/personal-data audit of history, GitHub Actions CI (typecheck + offline checks, no API key) | all PASS; audit clean; CI green | |
+| 10c | Release prep: full `checks/run.sh all`, secrets/personal-data audit of history, GitHub Actions CI (typecheck + offline checks, no API key) | all PASS; audit clean; CI green | Done |
 | 11 | **John:** approve hosted demo deploy (public URL) and making the repo public | John says yes | Waiting on John later |

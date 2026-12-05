@@ -130,13 +130,15 @@ export function registerMedTools(server: McpServer) {
 			+ "fixed course keeps its end). Notes or end alone edit the row in effect. Sending the same change again changes "
 			+ "nothing (status unchanged). stop=true ends every open row (last day = end, default yesterday; today when it "
 			+ "started today) and cancels rows planned after today; an end before a row that already started is refused. A "
-			+ "stopped medication stays listed as stopped. After a stop, a call with dose (or anything) restarts it from start "
+			+ "stopped medication stays listed as stopped. After a stop (start after its last day), a call with dose (or anything) restarts it from start "
 			+ "(status restarted), carrying the last dose and schedule unless given; a restart of a plan stopped before it began "
 			+ "replaces it with a row from start. A restart is open-ended unless end is given. A call dated on or before a stop's "
 			+ "last day (inside the stopped row): with only name/start, or with end, reopens it (restarted); with dose, unit, "
 			+ "times_per_day, days, every_n_days or notes it keeps the stop (a taper: the new row ends on the stop's last day; "
 			+ "status changed; the same values again = unchanged); stop=true with a later end moves a planned stop "
-			+ "(status 'stop moved'). A new medication needs dose.",
+			+ "(status 'stop moved'). To CANCEL a planned stop: send name only (no dose; start defaults to today, or a day of the "
+			+ "stopped row when that row starts later); resending the dose does not cancel it (status unchanged, the stop stays). To RESTART after a stop: send name with start = the "
+			+ "first day back (default today; add dose etc. only if it changes). A new medication needs dose.",
 		inputSchema: z.object({
 			name: z.string().min(1).describe("Medication or supplement name, e.g. 'Vitamin D'"),
 			dose: z.number().optional().describe("Amount per intake in unit; 0 = paused"),
@@ -158,6 +160,10 @@ export function registerMedTools(server: McpServer) {
 		if (a.days?.length && a.every_n_days !== undefined && a.every_n_days > 1) return err("Give days or every_n_days, not both. Nothing changed.");
 		const rows = await protocolRows(nm);
 		const name = rows.length ? rows[rows.length - 1].name : nm;
+		// What a reply under a stop tells the agent to do next.
+		const stopHint = (r: Row) => r.end >= today
+			? `The stop on ${r.end} is still planned (the dose alone never cancels it). To cancel the stop, call again with name only (no dose)${r.start > today ? ` and start ${r.start}` : ""}. To move it, stop=true with a new end.`
+			: `${name} stopped on ${r.end}. To restart it, call again with name and start = the first day back (dose only if it changes).`;
 		const upd = (r: Row, set: Row) => env.DB.prepare(`UPDATE med_protocol SET ${Object.keys(set).map((c) => `"${c}" = ?`).join(", ")} WHERE id = ?`).bind(...Object.values(set), r.id);
 
 		if (a.stop) {
@@ -221,7 +227,7 @@ export function registerMedTools(server: McpServer) {
 			const stmts = [...pre];
 			if (changes.length) stmts.push(upd(r, Object.fromEntries(Object.entries(set).filter(([c]) => canon(c, r[c]) !== canon(c, set[c])))));
 			if (before) stmts.push(upd(before, { end: addDays(r.start, -1) }));
-			if (!stmts.length) return json({ status: "unchanged", name, row: showRow(r) });
+			if (!stmts.length) return json({ status: "unchanged", name, row: showRow(r), ...(r.stopped ? { message: stopHint(r) } : {}) });
 			await env.DB.batch(stmts);
 			const now = await env.DB.prepare("SELECT * FROM med_protocol WHERE id = ?").bind(r.id).first<Row>();
 			return json({ status: reopened ? "restarted" : "updated", name, changes, ...(before ? { previous: { start: before.start, end: addDays(r.start, -1) } } : {}), row: showRow(now!) });
@@ -265,10 +271,11 @@ export function registerMedTools(server: McpServer) {
 		const ins = env.DB.prepare(`INSERT INTO med_protocol (name, dose, unit, schedule, days, start, "end", notes, stopped) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`)
 			.bind(...Object.values(vals));
 		const res = await env.DB.batch<Row>([...pre, ins, ...(cur ? [upd(cur, { end: addDays(s0, -1), ...(stopped ? { stopped: 0 } : {}) })] : [])]);
+		const row = res[pre.length].results[0];
 		// restarted = after a stop (a row before s0, or a cancelled plan); a row added before the first one is created.
 		const restarted = reopened || (!cur && (before || (!real.length && cancelled.length)));
 		return json({
-			status: restarted ? "restarted" : cur ? "changed" : "created", name, row: showRow(res[pre.length].results[0]),
+			status: restarted ? "restarted" : cur ? "changed" : "created", name, row: showRow(row), ...(row.stopped ? { message: stopHint(row) } : {}),
 			...(cur ? { previous: showRow({ ...cur, end: addDays(s0, -1), ...(stopped ? { stopped: 0 } : {}) }), changes: diff(cur, given).filter((c) => c.field !== "notes") } : {}),
 			...(!cur && carry ? { carried_from: { start: carry.start, end: carry.end } } : {}),
 			...(s0 > today ? { upcoming: true } : {}),

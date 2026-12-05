@@ -13,14 +13,16 @@ const addD = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toI
 const today = (await call("get_med_log", {})).data.today;
 
 await check("dup_guard", async () => {
-	const meal = { description: "Check oats with fake berries", meal_type: "breakfast", logged_at: `${today}T07:00`, kcal: 300, protein_g: 10, carbs_g: 50, fat_g: 6 };
+	// Yesterday 07:00: always in the past (today 07:00 is in the future between midnight and 07:00 and is refused).
+	const day = addD(today, -1);
+	const meal = { description: "Check oats with fake berries", meal_type: "breakfast", logged_at: `${day}T07:00`, kcal: 300, protein_g: 10, carbs_g: 50, fat_g: 6 };
 	const a = await call("log_meal", meal);
 	want(a.data.status === "logged" && a.data.entry_id, "first send without entry_id is logged", a.data);
 	const b = await call("log_meal", meal);
 	want(b.data.status === "possible_duplicate" && b.data.written === false && b.data.entry_id === a.data.entry_id, "identical second send -> possible_duplicate", b.data);
 	const c = await call("log_meal", { ...meal, entry_id: a.data.entry_id });
 	want(c.data.status === "already_logged" && c.data.written === false, "retry with the returned entry_id -> already_logged", c.data);
-	const n = (await call("get_meals", { start_date: today, end_date: today })).data;
+	const n = (await call("get_meals", { start_date: day, end_date: day })).data;
 	const rows = JSON.stringify(n).split("Check oats with fake berries").length - 1;
 	want(rows === 1, "one meal stored", rows);
 	return "log_meal x2 without entry_id -> possible_duplicate; retry with returned entry_id -> already_logged; one row";
@@ -92,6 +94,32 @@ await check("med_taper_repeat", async () => {
 		want(!medOf(p, n) && p.stopped?.some((x) => x.name === n && x.last_day === addD(today, 10)), `${n}: still stopped after day 10`, p);
 	}
 	return "repeat taper -> unchanged; same dose before the stop -> unchanged; both keep the stop";
+});
+
+await check("med_cancel_stop", async () => {
+	// Resending the dose under a planned stop keeps it and the reply says how to cancel; name only cancels it.
+	await upd({ name: "Cancel Check", dose: 400, unit: "mg", start: addD(today, -5) });
+	await upd({ name: "Cancel Check", stop: true, end: addD(today, 10) });
+	const u = await upd({ name: "Cancel Check", dose: 400 });
+	want(u.data.status === "unchanged" && u.data.message?.includes(addD(today, 10)) && /name only/.test(u.data.message), "dose resent: unchanged, message names the stop and 'name only'", u.data);
+	const c = await upd({ name: "Cancel Check" });
+	want(c.data.status === "restarted" && c.data.row.end == null && !c.data.row.stopped, "name only: stop cancelled", c.data);
+	want(medOf(await proto({ date: addD(today, 11) }), "Cancel Check")?.dose === 400, "in effect after the old stop day");
+	// Taper row that starts later: the hint gives its start, and name + that start cancels the stop.
+	await upd({ name: "Cancel Taper", dose: 400, unit: "mg", start: addD(today, -5) });
+	await upd({ name: "Cancel Taper", stop: true, end: addD(today, 10) });
+	await upd({ name: "Cancel Taper", dose: 200, start: addD(today, 3) });
+	const t = await upd({ name: "Cancel Taper", dose: 200, start: addD(today, 3) });
+	want(t.data.status === "unchanged" && t.data.message?.includes(`start ${addD(today, 3)}`), "repeat taper: hint gives the taper row's start", t.data);
+	const tc = await upd({ name: "Cancel Taper", start: addD(today, 3) });
+	want(tc.data.status === "restarted" && medOf(await proto({ date: addD(today, 11) }), "Cancel Taper")?.dose === 200, "name + start cancels the stop: 200 mg after day 10", tc.data);
+	const desc = (await (async () => {
+		const res = await fetch(`${BASE}/mcp`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/list" }) });
+		const x = await res.text();
+		return JSON.parse(x.trimStart().startsWith("{") ? x : x.split("\n").filter((l) => l.startsWith("data: ")).map((l) => l.slice(6)).pop());
+	})()).result.tools.find((x) => x.name === "update_med_protocol").description;
+	want(/To CANCEL a planned stop: send name only/.test(desc) && /To RESTART after a stop/.test(desc), "description: how to cancel a stop and how to restart");
+	return "dose resent under a stop -> unchanged + 'send name only' hint; name only cancels; taper hint gives start";
 });
 
 await check("med_change_on_stop_day", async () => {

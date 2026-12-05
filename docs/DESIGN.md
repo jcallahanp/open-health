@@ -112,6 +112,8 @@ All tools read/write D1 only. Weights accept `unit` (`kg`|`lb`), default from se
   without end keeps the stop (taper): the new row ends on that day with stopped = 1, reply `changed` (same values again:
   `unchanged`; dated on the last day: a one-day row); only name/start, or an end, reopens the row (`restarted`). A row added before the first row is `created`. A stop with a later end
   over a planned stop (last day today or later) moves it (`stop moved`); a stop already past stays `already_stopped`.
+  A reply on a stopped row (`unchanged` or a taper `changed`) carries `message`: the stop date and how to cancel it (name
+  only, plus start when the row starts later) or, for a past stop, how to restart (name + start = first day back).
   Bloodwork marker-name lookups bind at most 100 parameters per query (D1 limit). log_medication on a paused day logs with a warning. get_med_log adherence per day: due
   (times_per_day on scheduled days), taken, missed (past days), left (today); adherence_pct = taken / (taken + missed).
 - Bloodwork markers match case-insensitively (dedupe, trend, latest) and keep their first-seen spelling; value_text
@@ -155,8 +157,10 @@ concurrent calls never share a number.
     and timed samples replace its day bucket (changing the time grouping never counts a day twice). HC "Daily" totals
     (no `metadata.id`, longer than 15 min, inside one phone day and touching its midnight; phone day = the date and
     offset as written, or for `Z` times the payload's `timezone`): key `day:<date>@<zone>:<start>:<end>`, dated by that
-    date (not the owner's local date of the start). A payload's total for a date first replaces stored totals for that
-    date in another zone; totals of two different dates never replace or merge (each is its phone day's own total, even
+    date (not the owner's local date of the start). A payload's complete total for a date (starting at that date's
+    midnight in its zone) first replaces stored totals for that date in another zone; a partial one (an export's oldest
+    day starts at the app's 48 h window start, mid-day) replaces another zone's total of that date only when it covers
+    it (or both are partial and it is larger), else it is dropped and the fuller total stays; totals of two different dates never replace or merge (each is its phone day's own total, even
     when a zone change makes the spans overlap by a few hours). Totals of one date in one zone follow the span rules
     below. Known limit: without a payload `timezone`, a DST-change day's two partial totals (offsets differ) count as
     different zones and the later replaces the earlier.
@@ -174,7 +178,8 @@ concurrent calls never share a number.
     at one timestamp in one export are different sources: summed (steps, active kcal) or averaged (HR, HRV, VO2). The
     guide recommends date range "Default" (yesterday + today, sent in full each time). HAE sends no end time; day
     buckets are told apart from hour buckets by every entry of the metric being at 00:00 (an hourly export always has
-    other hours).
+    other hours). Every HAE metric sample (day or hour bucket) is dated by the phone's date as written, not the owner's
+    time zone, so a day's buckets stay on one date after a phone time zone change.
   - Skipped (counted in `ignored.skipped`): times before 2000-01-01 or more than 24 h in the future; an HC span longer
     than 36 h (not a day's total; skipped rather than split, since how it spreads over days is unknown); end before start.
   - Payload names (metric, type, sleep stage) are looked up in Maps: `constructor`, `__proto__` etc. are unknown names.

@@ -221,9 +221,10 @@ function nightOf(segs: Seg[], p: Parsed): Night | null {
 // --- Apple Health: Health Auto Export ---
 // {"data": {"metrics": [{"name", "units", "data": [{"date": "2024-02-06 14:30:00 -0800", "qty", "source"}]}], "workouts": [...]}}
 
-// "yyyy-MM-dd HH:mm:ss Z" -> { ms, day }; day = the date as written when the time is midnight (a day or hour bucket
-// HAE already grouped on the phone's calendar), else the local date in the owner's time zone.
-function haeTime(v: unknown, p: Parsed): { ms: number; local: string; day: string; midnight: boolean } | null {
+// "yyyy-MM-dd HH:mm:ss Z" -> { ms, day, written }; day = the date as written when the time is midnight (a day bucket
+// HAE already grouped on the phone's calendar), else the local date in the owner's time zone; written = the date as
+// written (the phone's calendar), which dates every metric sample, so all of a day's buckets land on one date.
+function haeTime(v: unknown, p: Parsed): { ms: number; local: string; day: string; written: string; midnight: boolean } | null {
 	if (typeof v !== "string") return null;
 	const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?\s*(?:([+-])(\d{2}):?(\d{2})|Z)?$/.exec(v.trim());
 	if (!m) return null;
@@ -233,7 +234,7 @@ function haeTime(v: unknown, p: Parsed): { ms: number; local: string; day: strin
 	if (sign) ms -= (sign === "-" ? -1 : 1) * (+oh * 60 + +om) * 60000;
 	if (!inRange(ms)) return null;
 	const local = p.local(ms), midnight = hh === "00" && mi === "00" && (ss ?? "00") === "00";
-	return { ms, local, day: midnight ? `${y}-${mo}-${d}` : local.slice(0, 10), midnight };
+	return { ms, local, day: midnight ? `${y}-${mo}-${d}` : local.slice(0, 10), written: `${y}-${mo}-${d}`, midnight };
 }
 
 // Lookups by payload text are Maps, so a name like "constructor" or "__proto__" is just unknown.
@@ -262,8 +263,10 @@ function parseAppleHealth(data: any, p: Parsed) {
 				const t = times[i], q = num(r?.qty);
 				if (!t) return p.skip();
 				// A date sent as a day bucket and as timed samples never counts both: the newer export's form replaces the other.
-				if (p.sample(kind, daily ? `day:${t.day}` : spanKey(t.ms, t.ms), t.day, q === undefined ? q : q * f, [t.ms, t.ms], "combine")) {
-					(daily ? p.dayOnly : p.timedOnly).push([kind, t.day]);
+				// Dated by the phone's date as written (day and hour buckets alike), not the owner's zone: after a phone
+				// time zone change no hour bucket lands on another day than its own midnight bucket's.
+				if (p.sample(kind, daily ? `day:${t.written}` : spanKey(t.ms, t.ms), t.written, q === undefined ? q : q * f, [t.ms, t.ms], "combine")) {
+					(daily ? p.dayOnly : p.timedOnly).push([kind, t.written]);
 				}
 			});
 		} else if (name === "weight_body_mass") {
@@ -394,9 +397,10 @@ AND kind IN (SELECT value FROM json_each(?2)) AND date BETWEEN ?3 AND ?4 AND ((e
 		stored.add(row); sets.get(r.kind)!.push(row);
 	}
 	const drop = (set: Row[], i: number) => { const [e] = set.splice(i, 1); if (stored.has(e)) p.dels.push([e[0], e[1], e[2]]); };
-	// Zone change: this payload's zone for each (kind, date) it sends a day total for replaces the stored totals in another zone.
+	// Zone change: this payload's zone for each (kind, date) it sends a complete day total for replaces the stored totals
+	// in another zone. A partial total (the app's 48 h window starts mid-day) is resolved in the loop below.
 	const zones = new Map<string, string>();
-	for (const n of p.spans) { const d = DAY_KEY.exec(n[1]); if (d) zones.set(`${n[0]}|${d[1]}`, d[2]); }
+	for (const n of p.spans) { const d = DAY_KEY.exec(n[1]); if (d && fullDay(n, d)) zones.set(`${n[0]}|${d[1]}`, d[2]); }
 	for (const [kind, set] of sets) {
 		for (let i = 0; i < set.length; i++) {
 			const d = DAY_KEY.exec(set[i][1]), z = d && zones.get(`${kind}|${d[1]}`);
@@ -416,6 +420,13 @@ AND kind IN (SELECT value FROM json_each(?2)) AND date BETWEEN ?3 AND ?4 AND ((e
 			const dn = DAY_KEY.exec(n[1]), de = DAY_KEY.exec(set[i][1]);
 			if (dn && de && dn[1] !== de[1]) continue; // two days' own totals
 			const [es, ee] = span(set[i]), [ns, ne] = span(n);
+			if (dn && de && dn[2] !== de[2]) {
+				// One date from two zones (phone time zone change). A complete total replaces the other; a partial one
+				// replaces it only when it covers it, or when both are partial and it is larger; else it is dropped (the
+				// other total holds more of that day: an export's oldest day starts mid-day).
+				if (fullDay(n, dn) || (ns <= es && ee <= ne) || (!fullDay(set[i], de) && n[3] > set[i][3])) { drop(set, i--); continue; }
+				keep = false; break;
+			}
 			if (ne <= es || ee <= ns) continue;
 			if (ns <= es && ee <= ne) { drop(set, i--); continue; }
 			if (es <= ns && ne <= ee) { keep = false; break; }
@@ -427,6 +438,13 @@ AND kind IN (SELECT value FROM json_each(?2)) AND date BETWEEN ?3 AND ?4 AND ((e
 		if (keep) set.push(n);
 	}
 	for (const set of sets.values()) for (const r of set) if (!stored.has(r)) p.samples.set(`${r[0]}|${r[1]}`, r);
+}
+
+// A day total is complete when it starts at its date's midnight in its zone (an IANA name or an offset as sent).
+function fullDay(r: Row, d: RegExpExecArray) {
+	const [date, zone] = [d[1], d[2]], off = /^([+-])(\d{2}):?(\d{2})$/.exec(zone);
+	if (off) return r[4] === Date.parse(`${date}T00:00:00Z`) - (off[1] === "-" ? -1 : 1) * (+off[2] * 60 + +off[3]) * 60000;
+	try { return r[4] % 60000 === 0 && localTime(zone, r[4]) === `${date}T00:00`; } catch { return false; }
 }
 
 // --- Android: Health Connect Webhook (mcnaveen/health-connect-webhook) ---

@@ -354,6 +354,40 @@ await check("ingest_hc_timeless", async () => {
 	return "timeless pre-0007 record 1200 + day total 6000 -> 6000";
 });
 
+// After a phone time zone change, the first Health Connect export's oldest day is partial (the app's 48 h window starts
+// mid-day). A partial total replaces another zone's total of that date only when it covers it, else the fuller one stays.
+await check("ingest_hc_zone_partial", async () => {
+	const la = (t) => `2026-09-${t}-07:00`, ny = (t) => `2026-09-${t}-04:00`;
+	const r = [await post(HC, hcZone("America/Los_Angeles", [[la("10T00:00:00"), la("11T00:00:00"), 8000], [la("11T00:00:00"), la("12T00:00:00"), 9000]]))];
+	const nyPay = hcZone("America/New_York", [[ny("10T12:00:00"), ny("11T00:00:00"), 1200], [ny("11T00:00:00"), ny("12T00:00:00"), 9500],
+		[ny("12T10:00:00"), ny("13T00:00:00"), 3000]]);
+	r.push(await post(HC, nyPay), await post(HC, nyPay));
+	let d = await days("2026-09-10", "2026-09-12");
+	want(d["2026-09-10"]?.steps === 8000, "partial NY 10th (1200 from 12:00) does not replace the full LA 10th (8000)", d["2026-09-10"]);
+	want(d["2026-09-11"]?.steps === 9500 && d["2026-09-12"]?.steps === 3000, "full NY 11th replaces LA's (9500); NY partial 12th stored (3000)", d);
+	// A partial total that covers the other zone's partial total of that date replaces it (LA 06:00-24:00 covers NY 10:00-24:00 = LA 07:00-21:00).
+	r.push(await post(HC, hcZone("America/Los_Angeles", [[la("12T06:00:00"), la("13T00:00:00"), 4000]])));
+	want(r.every((x) => x.status === 200), "-> 200", r.map((x) => x.text));
+	sent.ok += r.length;
+	d = await days("2026-09-12", "2026-09-12");
+	want(d["2026-09-12"]?.steps === 4000, "covering partial replaces it (4000, not 7000 or 3000)", d["2026-09-12"]);
+	return "LA 10th 8000 kept against NY partial 1200; NY 11th 9500 replaces; covering partial 3000 -> 4000";
+});
+
+// Health Auto Export hourly buckets sent from New York while settings say Los Angeles: every bucket is dated by the
+// phone's date as written, so the day's buckets stay together (the midnight one included) and none counts twice.
+await check("ingest_hae_hourly_zone", async () => {
+	const steps = (data) => hae([{ name: "step_count", units: "count", data }]);
+	const pay = steps([{ date: "2026-09-19 23:00:00 -0400", qty: 30 }, { date: "2026-09-20 00:00:00 -0400", qty: 50 },
+		{ date: "2026-09-20 01:00:00 -0400", qty: 50 }, { date: "2026-09-20 10:00:00 -0400", qty: 100 }]);
+	const r = [await post(AH, pay), await post(AH, pay)];
+	want(r.every((x) => x.status === 200), "-> 200", r.map((x) => x.text));
+	sent.ok += r.length;
+	const d = await days("2026-09-19", "2026-09-20");
+	want(d["2026-09-20"]?.steps === 200 && d["2026-09-19"]?.steps === 30, "20th = 50 + 50 + 100 = 200 (phone's date), 19th = 30", d);
+	return "NY hourly buckets with LA settings: 19th 30, 20th 200 (00:00 and 01:00 on the same day)";
+});
+
 await check("ingest_stream_cap", async () => {
 	// Chunked body, no content-length, that never ends after 6 MB: the server must answer 413 without waiting for the end.
 	const chunk = new Uint8Array(256 * 1024).fill(32);

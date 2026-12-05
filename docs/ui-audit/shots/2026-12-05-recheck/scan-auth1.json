@@ -1,0 +1,1798 @@
+{
+  "A-signin-phone": {
+    "url": "/signin",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 4,
+      "18px": 1,
+      "12px": 1,
+      "20px": 1
+    },
+    "fontWeights": {
+      "400": 2,
+      "600": 1,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 4,
+      "rgb(154, 161, 171)": 2,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(29, 32, 38)": 1,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input id=\"pp\" type=\"password\" name=\"passphrase\" autocomplete=\"current-password\""
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Sign in"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "Inter label": 1,
+      "Inter button": 1
+    }
+  },
+  "A-signin-wrong-phone": {
+    "url": "/signin",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 4,
+      "18px": 1,
+      "12px": 1,
+      "20px": 1,
+      "13px": 1
+    },
+    "fontWeights": {
+      "400": 3,
+      "600": 1,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 4,
+      "rgb(154, 161, 171)": 2,
+      "rgb(255, 138, 148)": 1,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(29, 32, 38)": 1,
+      "rgb(255, 115, 133)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input id=\"pp\" type=\"password\" name=\"passphrase\" autocomplete=\"current-password\""
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Sign in"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 2,
+      "Inter label": 1,
+      "Inter button": 1
+    }
+  },
+  "A-consent-phone": {
+    "url": "/authorize",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ],
+      "Title Case": [
+        "Totally Legit Assistant With An Extraord"
+      ]
+    },
+    "fontSizes": {
+      "14px": 8,
+      "18px": 1,
+      "12px": 4,
+      "20px": 1
+    },
+    "fontWeights": {
+      "400": 5,
+      "600": 4,
+      "700": 5
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 8,
+      "rgb(154, 161, 171)": 5,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(29, 32, 38)": 2,
+      "rgb(255, 92, 112)": 1,
+      "rgb(47, 52, 60)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input id=\"pp\" type=\"password\" name=\"passphrase\" autocomplete=\"current-password\""
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Connect to open-health"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "Inter dt": 3,
+      "Inter dd": 3,
+      "Inter label": 1,
+      "Inter button": 2
+    }
+  },
+  "A-consent-wrong-phone": {
+    "url": "/authorize",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ],
+      "Title Case": [
+        "Totally Legit Assistant With An Extraord"
+      ]
+    },
+    "fontSizes": {
+      "14px": 8,
+      "18px": 1,
+      "12px": 4,
+      "20px": 1,
+      "13px": 1
+    },
+    "fontWeights": {
+      "400": 6,
+      "600": 4,
+      "700": 5
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 8,
+      "rgb(154, 161, 171)": 5,
+      "rgb(255, 138, 148)": 1,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(29, 32, 38)": 2,
+      "rgb(255, 115, 133)": 1,
+      "rgb(47, 52, 60)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input id=\"pp\" type=\"password\" name=\"passphrase\" autocomplete=\"current-password\""
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Connect to open-health"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 2,
+      "Inter dt": 3,
+      "Inter dd": 3,
+      "Inter label": 1,
+      "Inter button": 2
+    }
+  },
+  "A-dash-empty-phone": {
+    "url": "/",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "kcal",
+        "no kcal goal set",
+        "last week"
+      ]
+    },
+    "fontSizes": {
+      "14px": 14,
+      "18px": 1,
+      "12px": 34,
+      "13px": 31,
+      "24px": 1,
+      "26px": 1,
+      "20px": 3
+    },
+    "fontWeights": {
+      "400": 53,
+      "500": 2,
+      "600": 22,
+      "700": 8
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 28,
+      "rgb(154, 161, 171)": 54,
+      "rgb(255, 143, 156)": 1,
+      "rgb(201, 206, 214)": 2
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 8,
+      "rgb(22, 24, 28)": 2,
+      "rgb(47, 52, 60)": 4,
+      "rgb(26, 29, 34)": 1,
+      "rgb(29, 32, 38)": 14,
+      "rgb(49, 54, 62)": 5,
+      "rgb(44, 48, 56)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 279×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Dashboard\" left=20",
+      "\"Set up\" left=325",
+      "\"Set up\" left=325",
+      "\"Today\" left=20"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H2 Today",
+      "H2 Latest data",
+      "H2 Connect your AI",
+      "H1 Dashboard",
+      "H2 Start here: connect your AI",
+      "H2 Nutrition",
+      "H2 Sleep & recovery",
+      "H2 Lifts",
+      "H2 Meds",
+      "H2 Weight",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 27,
+      "Inter a": 10,
+      "Inter h2": 10,
+      "Inter div": 31,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "ui-monospace code": 1,
+      "Inter button": 1,
+      "Inter small": 2
+    }
+  },
+  "A-dash-empty-30-phone": {
+    "url": "/",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "last week"
+      ]
+    },
+    "fontSizes": {
+      "14px": 14,
+      "18px": 1,
+      "12px": 29,
+      "13px": 23,
+      "24px": 1,
+      "20px": 3
+    },
+    "fontWeights": {
+      "400": 41,
+      "500": 1,
+      "600": 22,
+      "700": 7
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 19,
+      "rgb(154, 161, 171)": 49,
+      "rgb(255, 143, 156)": 1,
+      "rgb(201, 206, 214)": 2
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 8,
+      "rgb(22, 24, 28)": 2,
+      "rgb(47, 52, 60)": 4,
+      "rgb(26, 29, 34)": 1,
+      "rgb(29, 32, 38)": 14,
+      "rgb(44, 48, 56)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 279×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Dashboard\" left=20",
+      "\"Today\" left=20"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H2 Today",
+      "H2 Latest data",
+      "H2 Connect your AI",
+      "H1 Dashboard",
+      "H2 Start here: connect your AI",
+      "H2 Nutrition",
+      "H2 Sleep & recovery",
+      "H2 Lifts",
+      "H2 Meds",
+      "H2 Weight",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 18,
+      "Inter a": 10,
+      "Inter h2": 10,
+      "Inter div": 27,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "ui-monospace code": 1,
+      "Inter button": 1,
+      "Inter small": 1
+    }
+  },
+  "A-console-empty-phone": {
+    "url": "/console",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "get_settings",
+        "set_settings",
+        "log_meal",
+        "get_meals",
+        "get_nutrition_summary",
+        "set_goal",
+        "get_goals",
+        "log_body_reading",
+        "get_body_readings",
+        "get_daily_metrics",
+        "create_routine",
+        "get_routines",
+        "delete_routine",
+        "log_workout",
+        "get_workouts",
+        "get_exercise_history",
+        "get_med_protocol",
+        "update_med_protocol",
+        "log_medication",
+        "get_med_log",
+        "log_bloodwork",
+        "get_bloodwork",
+        "update_entry",
+        "delete_entry",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "8:08:44 PM",
+        "8:08:44 PM",
+        "8:08:44 PM"
+      ]
+    },
+    "fontSizes": {
+      "14px": 4,
+      "18px": 1,
+      "12px": 48,
+      "13px": 35,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 48,
+      "600": 38,
+      "700": 3
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 43,
+      "rgb(154, 161, 171)": 42,
+      "rgb(62, 207, 142)": 4
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 9,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(242, 184, 75)": 13,
+      "rgb(62, 207, 142)": 15,
+      "rgb(29, 32, 38)": 3
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 279×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [
+      "\"Read the owner's settings: timezone (IAN\" (ellipsis)",
+      "\"Meals logged between two dates (inclusiv\" (ellipsis)",
+      "\"Daily nutrition totals for every day bet\" (ellipsis)",
+      "\"Set a daily goal from a date on: kcal, p\" (ellipsis)",
+      "\"Goals in force on a date (default today)\" (ellipsis)",
+      "\"Log one body reading taken by hand or re\" (ellipsis)",
+      "\"Every body reading (weigh-ins, body fat,\" (ellipsis)",
+      "\"One row per day between two local dates,\" (ellipsis)",
+      "\"Create or replace a routine (a workout t\" (ellipsis)",
+      "\"List the saved routines (workout templat\" (ellipsis)",
+      "\"Log sets that were done: one call can ho\" (ellipsis)",
+      "\"Logged workouts, grouped by date (oldest\" (ellipsis)",
+      "\"Progress per exercise over all logged wo\" (ellipsis)",
+      "\"The medication protocol on a date (defau\" (ellipsis)",
+      "\"Add or change one medication in the prot\" (ellipsis)",
+      "\"Log a dose taken: name, dose (amount tak\" (ellipsis)",
+      "\"Doses taken between two local dates (old\" (ellipsis)",
+      "\"Log lab results from one blood draw: man\" (ellipsis)",
+      "\"Lab results, oldest first (date, marker,\" (ellipsis)",
+      "\"Correct an entry that is ALREADY LOGGED,\" (ellipsis)",
+      "\"Delete an entry that is ALREADY LOGGED, \" (ellipsis)"
+    ],
+    "nearMiss": [
+      "\"Dashboard\" left=20"
+    ],
+    "lowContrast": [],
+    "raw": [
+      "get_settings",
+      "set_settings",
+      "log_meal",
+      "get_meals",
+      "Meals logged between two dates (inclusive, local dates in the owner's time zone), oldest first, each with entry_id, logged_at, meal_type, description and its numbers (null = not recorded)",
+      "get_nutrition_summary",
+      "Daily nutrition totals for every day between two dates (local dates; days without meals show meals: 0), compared with the goals in force on EACH day (set_goal keeps history, so a goal changed mid-range applies from its since date)",
+      "set_goal",
+      "get_goals",
+      "log_body_reading",
+      "get_body_readings",
+      "Every body reading (weigh-ins, body fat, blood pressure, pulse) between two local dates, oldest first, each with its local time measured_at, entry_id and source (manual or a wearable)",
+      "get_daily_metrics",
+      "One row per day between two local dates, oldest first, for days with any data: steps, active_kcal, resting_hr, hrv_ms, sleep_h (deep_h, rem_h, light_h, awake_h), bed_time, wake_time, weight, body_fat_pct, vo2max, source (wearables fill these; null = no data)",
+      "create_routine"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 42,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter div": 3,
+      "Inter b": 4,
+      "ui-monospace code": 1,
+      "Inter button": 4,
+      "Inter h2": 3,
+      "ui-monospace b": 24,
+      "ui-monospace span": 3
+    }
+  },
+  "A-console-example-write-phone": {
+    "url": "/console",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "get_settings",
+        "set_settings",
+        "log_meal",
+        "get_meals",
+        "get_nutrition_summary",
+        "set_goal",
+        "get_goals",
+        "log_body_reading",
+        "get_body_readings",
+        "get_daily_metrics",
+        "create_routine",
+        "get_routines",
+        "delete_routine",
+        "log_workout",
+        "get_workouts",
+        "get_exercise_history",
+        "get_med_protocol",
+        "update_med_protocol",
+        "log_medication",
+        "get_med_log",
+        "log_bloodwork",
+        "get_bloodwork",
+        "update_entry",
+        "delete_entry",
+        "log_meal",
+        "writes to your database",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "8:08:44 PM",
+        "8:08:44 PM",
+        "8:08:44 PM"
+      ]
+    },
+    "fontSizes": {
+      "14px": 5,
+      "18px": 2,
+      "12px": 49,
+      "13px": 37,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 50,
+      "600": 39,
+      "700": 5
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 44,
+      "rgb(154, 161, 171)": 41,
+      "rgb(62, 207, 142)": 4,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 2,
+      "rgb(248, 220, 166)": 1,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 9,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(242, 184, 75)": 13,
+      "rgb(62, 207, 142)": 15,
+      "rgb(29, 32, 38)": 4,
+      "rgba(242, 184, 75, 0.12)": 2,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 279×42",
+      "input \"\" 20×20"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input type=\"checkbox\" id=\"rawcb\" style=\"\">"
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [
+      "\"Read the owner's settings: timezone (IAN\" (ellipsis)",
+      "\"Meals logged between two dates (inclusiv\" (ellipsis)",
+      "\"Daily nutrition totals for every day bet\" (ellipsis)",
+      "\"Set a daily goal from a date on: kcal, p\" (ellipsis)",
+      "\"Goals in force on a date (default today)\" (ellipsis)",
+      "\"Log one body reading taken by hand or re\" (ellipsis)",
+      "\"Every body reading (weigh-ins, body fat,\" (ellipsis)",
+      "\"One row per day between two local dates,\" (ellipsis)",
+      "\"Create or replace a routine (a workout t\" (ellipsis)",
+      "\"List the saved routines (workout templat\" (ellipsis)",
+      "\"Log sets that were done: one call can ho\" (ellipsis)",
+      "\"Logged workouts, grouped by date (oldest\" (ellipsis)",
+      "\"Progress per exercise over all logged wo\" (ellipsis)",
+      "\"The medication protocol on a date (defau\" (ellipsis)",
+      "\"Add or change one medication in the prot\" (ellipsis)",
+      "\"Log a dose taken: name, dose (amount tak\" (ellipsis)",
+      "\"Doses taken between two local dates (old\" (ellipsis)",
+      "\"Log lab results from one blood draw: man\" (ellipsis)",
+      "\"Lab results, oldest first (date, marker,\" (ellipsis)",
+      "\"Correct an entry that is ALREADY LOGGED,\" (ellipsis)",
+      "\"Delete an entry that is ALREADY LOGGED, \" (ellipsis)"
+    ],
+    "nearMiss": [
+      "\"Dashboard\" left=20"
+    ],
+    "lowContrast": [],
+    "raw": [
+      "get_settings",
+      "set_settings",
+      "log_meal",
+      "get_meals",
+      "Meals logged between two dates (inclusive, local dates in the owner's time zone), oldest first, each with entry_id, logged_at, meal_type, description and its numbers (null = not recorded)",
+      "get_nutrition_summary",
+      "Daily nutrition totals for every day between two dates (local dates; days without meals show meals: 0), compared with the goals in force on EACH day (set_goal keeps history, so a goal changed mid-range applies from its since date)",
+      "set_goal",
+      "get_goals",
+      "log_body_reading",
+      "get_body_readings",
+      "Every body reading (weigh-ins, body fat, blood pressure, pulse) between two local dates, oldest first, each with its local time measured_at, entry_id and source (manual or a wearable)",
+      "get_daily_metrics",
+      "One row per day between two local dates, oldest first, for days with any data: steps, active_kcal, resting_hr, hrv_ms, sleep_h (deep_h, rem_h, light_h, awake_h), bed_time, wake_time, weight, body_fat_pct, vo2max, source (wearables fill these; null = no data)",
+      "create_routine"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 log_meal",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 43,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter div": 3,
+      "Inter b": 4,
+      "ui-monospace code": 1,
+      "Inter button": 5,
+      "Inter h2": 3,
+      "ui-monospace b": 24,
+      "ui-monospace h2": 1,
+      "Inter p": 1,
+      "Inter label": 1,
+      "ui-monospace span": 3
+    }
+  },
+  "A-settings-empty-phone": {
+    "url": "/settings",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "/mcp",
+        "~/.cursor/mcp.json"
+      ],
+      "Title Case": [
+        "Health Auto Export"
+      ],
+      "ALL CAPS": [
+        "REST API",
+        "URL:",
+        "JSON",
+        "JSON"
+      ]
+    },
+    "fontSizes": {
+      "14px": 14,
+      "18px": 1,
+      "12px": 19,
+      "13px": 46,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 46,
+      "600": 12,
+      "700": 23
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 24,
+      "rgb(154, 161, 171)": 5,
+      "rgb(201, 206, 214)": 50,
+      "rgb(18, 20, 24)": 2
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 5,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 8,
+      "rgb(29, 32, 38)": 21,
+      "rgb(255, 92, 112)": 2
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 279×42",
+      "input \"\" 13×13",
+      "input \"\" 13×13"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input type=\"radio\" name=\"units\" value=\"metric\" checked=\"\" style=\"\">",
+      "<input type=\"radio\" name=\"units\" value=\"imperial\" style=\"\">",
+      "<button type=\"button\" class=\"cp\" data-copy=\"http://localhost:41801/ingest/apple-",
+      "<button type=\"button\" class=\"cp\" data-copy=\"Authorization: Bearer &lt;your inges",
+      "<button type=\"button\" class=\"cp\" data-copy=\"http://localhost:41801/ingest/health",
+      "<button type=\"button\" class=\"cp\" data-copy=\"Authorization: Bearer &lt;your inges"
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"open-health\" left=68",
+      "\"Your health log\" left=68",
+      "\"Dashboard\" left=20"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Settings",
+      "H2 Time zone and units",
+      "H2 Wearable ingest",
+      "H2 Connect your AI",
+      "H2 Export"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 9,
+      "Inter a": 5,
+      "Inter h1": 1,
+      "Inter div": 1,
+      "Inter h2": 4,
+      "Inter p": 5,
+      "Inter legend": 1,
+      "Inter label": 2,
+      "Inter button": 8,
+      "Inter summary": 2,
+      "Inter li": 14,
+      "Inter strong": 16,
+      "ui-monospace code": 13
+    }
+  },
+  "A-404-phone": {
+    "url": "/nope",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 3,
+      "18px": 1,
+      "12px": 2,
+      "13px": 3,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 3,
+      "600": 3,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 3,
+      "rgb(154, 161, 171)": 6,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(22, 24, 28)": 1,
+      "rgb(255, 115, 133)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Page not found"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 4,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter p": 1
+    }
+  },
+  "A-signout-phone": {
+    "url": "/signout",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 4,
+      "18px": 1,
+      "12px": 1,
+      "20px": 1
+    },
+    "fontWeights": {
+      "400": 2,
+      "700": 5
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 4,
+      "rgb(154, 161, 171)": 2,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(255, 92, 112)": 1,
+      "rgb(47, 52, 60)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Sign out?"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "Inter button": 1,
+      "Inter a": 1
+    }
+  },
+  "A-signin-desktop": {
+    "url": "/signin",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 4,
+      "18px": 1,
+      "12px": 1,
+      "20px": 1
+    },
+    "fontWeights": {
+      "400": 2,
+      "600": 1,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 4,
+      "rgb(154, 161, 171)": 2,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(29, 32, 38)": 1,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input id=\"pp\" type=\"password\" name=\"passphrase\" autocomplete=\"current-password\""
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Sign in"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "Inter label": 1,
+      "Inter button": 1
+    }
+  },
+  "A-signin-wrong-desktop": {
+    "url": "/signin",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 4,
+      "18px": 1,
+      "12px": 1,
+      "20px": 1,
+      "13px": 1
+    },
+    "fontWeights": {
+      "400": 3,
+      "600": 1,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 4,
+      "rgb(154, 161, 171)": 2,
+      "rgb(255, 138, 148)": 1,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(29, 32, 38)": 1,
+      "rgb(255, 115, 133)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input id=\"pp\" type=\"password\" name=\"passphrase\" autocomplete=\"current-password\""
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Sign in"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 2,
+      "Inter label": 1,
+      "Inter button": 1
+    }
+  },
+  "A-consent-desktop": {
+    "url": "/authorize",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ],
+      "Title Case": [
+        "Totally Legit Assistant With An Extraord"
+      ]
+    },
+    "fontSizes": {
+      "14px": 8,
+      "18px": 1,
+      "12px": 4,
+      "20px": 1
+    },
+    "fontWeights": {
+      "400": 5,
+      "600": 4,
+      "700": 5
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 8,
+      "rgb(154, 161, 171)": 5,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(29, 32, 38)": 2,
+      "rgb(255, 92, 112)": 1,
+      "rgb(47, 52, 60)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input id=\"pp\" type=\"password\" name=\"passphrase\" autocomplete=\"current-password\""
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Connect to open-health"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "Inter dt": 3,
+      "Inter dd": 3,
+      "Inter label": 1,
+      "Inter button": 2
+    }
+  },
+  "A-consent-wrong-desktop": {
+    "url": "/authorize",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ],
+      "Title Case": [
+        "Totally Legit Assistant With An Extraord"
+      ]
+    },
+    "fontSizes": {
+      "14px": 8,
+      "18px": 1,
+      "12px": 4,
+      "20px": 1,
+      "13px": 1
+    },
+    "fontWeights": {
+      "400": 6,
+      "600": 4,
+      "700": 5
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 8,
+      "rgb(154, 161, 171)": 5,
+      "rgb(255, 138, 148)": 1,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(29, 32, 38)": 2,
+      "rgb(255, 115, 133)": 1,
+      "rgb(47, 52, 60)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input id=\"pp\" type=\"password\" name=\"passphrase\" autocomplete=\"current-password\""
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Connect to open-health"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 2,
+      "Inter dt": 3,
+      "Inter dd": 3,
+      "Inter label": 1,
+      "Inter button": 2
+    }
+  },
+  "A-dash-empty-desktop": {
+    "url": "/",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "kcal",
+        "no kcal goal set",
+        "last week"
+      ]
+    },
+    "fontSizes": {
+      "14px": 14,
+      "18px": 1,
+      "12px": 34,
+      "13px": 31,
+      "28px": 1,
+      "26px": 1,
+      "20px": 3
+    },
+    "fontWeights": {
+      "400": 53,
+      "500": 2,
+      "600": 22,
+      "700": 8
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 28,
+      "rgb(154, 161, 171)": 54,
+      "rgb(255, 143, 156)": 1,
+      "rgb(201, 206, 214)": 2
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 8,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 4,
+      "rgb(26, 29, 34)": 1,
+      "rgb(29, 32, 38)": 14,
+      "rgb(49, 54, 62)": 5,
+      "rgb(44, 48, 56)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H2 Today",
+      "H2 Latest data",
+      "H2 Connect your AI",
+      "H1 Dashboard",
+      "H2 Start here: connect your AI",
+      "H2 Nutrition",
+      "H2 Sleep & recovery",
+      "H2 Lifts",
+      "H2 Meds",
+      "H2 Weight",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [
+      "\"Your AI app logs meals, workou\" 615px under a 880px block"
+    ],
+    "families": {
+      "Inter span": 27,
+      "Inter a": 10,
+      "Inter h2": 10,
+      "Inter div": 31,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "ui-monospace code": 1,
+      "Inter button": 1,
+      "Inter small": 2
+    }
+  },
+  "A-dash-empty-30-desktop": {
+    "url": "/",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "last week"
+      ]
+    },
+    "fontSizes": {
+      "14px": 14,
+      "18px": 1,
+      "12px": 29,
+      "13px": 23,
+      "28px": 1,
+      "20px": 3
+    },
+    "fontWeights": {
+      "400": 41,
+      "500": 1,
+      "600": 22,
+      "700": 7
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 19,
+      "rgb(154, 161, 171)": 49,
+      "rgb(255, 143, 156)": 1,
+      "rgb(201, 206, 214)": 2
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 8,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 4,
+      "rgb(26, 29, 34)": 1,
+      "rgb(29, 32, 38)": 14,
+      "rgb(44, 48, 56)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H2 Today",
+      "H2 Latest data",
+      "H2 Connect your AI",
+      "H1 Dashboard",
+      "H2 Start here: connect your AI",
+      "H2 Nutrition",
+      "H2 Sleep & recovery",
+      "H2 Lifts",
+      "H2 Meds",
+      "H2 Weight",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [
+      "\"Your AI app logs meals, workou\" 615px under a 880px block"
+    ],
+    "families": {
+      "Inter span": 18,
+      "Inter a": 10,
+      "Inter h2": 10,
+      "Inter div": 27,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "ui-monospace code": 1,
+      "Inter button": 1,
+      "Inter small": 1
+    }
+  },
+  "A-console-empty-desktop": {
+    "url": "/console",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "get_settings",
+        "set_settings",
+        "log_meal",
+        "get_meals",
+        "get_nutrition_summary",
+        "set_goal",
+        "get_goals",
+        "log_body_reading",
+        "get_body_readings",
+        "get_daily_metrics",
+        "create_routine",
+        "get_routines",
+        "delete_routine",
+        "log_workout",
+        "get_workouts",
+        "get_exercise_history",
+        "get_med_protocol",
+        "update_med_protocol",
+        "log_medication",
+        "get_med_log",
+        "log_bloodwork",
+        "get_bloodwork",
+        "update_entry",
+        "delete_entry",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "8:08:53 PM",
+        "8:08:53 PM",
+        "8:08:53 PM"
+      ]
+    },
+    "fontSizes": {
+      "14px": 4,
+      "18px": 1,
+      "12px": 45,
+      "13px": 41,
+      "28px": 1
+    },
+    "fontWeights": {
+      "400": 51,
+      "600": 38,
+      "700": 3
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 43,
+      "rgb(154, 161, 171)": 45,
+      "rgb(62, 207, 142)": 4
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 9,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(242, 184, 75)": 13,
+      "rgb(62, 207, 142)": 15,
+      "rgb(29, 32, 38)": 3
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [
+      "\"Read the owner's settings: timezone (IAN\" (ellipsis)",
+      "\"Meals logged between two dates (inclusiv\" (ellipsis)",
+      "\"Daily nutrition totals for every day bet\" (ellipsis)",
+      "\"Set a daily goal from a date on: kcal, p\" (ellipsis)",
+      "\"Goals in force on a date (default today)\" (ellipsis)",
+      "\"Log one body reading taken by hand or re\" (ellipsis)",
+      "\"Every body reading (weigh-ins, body fat,\" (ellipsis)",
+      "\"One row per day between two local dates,\" (ellipsis)",
+      "\"Create or replace a routine (a workout t\" (ellipsis)",
+      "\"List the saved routines (workout templat\" (ellipsis)",
+      "\"Delete a saved routine (template) by nam\" (ellipsis)",
+      "\"Log sets that were done: one call can ho\" (ellipsis)",
+      "\"Logged workouts, grouped by date (oldest\" (ellipsis)",
+      "\"Progress per exercise over all logged wo\" (ellipsis)",
+      "\"The medication protocol on a date (defau\" (ellipsis)",
+      "\"Add or change one medication in the prot\" (ellipsis)",
+      "\"Log a dose taken: name, dose (amount tak\" (ellipsis)",
+      "\"Doses taken between two local dates (old\" (ellipsis)",
+      "\"Log lab results from one blood draw: man\" (ellipsis)",
+      "\"Lab results, oldest first (date, marker,\" (ellipsis)",
+      "\"Correct an entry that is ALREADY LOGGED,\" (ellipsis)",
+      "\"Delete an entry that is ALREADY LOGGED, \" (ellipsis)"
+    ],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [
+      "get_settings",
+      "set_settings",
+      "log_meal",
+      "get_meals",
+      "Meals logged between two dates (inclusive, local dates in the owner's time zone), oldest first, each with entry_id, logged_at, meal_type, description and its numbers (null = not recorded)",
+      "get_nutrition_summary",
+      "Daily nutrition totals for every day between two dates (local dates; days without meals show meals: 0), compared with the goals in force on EACH day (set_goal keeps history, so a goal changed mid-range applies from its since date)",
+      "set_goal",
+      "get_goals",
+      "log_body_reading",
+      "get_body_readings",
+      "Every body reading (weigh-ins, body fat, blood pressure, pulse) between two local dates, oldest first, each with its local time measured_at, entry_id and source (manual or a wearable)",
+      "get_daily_metrics",
+      "One row per day between two local dates, oldest first, for days with any data: steps, active_kcal, resting_hr, hrv_ms, sleep_h (deep_h, rem_h, light_h, awake_h), bed_time, wake_time, weight, body_fat_pct, vo2max, source (wearables fill these; null = no data)",
+      "create_routine"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 45,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter div": 3,
+      "Inter b": 4,
+      "ui-monospace code": 1,
+      "Inter button": 4,
+      "Inter h2": 3,
+      "ui-monospace b": 24,
+      "ui-monospace span": 3
+    }
+  },
+  "A-console-example-write-desktop": {
+    "url": "/console",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "get_settings",
+        "set_settings",
+        "log_meal",
+        "get_meals",
+        "get_nutrition_summary",
+        "set_goal",
+        "get_goals",
+        "log_body_reading",
+        "get_body_readings",
+        "get_daily_metrics",
+        "create_routine",
+        "get_routines",
+        "delete_routine",
+        "log_workout",
+        "get_workouts",
+        "get_exercise_history",
+        "get_med_protocol",
+        "update_med_protocol",
+        "log_medication",
+        "get_med_log",
+        "log_bloodwork",
+        "get_bloodwork",
+        "update_entry",
+        "delete_entry",
+        "log_meal",
+        "writes to your database",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "8:08:53 PM",
+        "8:08:53 PM",
+        "8:08:53 PM"
+      ]
+    },
+    "fontSizes": {
+      "14px": 5,
+      "18px": 2,
+      "12px": 46,
+      "13px": 43,
+      "28px": 1
+    },
+    "fontWeights": {
+      "400": 53,
+      "600": 39,
+      "700": 5
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 44,
+      "rgb(154, 161, 171)": 44,
+      "rgb(62, 207, 142)": 4,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 2,
+      "rgb(248, 220, 166)": 1,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 9,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(242, 184, 75)": 13,
+      "rgb(62, 207, 142)": 15,
+      "rgb(29, 32, 38)": 5,
+      "rgba(242, 184, 75, 0.12)": 2,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42",
+      "input \"\" 20×20"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input type=\"checkbox\" id=\"rawcb\" style=\"\">"
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [
+      "\"Read the owner's settings: timezone (IAN\" (ellipsis)",
+      "\"Meals logged between two dates (inclusiv\" (ellipsis)",
+      "\"Daily nutrition totals for every day bet\" (ellipsis)",
+      "\"Set a daily goal from a date on: kcal, p\" (ellipsis)",
+      "\"Goals in force on a date (default today)\" (ellipsis)",
+      "\"Log one body reading taken by hand or re\" (ellipsis)",
+      "\"Every body reading (weigh-ins, body fat,\" (ellipsis)",
+      "\"One row per day between two local dates,\" (ellipsis)",
+      "\"Create or replace a routine (a workout t\" (ellipsis)",
+      "\"List the saved routines (workout templat\" (ellipsis)",
+      "\"Delete a saved routine (template) by nam\" (ellipsis)",
+      "\"Log sets that were done: one call can ho\" (ellipsis)",
+      "\"Logged workouts, grouped by date (oldest\" (ellipsis)",
+      "\"Progress per exercise over all logged wo\" (ellipsis)",
+      "\"The medication protocol on a date (defau\" (ellipsis)",
+      "\"Add or change one medication in the prot\" (ellipsis)",
+      "\"Log a dose taken: name, dose (amount tak\" (ellipsis)",
+      "\"Doses taken between two local dates (old\" (ellipsis)",
+      "\"Log lab results from one blood draw: man\" (ellipsis)",
+      "\"Lab results, oldest first (date, marker,\" (ellipsis)",
+      "\"Correct an entry that is ALREADY LOGGED,\" (ellipsis)",
+      "\"Delete an entry that is ALREADY LOGGED, \" (ellipsis)"
+    ],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [
+      "get_settings",
+      "set_settings",
+      "log_meal",
+      "get_meals",
+      "Meals logged between two dates (inclusive, local dates in the owner's time zone), oldest first, each with entry_id, logged_at, meal_type, description and its numbers (null = not recorded)",
+      "get_nutrition_summary",
+      "Daily nutrition totals for every day between two dates (local dates; days without meals show meals: 0), compared with the goals in force on EACH day (set_goal keeps history, so a goal changed mid-range applies from its since date)",
+      "set_goal",
+      "get_goals",
+      "log_body_reading",
+      "get_body_readings",
+      "Every body reading (weigh-ins, body fat, blood pressure, pulse) between two local dates, oldest first, each with its local time measured_at, entry_id and source (manual or a wearable)",
+      "get_daily_metrics",
+      "One row per day between two local dates, oldest first, for days with any data: steps, active_kcal, resting_hr, hrv_ms, sleep_h (deep_h, rem_h, light_h, awake_h), bed_time, wake_time, weight, body_fat_pct, vo2max, source (wearables fill these; null = no data)",
+      "create_routine"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 log_meal",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [
+      "\"Log one meal or snack. Always \" 615px under a 862px block"
+    ],
+    "families": {
+      "Inter span": 46,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter div": 3,
+      "Inter b": 4,
+      "ui-monospace code": 1,
+      "Inter button": 5,
+      "Inter h2": 3,
+      "ui-monospace b": 24,
+      "ui-monospace h2": 1,
+      "Inter p": 1,
+      "Inter label": 1,
+      "ui-monospace span": 3
+    }
+  },
+  "A-settings-empty-desktop": {
+    "url": "/settings",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "/mcp",
+        "~/.cursor/mcp.json"
+      ],
+      "Title Case": [
+        "Health Auto Export"
+      ],
+      "ALL CAPS": [
+        "REST API",
+        "URL:",
+        "JSON",
+        "JSON"
+      ]
+    },
+    "fontSizes": {
+      "14px": 14,
+      "18px": 1,
+      "12px": 19,
+      "13px": 46,
+      "28px": 1
+    },
+    "fontWeights": {
+      "400": 46,
+      "600": 12,
+      "700": 23
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 24,
+      "rgb(154, 161, 171)": 5,
+      "rgb(201, 206, 214)": 50,
+      "rgb(18, 20, 24)": 2
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 5,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 8,
+      "rgb(29, 32, 38)": 21,
+      "rgb(255, 92, 112)": 2
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42",
+      "input \"\" 13×13",
+      "input \"\" 13×13"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input type=\"radio\" name=\"units\" value=\"metric\" checked=\"\" style=\"\">",
+      "<input type=\"radio\" name=\"units\" value=\"imperial\" style=\"\">",
+      "<button type=\"button\" class=\"cp\" data-copy=\"http://localhost:41801/ingest/apple-",
+      "<button type=\"button\" class=\"cp\" data-copy=\"Authorization: Bearer &lt;your inges",
+      "<button type=\"button\" class=\"cp\" data-copy=\"http://localhost:41801/ingest/health",
+      "<button type=\"button\" class=\"cp\" data-copy=\"Authorization: Bearer &lt;your inges"
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Settings",
+      "H2 Time zone and units",
+      "H2 Wearable ingest",
+      "H2 Connect your AI",
+      "H2 Export"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [
+      "\"Logged times are local to this\" 615px under a 728px block",
+      "\"A phone app pushes your wearab\" 615px under a 728px block",
+      "\"One MCP URL for every app. Sig\" 615px under a 728px block"
+    ],
+    "families": {
+      "Inter span": 9,
+      "Inter a": 5,
+      "Inter h1": 1,
+      "Inter div": 1,
+      "Inter h2": 4,
+      "Inter p": 5,
+      "Inter legend": 1,
+      "Inter label": 2,
+      "Inter button": 8,
+      "Inter summary": 2,
+      "Inter li": 14,
+      "Inter strong": 16,
+      "ui-monospace code": 13
+    }
+  },
+  "A-404-desktop": {
+    "url": "/nope",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 3,
+      "18px": 1,
+      "12px": 2,
+      "13px": 3,
+      "28px": 1
+    },
+    "fontWeights": {
+      "400": 3,
+      "600": 3,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 3,
+      "rgb(154, 161, 171)": 6,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(22, 24, 28)": 1,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Page not found"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 4,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter p": 1
+    }
+  },
+  "A-signout-desktop": {
+    "url": "/signout",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 4,
+      "18px": 1,
+      "12px": 1,
+      "20px": 1
+    },
+    "fontWeights": {
+      "400": 2,
+      "700": 5
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 4,
+      "rgb(154, 161, 171)": 2,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(255, 92, 112)": 1,
+      "rgb(47, 52, 60)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 160×42"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Sign out?"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "Inter button": 1,
+      "Inter a": 1
+    }
+  }
+}

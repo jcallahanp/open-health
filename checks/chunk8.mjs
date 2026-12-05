@@ -24,7 +24,7 @@ const newToken = async () => {
 	const r = await fetch(`${BASE}/settings`, { method: "POST", redirect: "manual", headers: { "content-type": "application/x-www-form-urlencoded", origin: BASE }, body: "action=token&confirm=1" });
 	const flash = (r.headers.getSetCookie?.() ?? []).map((c) => /^(__Host-oh_token_flash=[^;]+)/.exec(c)?.[1]).find(Boolean);
 	const g = flash ? await fetch(`${BASE}/settings`, { headers: { cookie: flash } }) : null;
-	const m = g && /<div class="once"[\s\S]*?<code>([^<]+)<\/code>/.exec(await g.text());
+	const m = g && /<div class="once[^"]*"[\s\S]*?<code>([^<]+)<\/code>/.exec(await g.text());
 	if (!m) throw new Error(`no token on the settings page (HTTP ${r.status})`);
 	return m[1];
 };
@@ -440,7 +440,7 @@ await check("ingest_log", async () => {
 
 await check("ingest_dashboard", async () => {
 	const html = await (await fetch(`${BASE}/`)).text();
-	const side = /Latest data<\/div>([\s\S]*?)<\/section>/.exec(html)?.[1] ?? "";
+	const side = /Latest data<\/(?:div|h2)>([\s\S]*?)<\/section>/.exec(html)?.[1] ?? "";
 	want(/Apple Health/.test(side) && /Health Connect/.test(side), "Latest data lists Apple Health and Health Connect", side.slice(0, 400));
 	return "dashboard Latest data shows Apple Health + Health Connect (ingest_log)";
 });

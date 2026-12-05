@@ -2,12 +2,16 @@
 // or one table as CSV). Owner only. Form posts must be same-origin (CSRF); in demo mode settings are read-only.
 import { esc, isOwner, noFrame, noStore, sameOrigin, toSignin } from "./auth";
 import { PAGE_CSP } from "./console";
-import { FAVICON_LINK, TOKENS_CSS, TOPBAR_CSS, TZ_CSS, errorPage, topbar, tzPrompt } from "./layout";
+import { BASE_CSS, COPY_JS, FAVICON_LINK, TOKENS_CSS, TOPBAR_CSS, TZ_CSS, copyVal, errorPage, topbar, tzPrompt } from "./layout";
 import { getSettings, localToday, validTimezone } from "./util";
 
 // Every data table, in export order (a fixed allow-list: the CSV table name is never put in SQL unchecked).
 export const TABLES = ["settings", "meals", "goals", "routines", "routine_items", "workout_sets", "body_readings", "daily_metrics",
 	"med_protocol", "med_log", "bloodwork", "ingest_log", "ingest_samples"] as const;
+// Plain names for the export list.
+const TABLE_NAMES: Record<(typeof TABLES)[number], string> = { settings: "Settings", meals: "Meals", goals: "Goals", routines: "Routines", routine_items: "Routine items",
+	workout_sets: "Workout sets", body_readings: "Body readings", daily_metrics: "Daily metrics", med_protocol: "Medication plan", med_log: "Medication log",
+	bloodwork: "Bloodwork", ingest_log: "Wearable ingest log", ingest_samples: "Wearable samples" };
 // Settings rows that never leave the server.
 const PRIVATE_KEYS = ["ingest_token_hash"];
 
@@ -90,31 +94,30 @@ async function render(env: Env, url: URL, o: { demo: boolean; signOut: boolean }
 	const e = (x: string) => esc(x);
 	const dis = o.demo ? " disabled" : "";
 	const mcp = `${url.origin}/mcp`;
-	const copy = (text: string, label = "Copy") => `<button type="button" class="cp" data-copy="${e(text)}">${label}</button>`;
-	const val = (text: string) => `<div class="val"><code>${e(text)}</code>${copy(text)}</div>`;
+	const val = copyVal;
 
 	const tzOptions = timezones(s.timezone).map((z) => `<option${z === s.timezone ? " selected" : ""}>${e(z)}</option>`).join("");
 	const general = `<section class="card" id="general"><h2 class="ct">Time zone and units</h2>
-<p class="note">Logged times are local to this time zone. Units set how weights are shown and the default unit tools use (stored in kg).</p>
+<p class="txt">Logged times are local to this time zone. Units set how weights are shown and the default unit tools use (stored in kg).</p>
+${tzUnset && !o.demo ? tzPrompt(s.units, "/settings") : ""}
 <form method="post" class="fs"><input type="hidden" name="action" value="save">
-<label class="f"><span>Time zone</span><select name="timezone"${dis}>${tzOptions}</select></label>
+<label class="f"><span class="lbl">Time zone</span><select name="timezone"${dis}>${tzOptions}</select></label>
 <fieldset class="f"><legend>Units</legend><div class="seg2">
 <label><input type="radio" name="units" value="metric"${s.units === "metric" ? " checked" : ""}${dis}> Metric (kg)</label>
 <label><input type="radio" name="units" value="imperial"${s.units === "imperial" ? " checked" : ""}${dis}> Imperial (lb)</label></div></fieldset>
-<div class="row"><button class="btn" type="submit"${dis}>Save</button>${m.saved ? `<span class="ok" role="status">Saved.</span>` : ""}</div></form>
-${tzUnset && !o.demo ? tzPrompt(s.units, "/settings") : ""}</section>`;
+<div class="row"><button class="btn" type="submit"${dis}>Save</button>${m.saved ? `<span class="saved" role="status">Saved.</span>` : ""}</div></form></section>`;
 
 	const ahUrl = `${url.origin}/ingest/apple-health`, hcUrl = `${url.origin}/ingest/health-connect`;
 	const header = `Authorization: Bearer ${m.token ?? "<your ingest token>"}`;
 	const tokenBlock = m.token
-		? `<div class="once" role="status"><strong>New ingest token. Copy it now: it is shown only once.</strong>${val(m.token)}
-<div class="note">Send it as the HTTP header <code>Authorization: Bearer &lt;token&gt;</code> (header name <code>Authorization</code>, value <code>Bearer &lt;token&gt;</code>). Only if an app has no header field, add <code>?token=&lt;token&gt;</code> to the URL instead: URLs end up in logs, headers do not.</div></div>`
-		: `<p class="note">${created ? `A token is set (created ${e(created)}). It is stored hashed and cannot be shown again; rotate to get a new one.` : "No token yet. Generate one to connect a wearable app."}</p>`;
+		? `<div class="once callout ok" role="status"><strong>New ingest token. Copy it now: it is shown only once.</strong>${val(m.token)}
+<div class="txt">Send it as the HTTP header <code>Authorization: Bearer &lt;token&gt;</code> (header name <code>Authorization</code>, value <code>Bearer &lt;token&gt;</code>). Only if an app has no header field, add <code>?token=&lt;token&gt;</code> to the URL instead: URLs end up in logs, headers do not.</div></div>`
+		: `<p class="txt">${created ? `A token is set (created ${e(created)}). It is stored hashed and cannot be shown again; rotate to get a new one.` : "No token yet. Generate one to connect a wearable app."}</p>`;
 	// No token: one Generate button. A token: Rotate opens a confirm box first. With script the box opens in place (no
 	// navigation), and a ?rotate=1 URL (no-script fallback, or an unconfirmed POST) is replaced in history, so Back after
 	// rotating never shows the confirm box again.
-	const confirmBox = `<form method="post" class="confirm" id="rot" role="alertdialog" aria-labelledby="rot-h" aria-describedby="rot-d"${m.rotate ? "" : " hidden"}><input type="hidden" name="action" value="token"><input type="hidden" name="confirm" value="1">
-<strong id="rot-h">Rotate token?</strong><span class="note" id="rot-d">The old token stops working at once. Apps using it stop syncing until you paste the new one.</span>
+	const confirmBox = `<form method="post" class="confirm callout warn" id="rot" role="alertdialog" aria-labelledby="rot-h" aria-describedby="rot-d"${m.rotate ? "" : " hidden"}><input type="hidden" name="action" value="token"><input type="hidden" name="confirm" value="1">
+<strong id="rot-h">Rotate token?</strong><span id="rot-d">The old token stops working at once. Apps using it stop syncing until you paste the new one.</span>
 <div class="row"><button class="btn" type="submit" id="rot-go">Rotate token</button><a class="btn sec" id="rot-cancel" href="/settings#ingest">Cancel</a></div></form>`;
 	const tokenAction = !created
 		? `<form method="post" class="row"><input type="hidden" name="action" value="token"><button class="btn" type="submit"${dis}>Generate token</button></form>`
@@ -123,7 +126,7 @@ ${tzUnset && !o.demo ? tzPrompt(s.units, "/settings") : ""}</section>`;
 			: `<div class="row mid" id="rot-row"${m.rotate ? " hidden" : ""}><a class="btn sec" id="rot-open" href="/settings?rotate=1#ingest">Rotate token</a><span class="note">Rotating stops the old token at once.</span></div>${confirmBox}`;
 	const steps = (items: string[]) => `<ol class="steps">${items.map((x) => `<li>${x}</li>`).join("")}</ol>`;
 	const token = `<section class="card" id="ingest"><h2 class="ct">Wearable ingest</h2>
-<p class="note">A phone app pushes your wearable data here: steps, active energy, resting heart rate, HRV, sleep, VO2 max, weight, body fat and blood pressure. One token works for both apps.</p>
+<p class="txt">A phone app pushes your wearable data here: steps, active energy, resting heart rate, HRV, sleep, VO2 max, weight, body fat and blood pressure. One token works for both apps.</p>
 ${tokenBlock}
 ${tokenAction}
 <details class="guide" id="apple-health"><summary>iPhone: Apple Health with Health Auto Export</summary>
@@ -155,23 +158,23 @@ ${steps([
 		["Cursor", `Settings → MCP → Add new server, or in <code>~/.cursor/mcp.json</code>: <code>{"mcpServers":{"open-health":{"url":"${e(mcp)}"}}}</code>`],
 	];
 	const connect = `<section class="card" id="connect"><h2 class="ct">Connect your AI</h2>
-<p class="note">One MCP URL for every app. Sign-in uses OAuth with your passphrase${o.demo ? " (the demo needs none)" : ""}. Then say "log lunch: chicken bowl".</p>
+<p class="txt">One MCP URL for every app. Sign-in uses OAuth with your passphrase${o.demo ? " (the demo needs none)" : ""}. Then say "log lunch: chicken bowl".</p>
 ${val(mcp)}
 <ul class="cl">${clients.map(([n, t]) => `<li><strong>${e(n)}</strong><span>${t}</span></li>`).join("")}</ul></section>`;
 
 	const exp = `<section class="card" id="export"><h2 class="ct">Export</h2>
-<p class="note">Everything you logged, as one JSON file, or one table as CSV.</p>
-<div class="row"><a class="btn link" href="/export" download>Download JSON</a></div>
+<p class="txt">Everything you logged, as one JSON file, or one table as CSV.</p>
+<div class="row"><a class="btn sec" href="/export" download>Download JSON</a></div>
 <form method="get" action="/export" class="row"><input type="hidden" name="format" value="csv">
-<label class="f grow"><span class="k">Table</span><select name="table">${TABLES.map((t) => `<option>${t}</option>`).join("")}</select></label>
+<label class="f grow"><span class="lbl">Table</span><select name="table">${TABLES.map((t) => `<option value="${t}">${TABLE_NAMES[t]}</option>`).join("")}</select></label>
 <button class="btn sec" type="submit">Download CSV</button></form></section>`;
 
 	const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Settings · open-health</title><meta name="color-scheme" content="dark">${FAVICON_LINK}<meta name="robots" content="noindex"><style>${CSS}</style></head>
-<body>${topbar("settings", o)}<div class="wrap">
-<div><h1>Settings</h1><div class="sub">${o.demo ? "Demo: settings are read-only. Export and the connect steps work." : `Time zone ${e(s.timezone)} · ${e(s.units)}`}</div></div>
-${m.error ? `<div class="bad" role="alert">${e(m.error)}</div>` : ""}
-<div class="g">${general}${token}${connect}${exp}</div></div>
-<script>${ROT_JS}document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)})})});</script></body></html>`;
+<body>${topbar("settings", o)}<div class="wrap narrow">
+<div><h1 class="pt">Settings</h1><div class="sub">${o.demo ? "Demo: settings are read-only. Export and the connect steps work." : `Time zone ${e(s.timezone)} · ${e(s.units)}`}</div></div>
+${m.error ? `<div class="callout bad" role="alert">${e(m.error)}</div>` : ""}
+${general}${token}${connect}${exp}</div>
+<script>${ROT_JS}${COPY_JS}</script></body></html>`;
 	return new Response(page, { status, headers: { "content-type": "text/html; charset=utf-8", ...noStore, ...noFrame, "content-security-policy": PAGE_CSP, "referrer-policy": "same-origin" } });
 }
 
@@ -181,31 +184,21 @@ document.getElementById("rot-open").addEventListener("click",function(e){e.preve
 document.getElementById("rot-cancel").addEventListener("click",function(e){e.preventDefault();box.hidden=true;row.hidden=false;document.getElementById("rot-open").focus()});
 if(/[?&]rotate=1/.test(location.search)){history.replaceState(null,"","/settings#ingest");open();addEventListener("load",open)}})();`;
 
+// Page layout only; every component style comes from BASE_CSS (src/layout.ts). One column at every width: the cards
+// differ a lot in height (the ingest guides open), so a two-column grid left large empty blocks.
 const CSS = `${TOKENS_CSS}
+${BASE_CSS}
 ${TZ_CSS}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
 ${TOPBAR_CSS}
-.wrap{max-width:1440px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:16px}
-h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}.sub{font-size:13px;color:#9aa1ab;margin-top:4px}
-.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-.card{background:#23272e;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.note,.k{font-size:13px;color:#9aa1ab;margin:0}
-.fs{display:flex;flex-direction:column;gap:14px}
-.f{display:flex;flex-direction:column;gap:6px;border:0;padding:0;margin:0;min-width:0}.f>span,legend{font-size:13px;font-weight:600;padding:0;margin-bottom:6px}.grow{flex:1 1 180px}
-select{background:#1d2026;color:#f1f2f4;border:1px solid #2c3038;border-radius:10px;font:inherit;height:var(--tap);padding:0 10px;width:100%}
-.seg2{display:flex;gap:8px;flex-wrap:wrap}.seg2 label{display:inline-flex;align-items:center;gap:8px;background:#1d2026;border-radius:10px;padding:0 14px;height:var(--tap);cursor:pointer}
-.row{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.row.mid{align-items:center}
-.confirm{display:flex;flex-direction:column;gap:8px;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.4);border-radius:14px;padding:12px}
-.val{display:flex;align-items:center;gap:8px;background:#1d2026;border-radius:10px;padding:8px 8px 8px 12px;min-width:0}.val code{flex:1;min-width:0;overflow-wrap:anywhere;color:#f1f2f4}
-.cp{border:0;background:#2f343c;color:#c9ced6;border-radius:8px;min-height:var(--tap);min-width:var(--tap);padding:0 12px;font:inherit;font-size:12px;cursor:pointer;flex:none}
-.once{display:flex;flex-direction:column;gap:8px;background:rgba(62,207,142,.08);border:1px solid rgba(62,207,142,.35);border-radius:14px;padding:12px}
-.ok{color:#3ecf8e;font-size:13px;align-self:center}.bad{background:rgba(239,111,140,.12);color:#ef6f8c;border-radius:12px;padding:10px 14px}
-.cl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.cl li{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-top:1px solid #2c3038;font-size:13px}.cl span{color:#c9ced6;overflow-wrap:anywhere}
-.cl code,.steps code{background:#1d2026;border-radius:6px;padding:1px 5px}
-.guide{border-top:1px solid #2c3038;padding-top:10px}
-.steps{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#c9ced6}.steps li{overflow-wrap:anywhere}.steps .val{margin-top:6px}
-@media (max-width:900px){.g{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:640px){h1{font-size:24px}.card{padding:16px 14px;border-radius:18px}}`;
+.wrap.narrow{max-width:800px}
+.fs{display:flex;flex-direction:column;gap:var(--s3)}.grow{flex:1 1 180px}.f>legend{margin-bottom:var(--s1)}
+.seg2{display:flex;gap:var(--s2);flex-wrap:wrap}.seg2 label{display:inline-flex;align-items:center;gap:var(--s2);background:var(--surface-2);border-radius:var(--r-sm);padding:0 var(--s3);min-height:var(--tap);cursor:pointer}
+.row{display:flex;align-items:flex-end;gap:var(--s2) var(--s3);flex-wrap:wrap}.row.mid{align-items:center}
+.saved{color:var(--ok);font-size:var(--t-sm);align-self:center}
+.cl{display:flex;flex-direction:column}.cl li{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s3) 0;border-top:1px solid var(--line);font-size:var(--t-sm)}.cl span{color:var(--text-2);overflow-wrap:anywhere}
+.cl code,.steps code{background:var(--surface-2);border-radius:var(--r-sm);padding:2px var(--s1)}
+.guide{border-top:1px solid var(--line);padding-top:var(--s2)}
+.steps{margin-top:var(--s2);padding-left:var(--s5);list-style:decimal;display:flex;flex-direction:column;gap:var(--s2);font-size:var(--t-sm);color:var(--text-2)}.steps li{overflow-wrap:anywhere}.steps .val{margin-top:var(--s1)}`;
 
 // --- /export ---
 

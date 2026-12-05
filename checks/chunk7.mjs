@@ -154,7 +154,7 @@ if (MODE === "auth") {
 			const out = execFileSync("npx", ["wrangler", "d1", "execute", "DB", "--local", "--persist-to", PERSIST, "--json", "--command", "SELECT value FROM settings WHERE key = 'ingest_token_hash'"], { env: { ...process.env, CI: "1" }, encoding: "utf8" });
 			return JSON.parse(out)[0].results[0]?.value ?? null;
 		};
-		const tokenOf = (html) => /<div class="once"[\s\S]*?<code>([A-Za-z0-9_-]{40,})<\/code>/.exec(html)?.[1];
+		const tokenOf = (html) => /<div class="once[^"]*"[\s\S]*?<code>([A-Za-z0-9_-]{40,})<\/code>/.exec(html)?.[1];
 		const flashOf = (r) => (r.headers.getSetCookie?.() ?? []).map((c) => /^__Host-oh_token_flash=([^;]*)/.exec(c)?.[1]).find((v) => v !== undefined);
 		const before = await (await get("/settings")).text();
 		want(before.includes("No token yet") && before.includes(">Generate token<"), "no token at first");
@@ -186,7 +186,7 @@ if (MODE === "auth") {
 		// PRG: the confirm box is in the plain /settings page, hidden, opened in place by script; a ?rotate=1 URL is
 		// replaced in history, and the confirmed rotate redirects to a URL without rotate=1 (Back never re-asks).
 		const plain = await (await get("/settings")).text();
-		want(/<form method="post" class="confirm" id="rot"[^>]* hidden>/.test(plain) && plain.includes('id="rot-open" href="/settings?rotate=1#ingest"') && plain.includes('history.replaceState(null,"","/settings#ingest")'), "rotate confirm opens in place; ?rotate=1 replaced in history");
+		want(/<form method="post" class="confirm[^"]*" id="rot"[^>]* hidden>/.test(plain) && plain.includes('id="rot-open" href="/settings?rotate=1#ingest"') && plain.includes('history.replaceState(null,"","/settings#ingest")'), "rotate confirm opens in place; ?rotate=1 replaced in history");
 		want(!/id="rot"[^>]* hidden>/.test(ask) && /id="rot-row" hidden/.test(ask), "?rotate=1 (no script) shows the box");
 		const r3 = await form({ action: "token", confirm: "1" });
 		const t2 = flashOf(r3);

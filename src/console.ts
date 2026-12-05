@@ -5,7 +5,7 @@
 // It needs the owner (session, demo mode or the local no-auth bypass) AND a same-origin request, and runs the message
 // in-process through the SAME MCP handler Claude uses at /mcp. Nothing goes over the network to /mcp.
 import { esc, isOwner, noStore, toSignin } from "./auth";
-import { FAVICON_LINK, TOKENS_CSS, TOPBAR_CSS, errorPage, topbar } from "./layout";
+import { BASE_CSS, FAVICON_LINK, TOKENS_CSS, TOPBAR_CSS, errorPage, topbar } from "./layout";
 
 export type Handler = (request: Request, env: Env, ctx: ExecutionContext) => Promise<Response>;
 
@@ -88,54 +88,39 @@ export async function consoleRpc(request: Request, env: Env, ctx: ExecutionConte
 	return json(out, res.status);
 }
 
+// Page layout only; every component style comes from BASE_CSS (src/layout.ts).
 const CSS = `${TOKENS_CSS}
-body{line-height:1.35}
+${BASE_CSS}
 ${TOPBAR_CSS}
-.wrap{max-width:1440px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:16px}
-h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.01em}
-h2{margin:0;font-size:20px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-.sub{font-size:13px;color:#9aa1ab;margin-top:4px}
-.strip{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12px;color:#9aa1ab;background:#1a1d22;border-radius:16px;padding:12px 16px}
-.strip b{color:#f1f2f4;font-weight:600}.strip code{color:#f1f2f4;overflow-wrap:anywhere}
-.ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ex .k{margin-right:4px}
-.exb{border:0;border-radius:12px;min-height:var(--tap);padding:0 14px;background:#23272e;color:#f1f2f4;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.exb:hover{background:#2c3038}.exb:disabled{opacity:.5;cursor:default}
-.cols{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
-.card{background:#23272e;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.k{font-size:12px;color:#9aa1ab}
-input,select,textarea{background:#1d2026;color:#f1f2f4;border:1px solid #2c3038;border-radius:10px;font:inherit;padding:8px 10px;width:100%}
-textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;min-height:96px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--focus);outline-offset:1px}
-input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--err)}
-.fe{color:var(--err);font-size:13px;font-weight:600}
-.note-w{background:rgba(242,184,75,.10);border:1px solid rgba(242,184,75,.4);color:#f8dca6;border-radius:12px;padding:10px 12px;font-size:13px}
-.tl{display:flex;flex-direction:column;gap:2px;max-height:68vh;overflow:auto;margin:0 -8px;padding:0 8px}
-.ti{border:0;background:transparent;color:#f1f2f4;text-align:left;font:inherit;padding:8px 10px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
-.ti:hover{background:#1d2026}.ti[aria-pressed=true]{background:#1d2026;box-shadow:inset 3px 0 0 #ff5c70}
-.ti b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
-.ti span{color:#8f96a0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
-.desc{white-space:pre-wrap;color:#c9ced6;font-size:13px;line-height:1.45;margin:0}
-.fs{display:flex;flex-direction:column;gap:12px}
-.f{display:flex;flex-direction:column;gap:4px}.f label{font-size:13px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.f .k{font-family:Inter,system-ui,sans-serif;font-weight:400}
-.req{color:#ff5c70}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sm{border:0;background:#1d2026;color:#c9ced6;border-radius:8px;min-height:36px;padding:0 12px;font:inherit;font-size:12px;cursor:pointer;align-self:flex-start}
-.chk{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:#c9ced6;cursor:pointer}.chk input{width:auto}
-.pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
-pre{margin:0;background:#1d2026;border-radius:12px;padding:12px 14px;overflow:auto;font-size:12px;line-height:1.45;max-height:460px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-details>pre{margin-top:6px}
-summary{color:var(--text-2)}
-.empty{color:#9aa1ab;font-size:13px;padding:22px 0;text-align:center}
-.err{color:#f2b84b;font-size:13px;white-space:pre-wrap}.err:empty{display:none}
-.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-.hist button{width:100%;border:0;background:transparent;color:#f1f2f4;font:inherit;font-size:13px;text-align:left;cursor:pointer;padding:7px 8px;border-radius:8px;display:grid;grid-template-columns:72px minmax(0,1fr) 56px 70px;gap:8px;align-items:center}
-.hist button:hover{background:#1d2026}.hist .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.num{font-variant-numeric:tabular-nums}.r{text-align:right}
+.tn{font-size:var(--t-lg);font-weight:700;font-family:var(--mono);overflow-wrap:anywhere}
+.strip{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s5);font-size:var(--t-xs);color:var(--muted);background:var(--panel);border-radius:var(--r);padding:var(--s3) var(--s4)}
+.strip b{color:var(--text);font-weight:600}.strip code{color:var(--text);overflow-wrap:anywhere}
+.ex{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}.ex .k{margin-right:var(--s1)}
+.exb{border:0;border-radius:var(--r-sm);min-height:var(--tap);padding:0 var(--s3);background:var(--surface);color:var(--text);font:inherit;font-size:var(--t-sm);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:var(--s2)}
+.exb:hover{background:var(--line)}.exb:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:330px minmax(0,1fr);gap:var(--s4);align-items:start}.stack{display:flex;flex-direction:column;gap:var(--s4);min-width:0}
+.tl{display:flex;flex-direction:column;gap:2px;max-height:68vh;overflow:auto;margin:0 calc(-1 * var(--s2));padding:0 var(--s2)}
+.ti{border:0;background:transparent;color:var(--text);text-align:left;font:inherit;padding:var(--s2);min-height:var(--tap);border-radius:var(--r-sm);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ti:hover{background:var(--surface-2)}.ti[aria-pressed=true]{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--primary)}
+.ti b{font-family:var(--mono);font-size:var(--t-sm);font-weight:600;display:flex;gap:var(--s2);align-items:center}
+.ti span{color:var(--muted);font-size:var(--t-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti .sw,.exb .sw{border-radius:50%;margin:0}
+.desc{white-space:pre-wrap;color:var(--text-2);font-size:var(--t-sm);line-height:1.45;max-width:var(--measure)}
+.fs{display:flex;flex-direction:column;gap:var(--s3)}
+.fs .f>label{font-size:var(--t-sm);font-family:var(--mono)}.f .k{font-family:var(--font);font-weight:400}
+.req{color:var(--primary)}
+.row{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap}
+.chk{display:inline-flex;gap:var(--s2);align-items:center;min-height:var(--tap);font-size:var(--t-sm);color:var(--text-2);cursor:pointer}.chk input{width:20px;height:20px}
+pre{margin:0;background:var(--surface-2);border-radius:var(--r-sm);padding:var(--s3);overflow:auto;font-size:var(--t-xs);line-height:1.45;max-height:460px;white-space:pre-wrap;word-break:break-word;font-family:var(--mono)}
+details>pre{margin-top:var(--s1)}
+.ferr{white-space:pre-wrap}
+.res{display:flex;flex-direction:column;gap:var(--s2)}
+.hist{display:flex;flex-direction:column;gap:2px}
+.hist button{width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:var(--t-sm);text-align:left;cursor:pointer;padding:0 var(--s2);min-height:var(--tap);border-radius:var(--r-sm);display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,auto) 70px;gap:var(--s2);align-items:center}
+.hist button:hover{background:var(--surface-2)}.hist .m{font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r{text-align:right}
 @media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.tl{max-height:300px}}
-@media (max-width:640px){h1{font-size:24px}.card{padding:16px 14px;border-radius:18px}.hist button{grid-template-columns:78px minmax(0,1fr) 36px 52px;font-size:12px}.exb{flex:1 1 auto}}`;
+@media (max-width:640px){.hist button{grid-template-columns:64px minmax(0,1fr) auto;font-size:var(--t-xs)}.hist button>:last-child{display:none}.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ex .k{grid-column:1/-1}}`;
 
 // A few one-click calls for first-time visitors: [button label, tool, arguments].
 const EXAMPLES: [string, string, Record<string, unknown>][] = [
@@ -163,15 +148,21 @@ function rpc(method,params,notify){
   },function(e){return{req:msg,status:0,ms:Math.round(performance.now()-t0),body:"Network error: "+e,at:new Date()};});
 }
 function label(r){return r.req.method+(r.req.method==="tools/call"&&r.req.params?" "+r.req.params.name:"");}
-function bad(r){return r.status<200||r.status>=300||(r.body&&typeof r.body==="object"&&(r.body.error||(r.body.result&&r.body.result.isError)));}
 function record(r){hist.unshift(r);if(hist.length>50)hist.pop();drawHist();if(r.status===401)status("Session expired. Sign in again.",true);return r;}
-function status(t,err){var s=$("st");s.textContent=t;s.style.color=err?"#f2b84b":"#3ecf8e";}
-function pill(t,c){return el("span",{class:"pill",style:"color:"+c+";background:"+c+"22",text:t});}
+function status(t,err){var s=$("st");s.textContent=t;s.className=err?"down":"up";}
+function pill(t,kind){return el("span",{class:"pill "+kind,text:t});}
+// What the call did, from the tool's own reply first (a 200 with written:false is not a success); HTTP comes second.
+var SAID={logged:["Logged","ok"],updated:["Updated","ok"],deleted:["Deleted","ok"],stopped:["Stopped","ok"],unchanged:["Unchanged: nothing to change","info"],
+  already_logged:["Not written again: already logged","info"],already_stopped:["Already stopped","info"],possible_duplicate:["Not written: possible duplicate","warn"],not_found:["Not found","warn"],error:["Tool error","warn"]};
+function toolReply(r){var c=r.body&&r.body.result&&r.body.result.content;if(!Array.isArray(c)||!c[0]||c[0].type!=="text")return null;try{var p=JSON.parse(c[0].text);return p&&typeof p==="object"&&!Array.isArray(p)?p:null;}catch(e){return null;}}
+function outcome(r){if(!r.status)return["No response","warn"];if(r.status<200||r.status>=300)return["Failed: HTTP "+r.status,"warn"];var b=r.body;
+  if(b&&b.error)return["JSON-RPC error "+b.error.code,"warn"];if(b&&b.result&&b.result.isError)return["Tool error","warn"];
+  var t=toolReply(r);if(t&&typeof t.status==="string"){if(SAID[t.status])return SAID[t.status];if(t.written===false)return["Not written","warn"];}
+  if(t&&t.written===false)return["Not written","warn"];
+  return[r.req.method==="tools/call"?"Done":"OK","ok"];}
 function show(r,into){
-  var box=clear(into||$("result"));
-  var ok=!bad(r),c=ok?"#3ecf8e":"#f2b84b";
-  box.appendChild(el("div",{class:"row"},[pill(r.status?"HTTP "+r.status:"No response",c),el("span",{class:"k num",text:r.ms+" ms"}),el("span",{class:"k",text:label(r)+" · "+r.at.toLocaleTimeString()}),
-    r.body&&r.body.error?pill("JSON-RPC error "+r.body.error.code,"#f2b84b"):null,r.body&&r.body.result&&r.body.result.isError?pill("tool error","#f2b84b"):null]));
+  var box=clear(into||$("result")),o=outcome(r);
+  box.appendChild(el("div",{class:"row"},[pill(o[0],o[1]),el("span",{class:"k num",text:r.status?"HTTP "+r.status:""}),el("span",{class:"k num",text:r.ms+" ms"}),el("span",{class:"k",text:label(r)+" · "+r.at.toLocaleTimeString()})]));
   box.appendChild(el("details",{open:true},[el("summary",{text:"JSON-RPC request (POST "+RPC+")"}),el("pre",{text:pretty(r.req)})]));
   box.appendChild(el("details",{open:true},[el("summary",{text:"JSON-RPC response"}),el("pre",{text:r.body==null?"(no body: notification accepted)":pretty(r.body)})]));
   var cs=r.body&&r.body.result&&r.body.result.content;
@@ -179,9 +170,9 @@ function show(r,into){
     box.appendChild(el("details",{open:true},[el("summary",{text:"Tool result"+(cs.length>1?" "+(i+1):"")+(p!==null?" (text content, parsed JSON)":" (text content)")}),el("pre",{text:p!==null?pretty(p):t})]));});
 }
 function drawHist(){var ol=clear($("hist"));$("hn").textContent=hist.length?hist.length+(hist.length===1?" call":" calls")+" this page session (memory only)":"";
-  if(!hist.length){ol.appendChild(el("li",{class:"empty",text:"No calls yet"}));return;}
+  if(!hist.length){ol.appendChild(el("li",{class:"empty",text:"No calls yet."}));return;}
   hist.forEach(function(r){ol.appendChild(el("li",null,[el("button",{type:"button",onclick:function(){show(r);$("result").scrollIntoView({block:"nearest"});}},[
-    el("span",{class:"k num",text:r.at.toLocaleTimeString()}),el("span",{class:"m",text:label(r)}),el("span",{class:"num r",style:"color:"+(bad(r)?"#f2b84b":"#3ecf8e"),text:String(r.status||"–")}),el("span",{class:"k num r",text:r.ms+" ms"})])]));});}
+    el("span",{class:"k num",text:r.at.toLocaleTimeString()}),el("span",{class:"m",text:label(r)}),el("span",{class:"r "+(outcome(r)[1]==="ok"?"up":"down"),text:outcome(r)[0]}),el("span",{class:"k num r",text:r.ms+" ms"})])]));});}
 // --- JSON schema -> form ---
 function unwrap(s){if(!s)return{};if(s.anyOf||s.oneOf){var a=(s.anyOf||s.oneOf).filter(function(x){return x.type!=="null";});if(a.length===1)return Object.assign({},a[0],{description:s.description||a[0].description,default:s.default!==undefined?s.default:a[0].default});}return s;}
 function enums(s){if(s.enum)return s.enum;var a=s.anyOf||s.oneOf;if(a&&a.length&&a.every(function(x){return x.const!==undefined;}))return a.map(function(x){return x.const;});return null;}
@@ -196,7 +187,7 @@ function input(f){var s=unwrap(f.s),id="f_"+f.k,e;
   if(f.kind==="enum"){var vals=enums(s);e=el("select",{id:id},[el("option",{value:"",text:f.req?"Choose…":"(not set)"})].concat(vals.map(function(v,i){return el("option",{value:String(i),text:String(v)});})));}
   else if(f.kind==="boolean")e=el("select",{id:id},[el("option",{value:"",text:"(not set)"}),el("option",{value:"true",text:"true"}),el("option",{value:"false",text:"false"})]);
   else if(f.kind==="number"||f.kind==="integer")e=el("input",{id:id,type:"number",step:f.kind==="integer"?"1":"any",inputmode:"decimal",min:s.minimum,max:s.maximum});
-  else if(f.kind==="string")e=el("input",{id:id,type:"text",placeholder:/YYYY-MM-DD/.test(s.description||"")?"YYYY-MM-DD":null,autocomplete:"off"});
+  else if(f.kind==="string")e=el("input",{id:id,type:"text",placeholder:/YYYY-MM-DDTHH:MM/.test(s.description||"")?"YYYY-MM-DDTHH:MM":/YYYY-MM-DD/.test(s.description||"")?"YYYY-MM-DD":null,autocomplete:"off"});
   else{var sk=JSON.stringify(skel(s),null,2);e=el("textarea",{id:id,placeholder:sk,spellcheck:"false"});if(f.req)e.value=sk;}
   return e;}
 function collect(){var a={},errs=[];fields().forEach(function(f){var e=$("f_"+f.k),v=e.value;if(v==="")return;var s=unwrap(f.s);
@@ -206,23 +197,23 @@ function collect(){var a={},errs=[];fields().forEach(function(f){var e=$("f_"+f.
   return{args:a,errs:errs};}
 function isWrite(t){return t.annotations&&t.annotations.readOnlyHint!=null?!t.annotations.readOnlyHint:WRITE.test(t.name);}
 function select(t){cur=t;raw=false;drawList();var d=clear($("detail"));
-  d.appendChild(el("div",{class:"row"},[el("h2",{text:t.name}),isWrite(t)?pill("writes to your database","#f2b84b"):pill("read only","#3ecf8e")]));
+  d.appendChild(el("div",{class:"row"},[el("h2",{class:"tn",text:t.name}),/^delete_/.test(t.name)?pill("deletes from your database","bad"):isWrite(t)?pill("writes to your database","warn"):pill("read only","ok")]));
   if(t.description)d.appendChild(el("p",{class:"desc",text:t.description}));
   var fs=fields(),form=el("div",{class:"fs",id:"form"});
   if(!fs.length)form.appendChild(el("div",{class:"k",text:"This tool takes no arguments."}));
   fs.forEach(function(f){var s=unwrap(f.s),inp=input(f);if(f.req)inp.setAttribute("aria-required","true");
     var kids=[el("label",{for:"f_"+f.k},[f.k,f.req?el("span",{class:"req",text:" *"}):null," ",el("span",{class:"k",text:typeLabel(f.s)})]),inp,el("div",{class:"fe",id:"e_"+f.k,hidden:true})];
-    if(f.kind==="json")kids.push(el("button",{type:"button",class:"sm",onclick:function(){inp.value=JSON.stringify(skel(s),null,2);inp.focus();}},["Insert skeleton"]));
+    if(f.kind==="json")kids.push(el("button",{type:"button",class:"btn sec sm",style:"align-self:flex-start",onclick:function(){inp.value=JSON.stringify(skel(s),null,2);inp.focus();}},["Insert skeleton"]));
     if(s.description)kids.push(el("div",{class:"k",text:s.description}));
     form.appendChild(el("div",{class:"f"},kids));});
   var rawBox=el("textarea",{id:"raw",spellcheck:"false",style:"display:none;min-height:180px","aria-label":"Raw JSON arguments"});
   var cb=el("input",{type:"checkbox",id:"rawcb",onchange:function(){setRaw(cb.checked);}});
   var run=el("button",{type:"button",class:"btn",id:"run",onclick:go},["Run"]);
   if(fs.some(function(f){return f.req;}))form.insertBefore(el("div",{class:"k",text:"* required"}),form.firstChild);
-  d.appendChild(el("div",{class:"note-w",id:"wnote",hidden:true}));
+  d.appendChild(el("div",{class:"callout warn",id:"wnote",hidden:true}));
   d.appendChild(form);d.appendChild(rawBox);
   d.appendChild(el("div",{class:"row",style:"justify-content:space-between"},[el("label",{class:"chk",for:"rawcb"},[cb,"Raw JSON arguments"]),run]));
-  d.appendChild(el("div",{class:"err",id:"ferr"}));
+  d.appendChild(el("div",{class:"fe ferr",id:"ferr",role:"alert"}));
   clear($("result")).appendChild(el("div",{class:"empty",text:"Run the tool to see the JSON-RPC request and response."}));}
 function setRaw(on,value){raw=on;$("rawcb").checked=on;if(on)$("raw").value=value!==undefined?value:JSON.stringify(collect().args,null,2);$("form").style.display=on?"none":"";$("raw").style.display=on?"":"none";}
 // Required fields are checked before sending: a message beside each empty one, focus on the first.
@@ -245,12 +236,12 @@ function example(x){var t=tools.filter(function(t){return t.name===x[1];})[0];if
 function drawList(){var q=$("q").value.trim().toLowerCase(),ul=clear($("tools"));
   var shown=tools.filter(function(t){return!q||t.name.toLowerCase().indexOf(q)>=0||(t.description||"").toLowerCase().indexOf(q)>=0;});
   $("count").textContent=(q?shown.length+" of ":"")+tools.length+(tools.length===1?" tool":" tools");
-  if(!shown.length)ul.appendChild(el("div",{class:"empty",text:tools.length?"No tool matches":"No tools"}));
+  if(!shown.length)ul.appendChild(el("div",{class:"empty",text:tools.length?"No tool matches.":"No tools."}));
   shown.forEach(function(t){
     ul.appendChild(el("button",{type:"button",class:"ti","aria-pressed":String(cur===t),title:t.description||t.name,onclick:function(){select(t);}},[
-      el("b",null,[el("i",{class:"dot",style:"background:"+(isWrite(t)?"#f2b84b":"#3ecf8e"),"aria-hidden":"true"}),t.name]),el("span",{text:(t.description||"").split(/(?<!\\be\\.g|\\bi\\.e)\\.\\s|\\n/)[0]})]));});}
+      el("b",null,[el("i",{class:"sw "+(isWrite(t)?"k-warn":"k-ok"),"aria-hidden":"true"}),t.name]),el("span",{text:(t.description||"").split(/(?<!\\be\\.g|\\bi\\.e)\\.\\s|\\n/)[0]})]));});}
 $("q").addEventListener("input",drawList);
-EX.forEach(function(x){$("ex").appendChild(el("button",{type:"button",class:"exb",disabled:true,onclick:function(){example(x);}},[el("i",{class:"dot",style:"background:"+(WRITE.test(x[1])?"#f2b84b":"#3ecf8e"),"aria-hidden":"true"}),x[0]]));});
+EX.forEach(function(x){$("ex").appendChild(el("button",{type:"button",class:"exb",disabled:true,onclick:function(){example(x);}},[el("i",{class:"sw "+(WRITE.test(x[1])?"k-warn":"k-ok"),"aria-hidden":"true"}),x[0]]));});
 function list(cursor,acc){return rpc("tools/list",cursor?{cursor:cursor}:undefined).then(function(r){record(r);
   if(!r.body||!r.body.result){show(r);throw new Error("tools/list failed");}
   acc=acc.concat(r.body.result.tools||[]);return r.body.result.nextCursor?list(r.body.result.nextCursor,acc):acc;});}
@@ -259,22 +250,22 @@ rpc("initialize",{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:
   if(!r.body||!r.body.result){show(r);throw new Error("initialize failed (HTTP "+r.status+")");}
   var res=r.body.result;pv=res.protocolVersion;$("sv").textContent=(res.serverInfo&&res.serverInfo.name||"?")+" "+(res.serverInfo&&res.serverInfo.version||"");$("pv").textContent=pv;
   return rpc("notifications/initialized",undefined,true).then(function(n){record(n);return list(null,[]);});
-}).then(function(ts){tools=ts;drawList();status("Connected");document.querySelectorAll(".exb").forEach(function(b){b.disabled=false;});show(hist[0]);document.body.dataset.ready="1";},function(e){if(hist[0]&&hist[0].status!==401)status(e.message,true);});
+}).then(function(ts){tools=ts;drawList();status("Connected");document.querySelectorAll(".exb").forEach(function(b){b.disabled=false;});document.body.dataset.ready="1";},function(e){if(hist[0]&&hist[0].status!==401)status(e.message,true);});
 })();`;
 
 const PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCP console · open-health</title><meta name="color-scheme" content="dark">${FAVICON_LINK}<meta name="robots" content="noindex"><style>${CSS}</style></head>
 <body>{{TOPBAR}}<div class="wrap" id="console">
-<div><h1>MCP console</h1><div class="sub">The same tools your AI calls at /mcp. Every run shows the real JSON-RPC request and response.</div></div>
+<div><h1 class="pt">MCP console</h1><div class="sub">The same tools your AI calls at /mcp. Every run shows the real JSON-RPC request and response.</div></div>
 <div class="strip" aria-label="Connection"><span>Server <b id="sv">…</b></span><span>Transport <b>Streamable HTTP</b></span><span>Endpoint <code>{{ENDPOINT}}</code></span><span>Protocol <b id="pv">…</b></span><span>Auth <b>{{AUTH}}</b></span><span id="st" role="status"></span></div>
 <div class="ex" id="ex"><span class="k">Try an example:</span></div>
 <div class="cols">
 <section class="card" aria-label="Tools"><div class="hd"><h2 class="ct">Tools</h2><span class="k" id="count">loading…</span></div>
 <input id="q" type="search" placeholder="Search tools" aria-label="Search tools" autocomplete="off"><div class="tl" id="tools"></div></section>
-<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div class="stack">
 <section class="card" aria-label="Selected tool" id="detail"><div class="empty">Pick a tool from the list, or tap an example.</div></section>
-<section class="card" aria-label="Result"><div class="hd"><h2 class="ct">Result</h2></div><div id="result" style="display:flex;flex-direction:column;gap:10px"><div class="empty">Nothing run yet.</div></div></section>
+<section class="card" aria-label="Result"><div class="hd"><h2 class="ct">Result</h2></div><div id="result" class="res"><div class="empty">Nothing run yet. The connection calls are under History.</div></div></section>
 </div></div>
 <section class="card" aria-label="History"><div class="hd"><h2 class="ct">History</h2><span class="k" id="hn"></span></div><ol class="hist" id="hist"></ol></section>
 </div>

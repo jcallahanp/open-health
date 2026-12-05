@@ -1,0 +1,2977 @@
+{
+  "A-dashboard-today-phone": {
+    "url": "/",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "today",
+        "today",
+        "kcal",
+        "kcal",
+        "plan and progress",
+        "last night",
+        "so far today",
+        "today",
+        "taken",
+        "missed"
+      ],
+      "Title Case": [
+        "Standing Calf Raise"
+      ],
+      "ALL CAPS": [
+        "2,000 IU"
+      ]
+    },
+    "fontSizes": {
+      "13px": 60,
+      "14px": 18,
+      "17px": 13,
+      "12px": 103,
+      "24px": 1,
+      "26px": 4,
+      "18px": 1,
+      "21.56px": 9,
+      "11px": 24
+    },
+    "fontWeights": {
+      "400": 127,
+      "500": 21,
+      "600": 55,
+      "700": 30
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 63,
+      "rgb(154, 161, 171)": 134,
+      "rgb(62, 207, 142)": 19,
+      "rgb(255, 143, 156)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 12,
+      "rgb(239, 111, 140)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 7,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 2,
+      "rgb(26, 29, 34)": 1,
+      "rgb(31, 34, 40)": 4,
+      "rgb(62, 207, 142)": 21,
+      "rgb(242, 184, 75)": 6,
+      "rgb(49, 54, 62)": 5,
+      "rgb(255, 92, 112)": 1,
+      "rgb(180, 140, 255)": 1,
+      "rgb(233, 201, 166)": 1,
+      "rgb(108, 140, 255)": 2,
+      "rgb(89, 96, 107)": 2,
+      "rgb(44, 48, 56)": 1,
+      "rgba(242, 184, 75, 0.13)": 1,
+      "rgb(42, 46, 53)": 9,
+      "rgba(62, 207, 142, 0.12)": 12,
+      "rgb(29, 32, 38)": 12,
+      "rgba(239, 111, 140, 0.14)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×40",
+      "a \"Weigh-in\n186.0 lb at 9:02 am\n✓\" 330×42",
+      "a \"Lifts\nRest day · next Lower A\n\" 330×42",
+      "a \"Meds\n1 of 1 taken\n✓ Done\" 330×42",
+      "a \"1,397 kcal left\n953 of 2,350 ·\" 330×42",
+      "a \"How to connect\" 358×19"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Demo: fake data.\" left=22",
+      "\"open-health\" left=68",
+      "\"Your health log\" left=68",
+      "\"Dashboard\" left=20",
+      "\"Today\" left=20",
+      "\"Carbs\" left=203",
+      "\"Fiber\" left=203",
+      "\"plan and progress\" left=256",
+      "\"3 × 12-15 @ 180 lb\" left=233",
+      "\"+10 lb\" left=315",
+      "\"Light 5h 18m\" left=233",
+      "\"today · last 7 days\" left=256",
+      "\"%\" left=312",
+      "\"mmHg\" left=144",
+      "\"5 g\" left=258"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Good afternoon",
+      "H2 Nutrition",
+      "H2 Lifts",
+      "H2 Sleep & recovery",
+      "H2 Weight",
+      "H2 Meds",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 47,
+      "Inter strong": 1,
+      "Inter span": 148,
+      "Inter a": 8,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter h2": 6,
+      "Inter small": 21
+    }
+  },
+  "A-dashboard-7d-phone": {
+    "url": "/",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "today",
+        "kcal",
+        "plan and progress",
+        "a day",
+        "today",
+        "taken",
+        "missed"
+      ],
+      "Title Case": [
+        "Standing Calf Raise"
+      ],
+      "ALL CAPS": [
+        "2,000 IU"
+      ]
+    },
+    "fontSizes": {
+      "13px": 46,
+      "14px": 18,
+      "17px": 13,
+      "12px": 107,
+      "24px": 1,
+      "26px": 6,
+      "18px": 1,
+      "21.56px": 9,
+      "11px": 24
+    },
+    "fontWeights": {
+      "400": 115,
+      "500": 23,
+      "600": 55,
+      "700": 32
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 55,
+      "rgb(154, 161, 171)": 134,
+      "rgb(62, 207, 142)": 19,
+      "rgb(255, 143, 156)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 12,
+      "rgb(239, 111, 140)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 7,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 2,
+      "rgb(26, 29, 34)": 1,
+      "rgb(31, 34, 40)": 4,
+      "rgb(62, 207, 142)": 20,
+      "rgb(242, 184, 75)": 5,
+      "rgb(108, 140, 255)": 2,
+      "rgb(89, 96, 107)": 2,
+      "rgb(44, 48, 56)": 1,
+      "rgba(242, 184, 75, 0.13)": 1,
+      "rgb(42, 46, 53)": 9,
+      "rgba(62, 207, 142, 0.12)": 12,
+      "rgb(29, 32, 38)": 12,
+      "rgba(239, 111, 140, 0.14)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×40",
+      "a \"Weigh-in\n186.0 lb at 9:02 am\n✓\" 330×42",
+      "a \"Lifts\nRest day · next Lower A\n\" 330×42",
+      "a \"Meds\n1 of 1 taken\n✓ Done\" 330×42",
+      "a \"1,397 kcal left\n953 of 2,350 ·\" 330×42",
+      "a \"How to connect\" 358×19"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Demo: fake data.\" left=22",
+      "\"open-health\" left=68",
+      "\"Your health log\" left=68",
+      "\"Dashboard\" left=20",
+      "\"Today\" left=20",
+      "\"last 7 days · averages of logg\" left=147",
+      "\"g\" left=257",
+      "\"g\" left=241",
+      "\"plan and progress\" left=256",
+      "\"3 × 5 @ 265 lb · RPE 7.5\" left=207",
+      "\"3 × 12-15 @ 180 lb\" left=233",
+      "\"+10 lb\" left=315",
+      "\"last 7 days · averages\" left=235",
+      "\"Light 4h 34m\" left=233",
+      "\"%\" left=312"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Good afternoon",
+      "H2 Nutrition",
+      "H2 Lifts",
+      "H2 Sleep & recovery",
+      "H2 Weight",
+      "H2 Meds",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 49,
+      "Inter strong": 1,
+      "Inter span": 136,
+      "Inter a": 8,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter h2": 6,
+      "Inter small": 23
+    }
+  },
+  "A-dashboard-30d-phone": {
+    "url": "/",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "today",
+        "kcal",
+        "plan and progress",
+        "a day",
+        "today",
+        "taken",
+        "missed"
+      ],
+      "Title Case": [
+        "Standing Calf Raise"
+      ],
+      "ALL CAPS": [
+        "2,000 IU"
+      ]
+    },
+    "fontSizes": {
+      "13px": 46,
+      "14px": 18,
+      "17px": 13,
+      "12px": 107,
+      "24px": 1,
+      "26px": 6,
+      "18px": 1,
+      "21.56px": 9,
+      "11px": 24
+    },
+    "fontWeights": {
+      "400": 115,
+      "500": 23,
+      "600": 55,
+      "700": 32
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 55,
+      "rgb(154, 161, 171)": 134,
+      "rgb(62, 207, 142)": 19,
+      "rgb(255, 143, 156)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 12,
+      "rgb(239, 111, 140)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 7,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 2,
+      "rgb(26, 29, 34)": 1,
+      "rgb(31, 34, 40)": 4,
+      "rgb(62, 207, 142)": 20,
+      "rgb(242, 184, 75)": 5,
+      "rgb(108, 140, 255)": 2,
+      "rgb(89, 96, 107)": 2,
+      "rgb(44, 48, 56)": 1,
+      "rgba(242, 184, 75, 0.13)": 1,
+      "rgb(42, 46, 53)": 9,
+      "rgba(62, 207, 142, 0.12)": 12,
+      "rgb(29, 32, 38)": 12,
+      "rgba(239, 111, 140, 0.14)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×40",
+      "a \"Weigh-in\n186.0 lb at 9:02 am\n✓\" 330×42",
+      "a \"Lifts\nRest day · next Lower A\n\" 330×42",
+      "a \"Meds\n1 of 1 taken\n✓ Done\" 330×42",
+      "a \"1,397 kcal left\n953 of 2,350 ·\" 330×42",
+      "a \"How to connect\" 358×19"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Demo: fake data.\" left=22",
+      "\"open-health\" left=68",
+      "\"Your health log\" left=68",
+      "\"Dashboard\" left=20",
+      "\"today\" left=325",
+      "\"Today\" left=20",
+      "\"g\" left=257",
+      "\"g\" left=241",
+      "\"plan and progress\" left=256",
+      "\"3 × 5 @ 265 lb · RPE 7.5\" left=207",
+      "\"3 × 12-15 @ 180 lb\" left=233",
+      "\"+10 lb\" left=315",
+      "\"+5 lb\" left=324",
+      "\"Light 4h 28m\" left=233",
+      "\"%\" left=312"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Good afternoon",
+      "H2 Nutrition",
+      "H2 Lifts",
+      "H2 Sleep & recovery",
+      "H2 Weight",
+      "H2 Meds",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 49,
+      "Inter strong": 1,
+      "Inter span": 136,
+      "Inter a": 8,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter h2": 6,
+      "Inter small": 23
+    }
+  },
+  "A-dashboard-90d-phone": {
+    "url": "/",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "today",
+        "kcal",
+        "plan and progress",
+        "a day",
+        "today",
+        "taken",
+        "missed"
+      ],
+      "Title Case": [
+        "Standing Calf Raise"
+      ],
+      "ALL CAPS": [
+        "2,000 IU"
+      ]
+    },
+    "fontSizes": {
+      "13px": 46,
+      "14px": 15,
+      "17px": 13,
+      "12px": 107,
+      "24px": 1,
+      "26px": 6,
+      "18px": 1,
+      "21.56px": 9,
+      "11px": 24
+    },
+    "fontWeights": {
+      "400": 115,
+      "500": 23,
+      "600": 52,
+      "700": 32
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 55,
+      "rgb(154, 161, 171)": 134,
+      "rgb(62, 207, 142)": 16,
+      "rgb(255, 143, 156)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 12,
+      "rgb(239, 111, 140)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 7,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 2,
+      "rgb(26, 29, 34)": 1,
+      "rgb(31, 34, 40)": 4,
+      "rgb(62, 207, 142)": 20,
+      "rgb(242, 184, 75)": 5,
+      "rgb(108, 140, 255)": 2,
+      "rgb(89, 96, 107)": 2,
+      "rgb(44, 48, 56)": 1,
+      "rgba(242, 184, 75, 0.13)": 1,
+      "rgb(42, 46, 53)": 9,
+      "rgba(62, 207, 142, 0.12)": 12,
+      "rgb(29, 32, 38)": 12,
+      "rgba(239, 111, 140, 0.14)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×40",
+      "a \"Weigh-in\n186.0 lb at 9:02 am\n✓\" 330×42",
+      "a \"Lifts\nRest day · next Lower A\n\" 330×42",
+      "a \"Meds\n1 of 1 taken\n✓ Done\" 330×42",
+      "a \"1,397 kcal left\n953 of 2,350 ·\" 330×42",
+      "a \"How to connect\" 358×19"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Demo: fake data.\" left=22",
+      "\"open-health\" left=68",
+      "\"Your health log\" left=68",
+      "\"Dashboard\" left=20",
+      "\"today\" left=325",
+      "\"Today\" left=20",
+      "\"g\" left=257",
+      "\"g\" left=241",
+      "\"plan and progress\" left=256",
+      "\"3 × 5 @ 265 lb · RPE 7.5\" left=207",
+      "\"3 × 12-15 @ 180 lb\" left=233",
+      "\"Light 4h 23m\" left=233",
+      "\"%\" left=312",
+      "\"mmHg\" left=144",
+      "\"today\" left=326"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Good afternoon",
+      "H2 Nutrition",
+      "H2 Lifts",
+      "H2 Sleep & recovery",
+      "H2 Weight",
+      "H2 Meds",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 49,
+      "Inter strong": 1,
+      "Inter span": 133,
+      "Inter a": 8,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter h2": 6,
+      "Inter small": 23
+    }
+  },
+  "A-dashboard-bloodwork-open-phone": {
+    "url": "/",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "today",
+        "today",
+        "kcal",
+        "kcal",
+        "plan and progress",
+        "last night",
+        "so far today",
+        "today",
+        "taken",
+        "missed"
+      ],
+      "Title Case": [
+        "Standing Calf Raise"
+      ],
+      "ALL CAPS": [
+        "2,000 IU"
+      ]
+    },
+    "fontSizes": {
+      "13px": 65,
+      "14px": 18,
+      "17px": 13,
+      "12px": 104,
+      "24px": 1,
+      "26px": 4,
+      "18px": 1,
+      "21.56px": 9,
+      "11px": 26
+    },
+    "fontWeights": {
+      "400": 132,
+      "500": 21,
+      "600": 57,
+      "700": 31
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 66,
+      "rgb(154, 161, 171)": 137,
+      "rgb(62, 207, 142)": 19,
+      "rgb(255, 143, 156)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 12,
+      "rgb(239, 111, 140)": 3
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 7,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 2,
+      "rgb(26, 29, 34)": 1,
+      "rgb(31, 34, 40)": 4,
+      "rgb(62, 207, 142)": 21,
+      "rgb(242, 184, 75)": 6,
+      "rgb(49, 54, 62)": 5,
+      "rgb(255, 92, 112)": 1,
+      "rgb(180, 140, 255)": 1,
+      "rgb(233, 201, 166)": 1,
+      "rgb(108, 140, 255)": 2,
+      "rgb(89, 96, 107)": 2,
+      "rgb(44, 48, 56)": 1,
+      "rgba(242, 184, 75, 0.13)": 1,
+      "rgb(42, 46, 53)": 9,
+      "rgba(62, 207, 142, 0.12)": 12,
+      "rgb(29, 32, 38)": 13,
+      "rgba(239, 111, 140, 0.14)": 3
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×40",
+      "a \"Weigh-in\n186.0 lb at 9:02 am\n✓\" 330×42",
+      "a \"Lifts\nRest day · next Lower A\n\" 330×42",
+      "a \"Meds\n1 of 1 taken\n✓ Done\" 330×42",
+      "a \"1,397 kcal left\n953 of 2,350 ·\" 330×42",
+      "a \"How to connect\" 358×19"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Demo: fake data.\" left=22",
+      "\"open-health\" left=68",
+      "\"Your health log\" left=68",
+      "\"Dashboard\" left=20",
+      "\"Today\" left=20",
+      "\"Carbs\" left=203",
+      "\"Fiber\" left=203",
+      "\"plan and progress\" left=256",
+      "\"3 × 12-15 @ 180 lb\" left=233",
+      "\"+10 lb\" left=315",
+      "\"Light 5h 18m\" left=233",
+      "\"today · last 7 days\" left=256",
+      "\"%\" left=312",
+      "\"mmHg\" left=144",
+      "\"5 g\" left=258"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Good afternoon",
+      "H2 Nutrition",
+      "H2 Lifts",
+      "H2 Sleep & recovery",
+      "H2 Weight",
+      "H2 Meds",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 47,
+      "Inter strong": 2,
+      "Inter span": 155,
+      "Inter a": 8,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter h2": 6,
+      "Inter small": 21
+    }
+  },
+  "A-console-phone": {
+    "url": "/console",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "none (demo mode)",
+        "get_settings",
+        "set_settings",
+        "log_meal",
+        "get_meals",
+        "get_nutrition_summary",
+        "set_goal",
+        "get_goals",
+        "log_body_reading",
+        "get_body_readings",
+        "get_daily_metrics",
+        "create_routine",
+        "get_routines",
+        "delete_routine",
+        "log_workout",
+        "get_workouts",
+        "get_exercise_history",
+        "get_med_protocol",
+        "update_med_protocol",
+        "log_medication",
+        "get_med_log",
+        "log_bloodwork",
+        "get_bloodwork",
+        "update_entry",
+        "delete_entry",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "HTTP 200",
+        "7:01:00 PM",
+        "7:01:00 PM",
+        "7:01:00 PM"
+      ]
+    },
+    "fontSizes": {
+      "13px": 37,
+      "14px": 4,
+      "17px": 1,
+      "12px": 56,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 54,
+      "600": 41,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 42,
+      "rgb(154, 161, 171)": 24,
+      "rgb(62, 207, 142)": 5,
+      "rgb(143, 150, 160)": 24,
+      "rgb(201, 206, 214)": 2
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 8,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(44, 48, 56)": 1,
+      "rgb(242, 184, 75)": 13,
+      "rgb(62, 207, 142)": 15,
+      "rgb(29, 32, 38)": 3,
+      "rgba(62, 207, 142, 0.133)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×40",
+      "input \"Search tools\" 330×37",
+      "button \"7:01:00 PM\ntools/list\n200\n46 m\" 330×30",
+      "button \"7:01:00 PM\nnotifications/initi\" 330×30",
+      "button \"7:01:00 PM\ninitialize\n200\n69 m\" 330×30"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [
+      "\"Read the owner's settings: timezone (IAN\" (ellipsis)",
+      "\"Meals logged between two dates (inclusiv\" (ellipsis)",
+      "\"Daily nutrition totals for every day bet\" (ellipsis)",
+      "\"Set a daily goal from a date on: kcal, p\" (ellipsis)",
+      "\"Goals in force on a date (default today)\" (ellipsis)",
+      "\"Log one body reading taken by hand or re\" (ellipsis)",
+      "\"Every body reading (weigh-ins, body fat,\" (ellipsis)",
+      "\"One row per day between two local dates,\" (ellipsis)",
+      "\"Create or replace a routine (a workout t\" (ellipsis)",
+      "\"List the saved routines (workout templat\" (ellipsis)",
+      "\"Log sets that were done: one call can ho\" (ellipsis)",
+      "\"Logged workouts, grouped by date (oldest\" (ellipsis)",
+      "\"Progress per exercise over all logged wo\" (ellipsis)",
+      "\"The medication protocol on a date (defau\" (ellipsis)",
+      "\"Add or change one medication in the prot\" (ellipsis)",
+      "\"Log a dose taken: name, dose (amount tak\" (ellipsis)",
+      "\"Doses taken between two local dates (old\" (ellipsis)",
+      "\"Log lab results from one blood draw: man\" (ellipsis)",
+      "\"Lab results, oldest first (date, marker,\" (ellipsis)",
+      "\"Correct an entry that is ALREADY LOGGED,\" (ellipsis)",
+      "\"Delete an entry that is ALREADY LOGGED, \" (ellipsis)",
+      "\"notifications/initialized\" (ellipsis)"
+    ],
+    "nearMiss": [
+      "\"Dashboard\" left=20",
+      "\"Settings\" left=255",
+      "\"Streamable HTTP\" left=252"
+    ],
+    "lowContrast": [],
+    "raw": [
+      "get_settings",
+      "set_settings",
+      "log_meal",
+      "get_meals",
+      "Meals logged between two dates (inclusive, local dates in the owner's time zone), oldest first, each with entry_id, logged_at, meal_type, description and its numbers (null = not recorded)",
+      "get_nutrition_summary",
+      "Daily nutrition totals for every day between two dates (local dates; days without meals show meals: 0), compared with the goals in force on EACH day (set_goal keeps history, so a goal changed mid-range applies from its since date)",
+      "set_goal",
+      "get_goals",
+      "log_body_reading",
+      "get_body_readings",
+      "Every body reading (weigh-ins, body fat, blood pressure, pulse) between two local dates, oldest first, each with its local time measured_at, entry_id and source (manual or a wearable)",
+      "get_daily_metrics",
+      "One row per day between two local dates, oldest first, for days with any data: steps, active_kcal, resting_hr, hrv_ms, sleep_h (deep_h, rem_h, light_h, awake_h), bed_time, wake_time, weight, body_fat_pct, vo2max, source (wearables fill these; null = no data)",
+      "create_routine"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 3,
+      "Inter strong": 1,
+      "Inter span": 48,
+      "Inter a": 3,
+      "Inter h1": 1,
+      "Inter b": 4,
+      "monospace code": 1,
+      "Inter button": 4,
+      "Inter h2": 3,
+      "ui-monospace b": 24,
+      "Inter summary": 2,
+      "ui-monospace pre": 2,
+      "ui-monospace span": 3
+    }
+  },
+  "A-console-example-run-phone": {
+    "url": "/console",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "none (demo mode)",
+        "get_settings",
+        "set_settings",
+        "log_meal",
+        "get_meals",
+        "get_nutrition_summary",
+        "set_goal",
+        "get_goals",
+        "log_body_reading",
+        "get_body_readings",
+        "get_daily_metrics",
+        "create_routine",
+        "get_routines",
+        "delete_routine",
+        "log_workout",
+        "get_workouts",
+        "get_exercise_history",
+        "get_med_protocol",
+        "update_med_protocol",
+        "log_medication",
+        "get_med_log",
+        "log_bloodwork",
+        "get_bloodwork",
+        "update_entry",
+        "delete_entry",
+        "log_meal",
+        "writes to your database",
+        "tools/call log_meal",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "HTTP 200",
+        "7:01:02 PM",
+        "7:01:02 PM",
+        "7:01:01 PM",
+        "7:01:01 PM"
+      ]
+    },
+    "fontSizes": {
+      "13px": 39,
+      "14px": 5,
+      "17px": 1,
+      "12px": 62,
+      "24px": 1,
+      "20px": 1
+    },
+    "fontWeights": {
+      "400": 60,
+      "600": 43,
+      "700": 6
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 45,
+      "rgb(154, 161, 171)": 25,
+      "rgb(62, 207, 142)": 6,
+      "rgb(143, 150, 160)": 24,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 5,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 9,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(242, 184, 75)": 13,
+      "rgb(62, 207, 142)": 15,
+      "rgb(29, 32, 38)": 7,
+      "rgba(242, 184, 75, 0.133)": 1,
+      "rgb(255, 92, 112)": 1,
+      "rgba(62, 207, 142, 0.133)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×40",
+      "input \"Search tools\" 330×37",
+      "input \"\" 13×13",
+      "button \"7:01:02 PM\ntools/call log_meal\" 330×30",
+      "button \"7:01:02 PM\ntools/list\n200\n40 m\" 330×30",
+      "button \"7:01:01 PM\nnotifications/initi\" 330×30",
+      "button \"7:01:01 PM\ninitialize\n200\n31 m\" 330×30"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input type=\"checkbox\" id=\"rawcb\" style=\"\">"
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [
+      "\"Read the owner's settings: timezone (IAN\" (ellipsis)",
+      "\"Meals logged between two dates (inclusiv\" (ellipsis)",
+      "\"Daily nutrition totals for every day bet\" (ellipsis)",
+      "\"Set a daily goal from a date on: kcal, p\" (ellipsis)",
+      "\"Goals in force on a date (default today)\" (ellipsis)",
+      "\"Log one body reading taken by hand or re\" (ellipsis)",
+      "\"Every body reading (weigh-ins, body fat,\" (ellipsis)",
+      "\"One row per day between two local dates,\" (ellipsis)",
+      "\"Create or replace a routine (a workout t\" (ellipsis)",
+      "\"List the saved routines (workout templat\" (ellipsis)",
+      "\"Log sets that were done: one call can ho\" (ellipsis)",
+      "\"Logged workouts, grouped by date (oldest\" (ellipsis)",
+      "\"Progress per exercise over all logged wo\" (ellipsis)",
+      "\"The medication protocol on a date (defau\" (ellipsis)",
+      "\"Add or change one medication in the prot\" (ellipsis)",
+      "\"Log a dose taken: name, dose (amount tak\" (ellipsis)",
+      "\"Doses taken between two local dates (old\" (ellipsis)",
+      "\"Log lab results from one blood draw: man\" (ellipsis)",
+      "\"Lab results, oldest first (date, marker,\" (ellipsis)",
+      "\"Correct an entry that is ALREADY LOGGED,\" (ellipsis)",
+      "\"Delete an entry that is ALREADY LOGGED, \" (ellipsis)",
+      "\"tools/call log_meal\" (ellipsis)",
+      "\"notifications/initialized\" (ellipsis)"
+    ],
+    "nearMiss": [
+      "\"Dashboard\" left=20",
+      "\"Settings\" left=255",
+      "\"Streamable HTTP\" left=252"
+    ],
+    "lowContrast": [],
+    "raw": [
+      "get_settings",
+      "set_settings",
+      "log_meal",
+      "get_meals",
+      "Meals logged between two dates (inclusive, local dates in the owner's time zone), oldest first, each with entry_id, logged_at, meal_type, description and its numbers (null = not recorded)",
+      "get_nutrition_summary",
+      "Daily nutrition totals for every day between two dates (local dates; days without meals show meals: 0), compared with the goals in force on EACH day (set_goal keeps history, so a goal changed mid-range applies from its since date)",
+      "set_goal",
+      "get_goals",
+      "log_body_reading",
+      "get_body_readings",
+      "Every body reading (weigh-ins, body fat, blood pressure, pulse) between two local dates, oldest first, each with its local time measured_at, entry_id and source (manual or a wearable)",
+      "get_daily_metrics",
+      "One row per day between two local dates, oldest first, for days with any data: steps, active_kcal, resting_hr, hrv_ms, sleep_h (deep_h, rem_h, light_h, awake_h), bed_time, wake_time, weight, body_fat_pct, vo2max, source (wearables fill these; null = no data)",
+      "create_routine"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 log_meal",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 2,
+      "Inter strong": 1,
+      "Inter span": 52,
+      "Inter a": 3,
+      "Inter h1": 1,
+      "Inter b": 4,
+      "monospace code": 1,
+      "Inter button": 5,
+      "Inter h2": 3,
+      "ui-monospace b": 24,
+      "ui-monospace h2": 1,
+      "Inter p": 1,
+      "Inter label": 1,
+      "Inter summary": 3,
+      "ui-monospace pre": 3,
+      "ui-monospace span": 4
+    }
+  },
+  "A-console-required-error-phone": {
+    "url": "/console",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "none (demo mode)",
+        "log_meal",
+        "log_meal",
+        "writes to your database",
+        "* required",
+        "description",
+        "string",
+        "meal_type",
+        "one of breakfast, lunch, dinner, snack",
+        "logged_at",
+        "string",
+        "kcal",
+        "number",
+        "protein_g",
+        "number",
+        "carbs_g",
+        "number",
+        "fat_g",
+        "number",
+        "fiber_g",
+        "number",
+        "sugar_g",
+        "number",
+        "sodium_mg",
+        "number",
+        "notes",
+        "string",
+        "entry_id",
+        "string",
+        "force",
+        "boolean",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "7:01:05 PM",
+        "7:01:05 PM",
+        "7:01:05 PM"
+      ]
+    },
+    "fontSizes": {
+      "13px": 40,
+      "14px": 5,
+      "17px": 1,
+      "12px": 54,
+      "24px": 1,
+      "20px": 1
+    },
+    "fontWeights": {
+      "400": 55,
+      "600": 41,
+      "700": 6
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 31,
+      "rgb(154, 161, 171)": 47,
+      "rgb(62, 207, 142)": 4,
+      "rgb(143, 150, 160)": 1,
+      "rgb(242, 184, 75)": 2,
+      "rgb(201, 206, 214)": 2,
+      "rgb(255, 92, 112)": 6,
+      "rgb(255, 138, 148)": 6,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 9,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(242, 184, 75)": 2,
+      "rgb(62, 207, 142)": 3,
+      "rgb(29, 32, 38)": 16,
+      "rgba(242, 184, 75, 0.133)": 1,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×40",
+      "input \"Search tools\" 330×37",
+      "input \"\" 330×37",
+      "select \"Choose…\nbreakfast\nlunch\ndinner\" 330×37",
+      "input \"\" 330×37",
+      "input \"\" 330×37",
+      "input \"\" 330×37",
+      "input \"\" 330×37",
+      "input \"\" 330×37",
+      "input \"\" 330×37",
+      "input \"\" 330×37",
+      "input \"\" 330×37",
+      "input \"\" 330×37",
+      "input \"\" 330×37",
+      "select \"(not set)\ntrue\nfalse\" 330×37",
+      "input \"\" 13×13",
+      "button \"7:01:05 PM\ntools/list\n200\n40 m\" 330×30",
+      "button \"7:01:05 PM\nnotifications/initi\" 330×30",
+      "button \"7:01:05 PM\ninitialize\n200\n21 m\" 330×30"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input id=\"f_description\" type=\"text\" autocomplete=\"off\" aria-required=\"true\" ar",
+      "<input id=\"f_logged_at\" type=\"text\" placeholder=\"YYYY-MM-DD\" autocomplete=\"off\" ",
+      "<input id=\"f_kcal\" type=\"number\" step=\"any\" inputmode=\"decimal\" aria-required=\"t",
+      "<input id=\"f_protein_g\" type=\"number\" step=\"any\" inputmode=\"decimal\" aria-requir",
+      "<input id=\"f_carbs_g\" type=\"number\" step=\"any\" inputmode=\"decimal\" aria-required",
+      "<input id=\"f_fat_g\" type=\"number\" step=\"any\" inputmode=\"decimal\" aria-required=\"",
+      "<input id=\"f_fiber_g\" type=\"number\" step=\"any\" inputmode=\"decimal\" style=\"\">",
+      "<input id=\"f_sugar_g\" type=\"number\" step=\"any\" inputmode=\"decimal\" style=\"\">",
+      "<input id=\"f_sodium_mg\" type=\"number\" step=\"any\" inputmode=\"decimal\" style=\"\">",
+      "<input id=\"f_notes\" type=\"text\" autocomplete=\"off\" style=\"\">",
+      "<input id=\"f_entry_id\" type=\"text\" autocomplete=\"off\" style=\"\">",
+      "<input type=\"checkbox\" id=\"rawcb\" style=\"\">"
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [
+      "\"notifications/initialized\" (ellipsis)"
+    ],
+    "nearMiss": [
+      "\"Dashboard\" left=20",
+      "\"Settings\" left=255",
+      "\"Streamable HTTP\" left=252",
+      "\"log_meal\" left=40",
+      "\"Log one meal or snack\" left=40"
+    ],
+    "lowContrast": [],
+    "raw": [
+      "log_meal",
+      "log_meal",
+      "Log one meal or snack. Always give kcal, protein_g, carbs_g and fat_g: use the user's numbers, a label or published nutrition, else estimate them from the description and portion (an estimate is fine; this server makes no estimates itself). Also estimate fiber_g, sugar_g and sodium_mg when you can (0 when the food has none). logged_at = when it was eaten, local time YYYY-MM-DDTHH:MM in the owner's time zone (get_settings); default now; at most 1 hour ahead. Numbers out of range for one meal (negative, or e.g. kcal over 5000) are refused with nothing written; numbers that do not add up (kcal vs 4P+4C+9F) are stored and come back as warnings to check. Replies: status 'logged' (written, with entry_id); 'already_logged' (this entry_id is stored already; nothing written); 'possible_duplicate' (the same description and meal_type within an hour of a meal logged in the last 2 hours; NOT written: if the user really ate it again, call again with force=true). To fix a meal use update_entry, to remove one delete_entry (kind 'meal'). entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.",
+      "meal_type",
+      "Enter meal_type: it is required.",
+      "logged_at",
+      "protein_g",
+      "Enter protein_g: it is required.",
+      "carbs_g",
+      "Enter carbs_g: it is required.",
+      "fat_g",
+      "Enter fat_g: it is required.",
+      "fiber_g",
+      "sugar_g",
+      "sodium_mg"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 log_meal",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 22,
+      "Inter strong": 1,
+      "Inter span": 36,
+      "Inter a": 3,
+      "Inter h1": 1,
+      "Inter b": 4,
+      "monospace code": 1,
+      "Inter button": 5,
+      "Inter h2": 3,
+      "ui-monospace b": 1,
+      "ui-monospace h2": 1,
+      "Inter p": 1,
+      "ui-monospace label": 13,
+      "ui-monospace span": 9,
+      "Inter label": 1
+    }
+  },
+  "A-console-search-none-phone": {
+    "url": "/console",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "none (demo mode)",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "HTTP 200",
+        "7:01:07 PM",
+        "7:01:07 PM",
+        "7:01:07 PM"
+      ]
+    },
+    "fontSizes": {
+      "13px": 14,
+      "14px": 4,
+      "17px": 1,
+      "12px": 32,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 31,
+      "600": 17,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 18,
+      "rgb(154, 161, 171)": 25,
+      "rgb(62, 207, 142)": 5,
+      "rgb(201, 206, 214)": 2
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 8,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(44, 48, 56)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(62, 207, 142)": 3,
+      "rgb(29, 32, 38)": 3,
+      "rgba(62, 207, 142, 0.133)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×40",
+      "input \"Search tools\" 330×37",
+      "button \"7:01:07 PM\ntools/list\n200\n40 m\" 330×30",
+      "button \"7:01:07 PM\nnotifications/initi\" 330×30",
+      "button \"7:01:07 PM\ninitialize\n200\n33 m\" 330×30"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [
+      "\"notifications/initialized\" (ellipsis)"
+    ],
+    "nearMiss": [
+      "\"Dashboard\" left=20",
+      "\"Settings\" left=255",
+      "\"Streamable HTTP\" left=252"
+    ],
+    "lowContrast": [],
+    "raw": [
+      "{\n  \"result\": {\n    \"tools\": [\n      {\n        \"name\": \"get_settings\",\n        \"description\": \"Read the owner's settings: timezone (IANA name, e.g. 'Europe/Berlin'; all logged times are local to it) and units ('metric' or 'imperial'; the default unit for weights and display).\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {}\n        }\n      },\n      {\n        \"name\": \"set_settings\",\n        \"description\": \"Change the owner's settings. Give only what changes. timezone: an IANA time zone name such as 'America/New_York'. units: 'metric' (kg) or 'imperial' (lb). Returns the settings after the change.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"timezone\": {\n              \"description\": \"IANA time zone name, e.g. 'America/New_York'\",\n              \"type\": \"string\"\n            },\n            \"units\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"metric\",\n                \"imperial\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"log_meal\",\n        \"description\": \"Log one meal or snack. Always give kcal, protein_g, carbs_g and fat_g: use the user's numbers, a label or published nutrition, else estimate them from the description and portion (an estimate is fine; this server makes no estimates itself). Also estimate fiber_g, sugar_g and sodium_mg when you can (0 when the food has none). logged_at = when it was eaten, local time YYYY-MM-DDTHH:MM in the owner's time zone (get_settings); default now; at most 1 hour ahead. Numbers out of range for one meal (negative, or e.g. kcal over 5000) are refused with nothing written; numbers that do not add up (kcal vs 4P+4C+9F) are stored and come back as warnings to check. Replies: status 'logged' (written, with entry_id); 'already_logged' (this entry_id is stored already; nothing written); 'possible_duplicate' (the same description and meal_type within an hour of a meal logged in the last 2 hours; NOT written: if the user really ate it again, call again with force=true). To fix a meal use update_entry, to remove one delete_entry (kind 'meal'). entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"description\": {\n              \"type\": \"string\",\n              \"description\": \"What was eaten, with portion, e.g. 'Chicken burrito bowl, double chicken, no rice'\"\n            },\n            \"meal_type\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"breakfast\",\n                \"lunch\",\n                \"dinner\",\n                \"snack\"\n              ]\n            },\n            \"logged_at\": {\n              \"description\": \"When it was eaten: local YYYY-MM-DDTHH:MM (24-hour, owner's time zone); default now\",\n              \"type\": \"string\"\n            },\n            \"kcal\": {\n              \"type\": \"number\",\n              \"description\": \"Calories of the whole meal; estimate if not given\"\n            },\n            \"protein_g\": {\n              \"type\": \"number\",\n              \"description\": \"Protein, grams; estimate if not given\"\n            },\n            \"carbs_g\": {\n              \"type\": \"number\",\n              \"description\": \"Carbohydrates, grams; estimate if not given\"\n            },\n            \"fat_g\": {\n              \"type\": \"number\",\n              \"description\": \"Fat, grams; estimate if not given\"\n            },\n            \"fiber_g\": {\n              \"description\": \"Fiber, grams (part of carbs); 0 if none\",\n              \"type\": \"number\"\n            },\n            \"sugar_g\": {\n              \"description\": \"Sugar, grams (part of carbs); 0 if none\",\n              \"type\": \"number\"\n            },\n            \"sodium_mg\": {\n              \"description\": \"Sodium in MILLIGRAMS (1 g of salt is about 400 mg sodium)\",\n              \"type\": \"number\"\n            },\n            \"notes\": {\n              \"type\": \"string\"\n            },\n            \"entry_id\": {\n              \"description\": \"Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.\",\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"maxLength\": 200\n            },\n            \"force\": {\n              \"description\": \"true: write even though the same entry was logged in the last 2 hours (only after a possible_duplicate reply, when it really happened again)\",\n              \"type\": \"boolean\"\n            }\n          },\n          \"required\": [\n            \"description\",\n            \"meal_type\",\n            \"kcal\",\n            \"protein_g\",\n            \"carbs_g\",\n            \"fat_g\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_meals\",\n        \"description\": \"Meals logged between two dates (inclusive, local dates in the owner's time zone), oldest first, each with entry_id, logged_at, meal_type, description and its numbers (null = not recorded). Or pass entry_id for one meal. Default: the last 7 days. Up to 2,000 meals; past that truncated: true says the list is partial.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 6 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"entry_id\": {\n              \"description\": \"Return only this meal\",\n              \"type\": \"string\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"get_nutrition_summary\",\n        \"description\": \"Daily nutrition totals for every day between two dates (local dates; days without meals show meals: 0), compared with the goals in force on EACH day (set_goal keeps history, so a goal changed mid-range applies from its since date). Per day: meals, totals {kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg} (null = no meal that day recorded it), goals {kcal, protein...: target}, and vs_goal {metric: {total, target, diff, pct}} (diff = total - target; positive = over). daily_average covers finished days with meals (today is left out while it is not over). Default: the last 7 days; at most 366 days.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 6 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"set_goal\",\n        \"description\": \"Set a daily goal from a date on: kcal, protein/carbs/fat/fiber/sugar (grams), sodium (mg), weight (target body weight, in `unit`), steps, or sleep (hours). History is kept: the goal with the latest since on or before a day applies to that day, so past days keep the goal they had. Setting the same goal and since again overwrites it. target null = no goal from since on. Unrealistic targets (e.g. 25000 kcal) are refused.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"goal\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"kcal\",\n                \"protein\",\n                \"carbs\",\n                \"fat\",\n                \"fiber\",\n                \"sugar\",\n                \"sodium\",\n                \"weight\",\n                \"steps\",\n                \"sleep\"\n              ]\n            },\n            \"target\": {\n              \"description\": \"Daily target in the goal's unit; null removes the goal from since on\",\n              \"type\": [\n                \"number\",\n                \"null\"\n              ]\n            },\n            \"unit\": {\n              \"description\": \"weight: 'kg' or 'lb' (default from settings). Others: optional, must be the goal's unit (kcal, g, mg, steps, h)\",\n              \"type\": \"string\"\n            },\n            \"since\": {\n              \"description\": \"First day it applies (YYYY-MM-DD); default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            }\n          },\n          \"required\": [\n            \"goal\",\n            \"target\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_goals\",\n        \"description\": \"Goals in force on a date (default today): per goal its target, unit and since (the day it started). A goal removed with set_goal target null is left out from that day. history=true also lists every change, oldest first.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"date\": {\n              \"description\": \"YYYY-MM-DD; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"history\": {\n              \"description\": \"true: also return every goal change\",\n              \"type\": \"boolean\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"log_body_reading\",\n        \"description\": \"Log one body reading taken by hand or read off a scale or cuff: weight, body fat %, blood pressure (systolic + diastolic, mmHg) and/or pulse (bpm). Give at least one. weight is in `unit` ('kg' or 'lb'; default from settings.units) and is stored in kg. measured_at = local time YYYY-MM-DDTHH:MM in the owner's time zone; default now. Impossible values (e.g. 1800 lb, systolic 30) are refused with nothing written. Replies: 'logged'; 'already_logged' (same entry_id stored already; nothing written); 'possible_duplicate' (the same values within an hour of a reading logged in the last 2 hours; NOT written; call again with force=true if it was really measured again). Fix with update_entry, remove with delete_entry (kind 'body_reading'). entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"weight\": {\n              \"description\": \"Body weight in `unit`\",\n              \"type\": \"number\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            },\n            \"body_fat_pct\": {\n              \"description\": \"Body fat, percent\",\n              \"type\": \"number\"\n            },\n            \"systolic\": {\n              \"description\": \"Blood pressure, upper number, mmHg\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"diastolic\": {\n              \"description\": \"Blood pressure, lower number, mmHg\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"pulse\": {\n              \"description\": \"Heart rate, beats per minute\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"measured_at\": {\n              \"description\": \"Local YYYY-MM-DDTHH:MM (24-hour, owner's time zone); default now\",\n              \"type\": \"string\"\n            },\n            \"source\": {\n              \"description\": \"Where it came from, e.g. 'manual', 'scale', 'cuff'; default 'manual'\",\n              \"type\": \"string\"\n            },\n            \"entry_id\": {\n              \"description\": \"Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.\",\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"maxLength\": 200\n            },\n            \"force\": {\n              \"description\": \"true: write even though the same entry was logged in the last 2 hours (only after a possible_duplicate reply, when it really happened again)\",\n              \"type\": \"boolean\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"get_body_readings\",\n        \"description\": \"Every body reading (weigh-ins, body fat, blood pressure, pulse) between two local dates, oldest first, each with its local time measured_at, entry_id and source (manual or a wearable). Several per day are possible. weight is in `unit` (default from settings); weight_kg is the stored value. Default: the last 30 days.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 29 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"get_daily_metrics\",\n        \"description\": \"One row per day between two local dates, oldest first, for days with any data: steps, active_kcal, resting_hr, hrv_ms, sleep_h (deep_h, rem_h, light_h, awake_h), bed_time, wake_time, weight, body_fat_pct, vo2max, source (wearables fill these; null = no data). When the day has no daily weight, weight is the day's latest weigh-in from the body readings (weight_from: 'body_reading'). weight is in `unit` (default from settings). For every single reading with its time use get_body_readings. Default: the last 30 days.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 29 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"create_routine\",\n        \"description\": \"Create or replace a routine (a workout template) by name: the name is matched without regard to case; an existing routine's notes and whole item list are replaced. items are in the order they are done; the same exercise may appear more than once (e.g. Squat 1 set x 1 rep @ RPE 8 as a top single, then Squat 5 x 8 back-offs). Per item: sets, rep_min/rep_max (a range like 8-12, or the same number for fixed reps), target_weight in `unit` (default from settings), target_rpe, duration_s (timed items: plank 3 x 60 s = sets 3, duration_s 60), rest_s, notes. A routine is a plan only; log what was done with log_workout.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"name\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"Routine name, e.g. 'Lower A'\"\n            },\n            \"notes\": {\n              \"type\": \"string\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            },\n            \"items\": {\n              \"minItems\": 1,\n              \"maxItems\": 100,\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"object\",\n                \"properties\": {\n                  \"exercise\": {\n                    \"type\": \"string\",\n                    \"minLength\": 1\n                  },\n                  \"sets\": {\n                    \"description\": \"Number of sets\",\n                    \"type\": \"integer\",\n                    \"minimum\": -9007199254740991,\n                    \"maximum\": 9007199254740991\n                  },\n                  \"rep_min\": {\n                    \"description\": \"Reps, or the low end of a range\",\n                    \"type\": \"integer\",\n                    \"minimum\": -9007199254740991,\n                    \"maximum\": 9007199254740991\n                  },\n                  \"rep_max\": {\n                    \"description\": \"High end of a rep range; default rep_min\",\n                    \"type\": \"integer\",\n                    \"minimum\": -9007199254740991,\n                    \"maximum\": 9007199254740991\n                  },\n                  \"target_weight\": {\n                    \"description\": \"Planned load in `unit`\",\n                    \"type\": \"number\"\n                  },\n                  \"target_rpe\": {\n                    \"description\": \"Planned RPE 1-10\",\n                    \"type\": \"number\"\n                  },\n                  \"duration_s\": {\n                    \"description\": \"Seconds per set for timed items (plank 60 s = 60)\",\n                    \"type\": \"integer\",\n                    \"minimum\": -9007199254740991,\n                    \"maximum\": 9007199254740991\n                  },\n                  \"rest_s\": {\n                    \"description\": \"Rest between sets, seconds\",\n                    \"type\": \"integer\",\n                    \"minimum\": -9007199254740991,\n                    \"maximum\": 9007199254740991\n                  },\n                  \"notes\": {\n                    \"type\": \"string\"\n                  }\n                },\n                \"required\": [\n                  \"exercise\"\n                ]\n              },\n              \"description\": \"Exercises in order\"\n            }\n          },\n          \"required\": [\n            \"name\",\n            \"items\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_routines\",\n        \"description\": \"List the saved routines (workout templates) with their items in order: exercise, sets, rep_min/rep_max, target_weight (in `unit`, default from settings), target_rpe, duration_s (timed items), rest_s, notes. name returns just that routine.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"name\": {\n              \"description\": \"Only this routine (case-insensitive)\",\n              \"type\": \"string\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"delete_routine\",\n        \"description\": \"Delete a saved routine (template) by name, for good. Logged workouts that name it are kept. Confirm with the user first. Returns the deleted routine, so it can be created again.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"name\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"Routine name (case-insensitive)\"\n            }\n          },\n          \"required\": [\n            \"name\"\n          ]\n        }\n      },\n      {\n        \"name\": \"log_workout\",\n        \"description\": \"Log sets that were done: one call can hold the whole session or a single set. exercises lists each exercise with its sets IN THE ORDER DONE; the same exercise may appear more than once (e.g. Squat top single 1 x 140 kg @ RPE 8, then Squat 5 x 8 back-offs at 120 kg: log every set as its own item, 5 back-offs = 5 sets). Each set: set_type (warmup | normal (default) | failure | dropset), weight in `unit` ('kg' or 'lb', default from settings; leave out for bodyweight), reps, rpe, or duration_s (planks, cardio) and distance_m (runs, rows: 5 km = 5000). Each set needs reps, duration_s or distance_m. date = the local day (YYYY-MM-DD, default today, not in the future). Set numbers (set_no) count per exercise per day and continue across calls. Logging set by set is fine: a call with ONE set is always written as the next set, even if it is identical to the last one (3 x 10 at 60 kg sent one set per call = sets 1, 2, 3). routine = the routine name if the user follows one (optional). All sets of a call share one entry_id. Replies: 'logged' (written; rows with set_no); 'already_logged' (this entry_id is stored already: nothing written; differences lists sets that differ); 'possible_duplicate' (only for calls with 2 or more sets: the same sets were logged for that day in the last 2 hours without entry_id: NOT written. If it was a re-send, say it is already logged; if the user really did them all again, call again with force=true). Fix a set with update_entry, remove sets with delete_entry (kind 'workout', entry_id, exercise, set_no). entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"date\": {\n              \"description\": \"Local day the workout was done, YYYY-MM-DD; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"routine\": {\n              \"description\": \"Routine name followed, if any\",\n              \"type\": \"string\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            },\n            \"exercises\": {\n              \"minItems\": 1,\n              \"maxItems\": 50,\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"object\",\n                \"properties\": {\n                  \"exercise\": {\n                    \"type\": \"string\",\n                    \"minLength\": 1,\n                    \"description\": \"Exercise name, e.g. 'Back Squat', 'Plank', 'Run'\"\n                  },\n                  \"sets\": {\n                    \"minItems\": 1,\n                    \"maxItems\": 100,\n                    \"type\": \"array\",\n                    \"items\": {\n                      \"type\": \"object\",\n                      \"properties\": {\n                        \"set_type\": {\n                          \"description\": \"warmup | normal (default) | failure (taken to failure) | dropset\",\n                          \"type\": \"string\",\n                          \"enum\": [\n                            \"warmup\",\n                            \"normal\",\n                            \"failure\",\n                            \"dropset\"\n                          ]\n                        },\n                        \"weight\": {\n                          \"description\": \"Load in `unit` (barbell total, or one dumbbell); leave out for bodyweight, timed or cardio sets\",\n                          \"type\": \"number\"\n                        },\n                        \"reps\": {\n                          \"description\": \"Reps done\",\n                          \"type\": \"integer\",\n                          \"minimum\": -9007199254740991,\n                          \"maximum\": 9007199254740991\n                        },\n                        \"rpe\": {\n                          \"description\": \"Rate of perceived exertion 1-10 (e.g. 8 = two reps left), if the user gives it\",\n                          \"type\": \"number\"\n                        },\n                        \"duration_s\": {\n                          \"description\": \"Seconds, for timed sets (plank) or cardio (a 25 min run = 1500)\",\n                          \"type\": \"integer\",\n                          \"minimum\": -9007199254740991,\n                          \"maximum\": 9007199254740991\n                        },\n                        \"distance_m\": {\n                          \"description\": \"Metres, for cardio (5 km = 5000)\",\n                          \"type\": \"number\"\n                        },\n                        \"notes\": {\n                          \"type\": \"string\"\n                        }\n                      }\n                    },\n                    \"description\": \"Sets in the order done\"\n                  }\n                },\n                \"required\": [\n                  \"exercise\",\n                  \"sets\"\n                ]\n              }\n            },\n            \"entry_id\": {\n              \"description\": \"Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.\",\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"maxLength\": 200\n            },\n            \"force\": {\n              \"description\": \"true: write even though the same entry was logged in the last 2 hours (only after a possible_duplicate reply, when it really happened again)\",\n              \"type\": \"boolean\"\n            }\n          },\n          \"required\": [\n            \"exercises\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_workouts\",\n        \"description\": \"Logged workouts, grouped by date (oldest first), then by exercise in the order first done that day, with every set in order (set_no, set_type, weight in `unit`, reps, rpe, duration_s, distance_m, notes, entry_id). Each exercise also has summary lines: identical consecutive sets merge ('5 sets: 120 kg x 8 @ RPE 8'), different sets never do, so a top single and its back-offs stay separate lines. Filter by start_date/end_date (default the last 30 days), exercise and routine (case-insensitive), or entry_id (any date). Up to 5,000 sets.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 29 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"exercise\": {\n              \"description\": \"Only this exercise\",\n              \"type\": \"string\"\n            },\n            \"routine\": {\n              \"description\": \"Only sets logged with this routine\",\n              \"type\": \"string\"\n            },\n            \"entry_id\": {\n              \"description\": \"Only this entry (all dates)\",\n              \"type\": \"string\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"get_exercise_history\",\n        \"description\": \"Progress per exercise over all logged workouts (warm-up sets are left out everywhere here): last_session (date and its working sets in order), best_e1rm (the set with the highest estimated one-rep max, Epley: weight x (1 + reps/30), a single counts as its weight), heaviest (the heaviest set; more reps break a tie), longest_duration_s and longest_distance_m for timed or cardio sets, and recent_sessions (up to 10, newest first, with each day's best e1rm). exercise picks one exercise (case-insensitive); without it every exercise logged in the last 90 days. Weights in `unit` (default from settings). Use it to suggest the next session's weights.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"exercise\": {\n              \"description\": \"Exercise name; default every exercise trained in the last 90 days\",\n              \"type\": \"string\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"get_med_protocol\",\n        \"description\": \"The medication protocol on a date (default today): per medication the row in effect: name, dose (amount per intake), unit, times_per_day, days (weekdays; null = daily) or every_n_days (counted from the first day of the unbroken run: a dose change keeps the cycle, a stop and restart starts a new one), schedule (the same as text), start, end (null = open), notes; paused: true when dose is 0. due_on_date = intakes due that day. upcoming lists rows that start after the date (a new medication or a planned dose change); stopped lists medications with no row in effect and none planned. history=true returns every row (all dose changes).\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"date\": {\n              \"description\": \"YYYY-MM-DD; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"name\": {\n              \"description\": \"Only this medication (case-insensitive)\",\n              \"type\": \"string\"\n            },\n            \"history\": {\n              \"description\": \"true: every protocol row over time, oldest first\",\n              \"type\": \"boolean\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"update_med_protocol\",\n        \"description\": \"Add or change one medication in the protocol, matched by name (case-insensitive). dose = amount per intake (0 = paused: never due, not stopped); unit e.g. mg, mcg, IU, mL, tab; times_per_day = intakes on a scheduled day ('250 mg twice daily' = dose 250, times_per_day 2); days = weekdays (['Mon','Thu']; [] or all 7 = daily) OR every_n_days (2 = every other day, counted from start; 1 = daily), not both. start = first day of this dose/schedule (default today). A change of dose, unit, times_per_day, days or every_n_days starts a NEW row from start and ends the row in effect the day before, so past days keep the old dose; fields not given carry over (a fixed course keeps its end). Notes or end alone edit the row in effect. Sending the same change again changes nothing (status unchanged). stop=true ends every open row (last day = end, default yesterday; today when it started today) and cancels rows planned after today; an end before a row that already started is refused. A stopped medication stays listed as stopped. After a stop (start after its last day), a call with dose (or anything) restarts it from start (status restarted), carrying the last dose and schedule unless given; a restart of a plan stopped before it began replaces it with a row from start. A restart is open-ended unless end is given. A call dated on or before a stop's last day (inside the stopped row): with only name/start, or with end, reopens it (restarted); with dose, unit, times_per_day, days, every_n_days or notes it keeps the stop (a taper: the new row ends on the stop's last day; status changed; the same values again = unchanged); stop=true with a later end moves a planned stop (status 'stop moved'). To CANCEL a planned stop: send name only (no dose; start defaults to today, or a day of the stopped row when that row starts later); resending the dose does not cancel it (status unchanged, the stop stays). To RESTART after a stop: send name with start = the first day back (default today; add dose etc. only if it changes). A new medication needs dose.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"name\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"Medication or supplement name, e.g. 'Vitamin D'\"\n            },\n            \"dose\": {\n              \"description\": \"Amount per intake in unit; 0 = paused\",\n              \"type\": \"number\"\n            },\n            \"unit\": {\n              \"description\": \"e.g. mg, mcg, IU, g, mL, tab\",\n              \"type\": \"string\"\n            },\n            \"times_per_day\": {\n              \"description\": \"Intakes on a scheduled day (default 1)\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"days\": {\n              \"description\": \"Weekdays it is taken, e.g. ['Mon','Wed','Fri']; [] = daily\",\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"Mon\",\n                  \"Tue\",\n                  \"Wed\",\n                  \"Thu\",\n                  \"Fri\",\n                  \"Sat\",\n                  \"Sun\"\n                ]\n              }\n            },\n            \"every_n_days\": {\n              \"description\": \"Every N days from start (2 = every other day); 1 = daily\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"start\": {\n              \"description\": \"First day of this dose/schedule, YYYY-MM-DD; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end\": {\n              \"description\": \"Last day (a fixed course); null clears it\",\n              \"anyOf\": [\n                {\n                  \"type\": \"string\",\n                  \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\",\n                  \"description\": \"YYYY-MM-DD\"\n                },\n                {\n                  \"type\": \"null\"\n                }\n              ]\n            },\n            \"notes\": {\n              \"description\": \"e.g. 'with breakfast'\",\n              \"type\": \"string\"\n            },\n            \"stop\": {\n              \"description\": \"true: stop the medication (last day = end, default yesterday)\",\n              \"type\": \"boolean\"\n            }\n          },\n          \"required\": [\n            \"name\"\n          ]\n        }\n      },\n      {\n        \"name\": \"log_medication\",\n        \"description\": \"Log a dose taken: name, dose (amount taken), unit, taken_at (local YYYY-MM-DDTHH:MM, default now, not in the future), notes. Without dose, the dose and unit of the protocol row in effect that day are used (on a paused day: the last dose before the pause, with a warning that it is paused); a dose without unit takes the protocol's unit. Replies: 'logged'; 'already_logged' (same entry_id stored already; nothing written); 'possible_duplicate' (the same medication, dose and unit, taken within 2 hours of a dose logged in the last 2 hours, without entry_id: NOT written; if it was a re-send it is already logged; if it was really taken again call again with force=true). Fix with update_entry, remove with delete_entry (kind 'med_log'). entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"name\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"Medication name as in the protocol (case-insensitive)\"\n            },\n            \"dose\": {\n              \"description\": \"Amount taken; default the protocol dose\",\n              \"type\": \"number\"\n            },\n            \"unit\": {\n              \"description\": \"Default the protocol unit\",\n              \"type\": \"string\"\n            },\n            \"taken_at\": {\n              \"description\": \"Local YYYY-MM-DDTHH:MM (24-hour, owner's time zone); default now\",\n              \"type\": \"string\"\n            },\n            \"notes\": {\n              \"type\": \"string\"\n            },\n            \"entry_id\": {\n              \"description\": \"Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.\",\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"maxLength\": 200\n            },\n            \"force\": {\n              \"description\": \"true: write even though the same entry was logged in the last 2 hours (only after a possible_duplicate reply, when it really happened again)\",\n              \"type\": \"boolean\"\n            }\n          },\n          \"required\": [\n            \"name\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_med_log\",\n        \"description\": \"Doses taken between two local dates (oldest first, each with entry_id), plus adherence per day against the protocol row in effect that day: due (intakes scheduled: times_per_day on a scheduled day; 0 on other weekdays, off days of every_n_days and paused days), taken (doses logged that day), missed (due - taken, past days only; today shows left instead). summary per medication: due, taken (up to due), missed, left (today and later, not yet taken), adherence_pct = taken / (taken + missed): doses still left today do not count against it. Default: the last 7 days. name = only this medication.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 6 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"name\": {\n              \"description\": \"Only this medication (case-insensitive)\",\n              \"type\": \"string\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"log_bloodwork\",\n        \"description\": \"Log lab results from one blood draw: many markers in one call, sharing one entry_id. Per marker: marker (e.g. 'LDL', 'HbA1c', 'CRP'), value_text as printed on the report (keeps '<' or '>', e.g. '<5'), and/or value (the number; parsed from value_text when not given: '<5' -> 5), unit, ref_low/ref_high (the lab's reference range), group (free text, e.g. 'Lipids', 'Inflammation'). date = day of the draw (YYYY-MM-DD, default today), lab = lab name. Each result comes back with flag low/high/normal against its range. Replies: 'logged'; 'already_logged' (this entry_id is stored, or the exact same results for that date were logged before without entry_id: nothing written, the earlier entry is returned). Fix one marker with update_entry (kind 'bloodwork', entry_id, marker), remove with delete_entry. There is no force: the same results for a date are one entry. entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"date\": {\n              \"description\": \"Day of the blood draw, YYYY-MM-DD; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"lab\": {\n              \"description\": \"Lab name\",\n              \"type\": \"string\"\n            },\n            \"results\": {\n              \"minItems\": 1,\n              \"maxItems\": 200,\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"object\",\n                \"properties\": {\n                  \"marker\": {\n                    \"type\": \"string\",\n                    \"minLength\": 1,\n                    \"description\": \"Marker name, e.g. 'LDL'\"\n                  },\n                  \"value_text\": {\n                    \"description\": \"As printed, may carry < or >, e.g. '<5'\",\n                    \"type\": \"string\"\n                  },\n                  \"value\": {\n                    \"description\": \"The number; default parsed from value_text\",\n                    \"type\": \"number\"\n                  },\n                  \"unit\": {\n                    \"description\": \"e.g. mg/dL, mmol/L, %\",\n                    \"type\": \"string\"\n                  },\n                  \"ref_low\": {\n                    \"description\": \"Reference range low end\",\n                    \"type\": \"number\"\n                  },\n                  \"ref_high\": {\n                    \"description\": \"Reference range high end\",\n                    \"type\": \"number\"\n                  },\n                  \"group\": {\n                    \"description\": \"Free text, e.g. 'Lipids'\",\n                    \"type\": \"string\"\n                  }\n                },\n                \"required\": [\n                  \"marker\"\n                ]\n              }\n            },\n            \"entry_id\": {\n              \"description\": \"Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.\",\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"maxLength\": 200\n            }\n          },\n          \"required\": [\n            \"results\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_bloodwork\",\n        \"description\": \"Lab results, oldest first (date, marker, value_text as printed, value, unit, ref_low, ref_high, flag low/high/normal, lab, group, entry_id). latest = the newest result per marker with its flag. With marker: trend = that marker over time (date, value, value_text, flag) and change from the first to the last value. Filter by start_date/end_date (default all dates), marker and group (case-insensitive). Up to 5,000 results.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default no lower limit\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default no upper limit\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"marker\": {\n              \"description\": \"Only this marker, with its trend\",\n              \"type\": \"string\"\n            },\n            \"group\": {\n              \"description\": \"Only this group\",\n              \"type\": \"string\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"update_entry\",\n        \"description\": \"Correct an entry that is ALREADY LOGGED, found by kind + entry_id (the log_* and get_* tools return entry_id). Only the fields given in changes are written; every other field keeps its value. null (or \\\"\\\" for text) clears a field that may be empty. Values are checked like the log tools check them (bounds, local time format, not in the future); if any change is refused, nothing changes. Weights in changes are in `unit` (default from settings). Fields per kind: meal: description, meal_type (breakfast|lunch|dinner|snack), logged_at, kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg, notes; body_reading: measured_at, weight (in unit), body_fat_pct, systolic, diastolic, pulse, source; workout: date, routine, exercise, set_type (warmup|normal|failure|dropset), weight (in unit), reps, rpe, duration_s, distance_m, notes; med_log: taken_at, name, dose, unit, notes; bloodwork: date, lab, marker, value, value_text, unit, ref_low, ref_high, group. A workout entry holds many sets: date and routine change the whole entry; exercise renames (give exercise = the current name when the entry has several exercises); sets moved to another date or exercise get the next set numbers there (reply lists renumbered); set fields (weight, reps, rpe, set_type, duration_s, distance_m, notes) need exercise + set_no to pick the one set (see get_workouts). A bloodwork entry holds many markers: date and lab change the whole entry; the other fields need marker to pick one result; a new value_text also sets value (its number), a new value alone sets value_text. Never adds rows (use the log_* tools) and never changes entry_id.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"kind\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"meal\",\n                \"body_reading\",\n                \"workout\",\n                \"med_log\",\n                \"bloodwork\"\n              ],\n              \"description\": \"Which log the entry is in\"\n            },\n            \"entry_id\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"The entry's entry_id\"\n            },\n            \"changes\": {\n              \"type\": \"object\",\n              \"propertyNames\": {\n                \"type\": \"string\"\n              },\n              \"additionalProperties\": {\n                \"type\": [\n                  \"string\",\n                  \"number\",\n                  \"null\"\n                ]\n              },\n              \"description\": \"Only the fields to change, e.g. {\\\"kcal\\\": 650, \\\"protein_g\\\": 42}; valid fields depend on kind\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            },\n            \"exercise\": {\n              \"description\": \"kind 'workout' only: just this exercise's sets of the entry\",\n              \"type\": \"string\"\n            },\n            \"set_no\": {\n              \"description\": \"kind 'workout' only: just this set number (as get_workouts shows it); give exercise too\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"marker\": {\n              \"description\": \"kind 'bloodwork' only: just this marker's result of the entry\",\n              \"type\": \"string\"\n            }\n          },\n          \"required\": [\n            \"kind\",\n            \"entry_id\",\n            \"changes\"\n          ]\n        }\n      },\n      {\n        \"name\": \"delete_entry\",\n        \"description\": \"Delete an entry that is ALREADY LOGGED, by kind + entry_id: removes every row of that entry for good (there is no undo). For a workout entry (many sets), exercise removes only that exercise's sets of the entry, and exercise + set_no only that one set. For a bloodwork entry (many markers), marker removes only that result. Confirm with the user before deleting. Returns the deleted rows, so a mistaken delete can be logged again from them.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"kind\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"meal\",\n                \"body_reading\",\n                \"workout\",\n                \"med_log\",\n                \"bloodwork\"\n              ],\n              \"description\": \"Which log the entry is in\"\n            },\n            \"entry_id\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"The entry's entry_id\"\n            },\n            \"exercise\": {\n              \"description\": \"kind 'workout' only: just this exercise's sets of the entry\",\n              \"type\": \"string\"\n            },\n            \"set_no\": {\n              \"description\": \"kind 'workout' only: just this set number (as get_workouts shows it); give exercise too\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"marker\": {\n              \"description\": \"kind 'bloodwork' only: just this marker's result of the entry\",\n              \"type\": \"string\"\n            }\n          },\n          \"required\": [\n            \"kind\",\n            \"entry_id\"\n          ]\n        }\n      }\n    ]\n  },\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2\n}"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 4,
+      "Inter strong": 1,
+      "Inter span": 24,
+      "Inter a": 3,
+      "Inter h1": 1,
+      "Inter b": 4,
+      "monospace code": 1,
+      "Inter button": 4,
+      "Inter h2": 3,
+      "Inter summary": 2,
+      "ui-monospace pre": 2,
+      "ui-monospace span": 3
+    }
+  },
+  "A-settings-phone": {
+    "url": "/settings",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "/mcp",
+        "~/.cursor/mcp.json"
+      ],
+      "Title Case": [
+        "Health Auto Export"
+      ],
+      "ALL CAPS": [
+        "REST API",
+        "URL:",
+        "JSON",
+        "JSON"
+      ]
+    },
+    "fontSizes": {
+      "13px": 50,
+      "14px": 11,
+      "17px": 1,
+      "12px": 19,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 46,
+      "600": 12,
+      "700": 24
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 20,
+      "rgb(154, 161, 171)": 14,
+      "rgb(18, 20, 24)": 3,
+      "rgb(201, 206, 214)": 43
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 5,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 7,
+      "rgb(29, 32, 38)": 21,
+      "rgb(255, 92, 112)": 3
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×41",
+      "input \"\" 13×13",
+      "input \"\" 13×13"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input type=\"radio\" name=\"units\" value=\"metric\" disabled=\"\" style=\"\">",
+      "<input type=\"radio\" name=\"units\" value=\"imperial\" checked=\"\" disabled=\"\" style=\"",
+      "<button type=\"button\" class=\"cp\" data-copy=\"http://127.0.0.1:8791/ingest/apple-h",
+      "<button type=\"button\" class=\"cp\" data-copy=\"Authorization: Bearer &lt;your inges",
+      "<button type=\"button\" class=\"cp\" data-copy=\"http://127.0.0.1:8791/ingest/health-",
+      "<button type=\"button\" class=\"cp\" data-copy=\"Authorization: Bearer &lt;your inges"
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Dashboard\" left=20"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Settings",
+      "H2 Time zone and units",
+      "H2 Wearable ingest",
+      "H2 Connect your AI",
+      "H2 Export"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 2,
+      "Inter strong": 17,
+      "Inter span": 9,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter h2": 4,
+      "Inter p": 5,
+      "Inter legend": 1,
+      "Inter label": 2,
+      "Inter button": 8,
+      "Inter summary": 2,
+      "Inter li": 14,
+      "ui-monospace code": 13
+    }
+  },
+  "A-settings-guides-open-phone": {
+    "url": "/settings",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "/mcp",
+        "~/.cursor/mcp.json"
+      ],
+      "Title Case": [
+        "Health Auto Export"
+      ],
+      "ALL CAPS": [
+        "REST API",
+        "URL:",
+        "JSON",
+        "JSON"
+      ]
+    },
+    "fontSizes": {
+      "13px": 50,
+      "14px": 11,
+      "17px": 1,
+      "12px": 19,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 46,
+      "600": 12,
+      "700": 24
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 20,
+      "rgb(154, 161, 171)": 14,
+      "rgb(18, 20, 24)": 3,
+      "rgb(201, 206, 214)": 43
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 5,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 7,
+      "rgb(29, 32, 38)": 21,
+      "rgb(255, 92, 112)": 3
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×41",
+      "input \"\" 13×13",
+      "input \"\" 13×13"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input type=\"radio\" name=\"units\" value=\"metric\" disabled=\"\" style=\"\">",
+      "<input type=\"radio\" name=\"units\" value=\"imperial\" checked=\"\" disabled=\"\" style=\""
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Dashboard\" left=20"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Settings",
+      "H2 Time zone and units",
+      "H2 Wearable ingest",
+      "H2 Connect your AI",
+      "H2 Export"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 2,
+      "Inter strong": 17,
+      "Inter span": 9,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter h2": 4,
+      "Inter p": 5,
+      "Inter legend": 1,
+      "Inter label": 2,
+      "Inter button": 8,
+      "Inter summary": 2,
+      "Inter li": 14,
+      "ui-monospace code": 13
+    }
+  },
+  "A-error-404-phone": {
+    "url": "/no-such-page",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 3,
+      "17px": 1,
+      "12px": 2,
+      "13px": 3,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 3,
+      "600": 3,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 3,
+      "rgb(154, 161, 171)": 6,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(22, 24, 28)": 1,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 358×41"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Page not found"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 4,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter p": 1
+    }
+  },
+  "A-signout-phone": {
+    "url": "/signout",
+    "viewport": "390×844",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 4,
+      "17px": 1,
+      "12px": 1,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 3,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 3,
+      "rgb(154, 161, 171)": 3,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×41"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Sign out?"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "Inter button": 1,
+      "Inter a": 1
+    }
+  },
+  "A-dashboard-today-desktop": {
+    "url": "/",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "today",
+        "today",
+        "kcal",
+        "kcal",
+        "plan and progress",
+        "last night",
+        "so far today",
+        "today",
+        "taken",
+        "missed"
+      ],
+      "Title Case": [
+        "Standing Calf Raise"
+      ],
+      "ALL CAPS": [
+        "2,000 IU"
+      ]
+    },
+    "fontSizes": {
+      "13px": 63,
+      "14px": 18,
+      "17px": 13,
+      "12px": 103,
+      "28px": 1,
+      "26px": 4,
+      "18px": 1,
+      "18.0331px": 3,
+      "16.7131px": 6,
+      "11px": 24
+    },
+    "fontWeights": {
+      "400": 130,
+      "500": 21,
+      "600": 55,
+      "700": 30
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 64,
+      "rgb(154, 161, 171)": 136,
+      "rgb(62, 207, 142)": 19,
+      "rgb(255, 143, 156)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 12,
+      "rgb(239, 111, 140)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 7,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 2,
+      "rgb(26, 29, 34)": 1,
+      "rgb(31, 34, 40)": 4,
+      "rgb(62, 207, 142)": 21,
+      "rgb(242, 184, 75)": 6,
+      "rgb(49, 54, 62)": 5,
+      "rgb(255, 92, 112)": 1,
+      "rgb(180, 140, 255)": 1,
+      "rgb(233, 201, 166)": 1,
+      "rgb(108, 140, 255)": 2,
+      "rgb(89, 96, 107)": 2,
+      "rgb(44, 48, 56)": 1,
+      "rgba(242, 184, 75, 0.13)": 1,
+      "rgb(42, 46, 53)": 9,
+      "rgba(62, 207, 142, 0.12)": 12,
+      "rgb(29, 32, 38)": 12,
+      "rgba(239, 111, 140, 0.14)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×40",
+      "a \"Weigh-in\n186.0 lb at 9:02 am\n✓\" 192×42",
+      "a \"Lifts\nRest day · next Lower A\n\" 192×42",
+      "a \"Meds\n1 of 1 taken\n✓ Done\" 192×42",
+      "a \"How to connect\" 220×19"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"1 × 1 @ 330 lb · RPE 8\" left=463",
+      "\"+111 lb\" left=848",
+      "\"bpm\" left=982",
+      "\"✓ 9:37 am\" left=1143",
+      "\"latest test Nov 28 2026 · 1 ou\" left=846",
+      "\"mg/dL\" left=876",
+      "\"%\" left=624",
+      "\"ng/mL\" left=876"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Good afternoon",
+      "H2 Nutrition",
+      "H2 Lifts",
+      "H2 Sleep & recovery",
+      "H2 Weight",
+      "H2 Meds",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 47,
+      "Inter strong": 1,
+      "Inter span": 151,
+      "Inter a": 8,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter h2": 6,
+      "Inter small": 21
+    }
+  },
+  "A-dashboard-7d-desktop": {
+    "url": "/",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "today",
+        "kcal",
+        "plan and progress",
+        "a day",
+        "today",
+        "taken",
+        "missed"
+      ],
+      "Title Case": [
+        "Standing Calf Raise"
+      ],
+      "ALL CAPS": [
+        "2,000 IU"
+      ]
+    },
+    "fontSizes": {
+      "13px": 46,
+      "14px": 18,
+      "17px": 13,
+      "12px": 107,
+      "28px": 1,
+      "26px": 6,
+      "18px": 1,
+      "18.0331px": 3,
+      "16.7131px": 6,
+      "11px": 24
+    },
+    "fontWeights": {
+      "400": 115,
+      "500": 23,
+      "600": 55,
+      "700": 32
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 55,
+      "rgb(154, 161, 171)": 134,
+      "rgb(62, 207, 142)": 19,
+      "rgb(255, 143, 156)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 12,
+      "rgb(239, 111, 140)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 7,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 2,
+      "rgb(26, 29, 34)": 1,
+      "rgb(31, 34, 40)": 4,
+      "rgb(62, 207, 142)": 20,
+      "rgb(242, 184, 75)": 5,
+      "rgb(108, 140, 255)": 2,
+      "rgb(89, 96, 107)": 2,
+      "rgb(44, 48, 56)": 1,
+      "rgba(242, 184, 75, 0.13)": 1,
+      "rgb(42, 46, 53)": 9,
+      "rgba(62, 207, 142, 0.12)": 12,
+      "rgb(29, 32, 38)": 12,
+      "rgba(239, 111, 140, 0.14)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×40",
+      "a \"Weigh-in\n186.0 lb at 9:02 am\n✓\" 192×42",
+      "a \"Lifts\nRest day · next Lower A\n\" 192×42",
+      "a \"Meds\n1 of 1 taken\n✓ Done\" 192×42",
+      "a \"How to connect\" 220×19"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"1 × 1 @ 330 lb · RPE 8\" left=463",
+      "\"+111 lb\" left=848",
+      "\"bpm\" left=982",
+      "\"✓ 9:37 am\" left=1143",
+      "\"latest test Nov 28 2026 · 1 ou\" left=846",
+      "\"%\" left=624"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Good afternoon",
+      "H2 Nutrition",
+      "H2 Lifts",
+      "H2 Sleep & recovery",
+      "H2 Weight",
+      "H2 Meds",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 49,
+      "Inter strong": 1,
+      "Inter span": 136,
+      "Inter a": 8,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter h2": 6,
+      "Inter small": 23
+    }
+  },
+  "A-dashboard-30d-desktop": {
+    "url": "/",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "today",
+        "kcal",
+        "plan and progress",
+        "a day",
+        "today",
+        "taken",
+        "missed"
+      ],
+      "Title Case": [
+        "Standing Calf Raise"
+      ],
+      "ALL CAPS": [
+        "2,000 IU"
+      ]
+    },
+    "fontSizes": {
+      "13px": 46,
+      "14px": 18,
+      "17px": 13,
+      "12px": 107,
+      "28px": 1,
+      "26px": 6,
+      "18px": 1,
+      "18.0331px": 3,
+      "16.7131px": 6,
+      "11px": 24
+    },
+    "fontWeights": {
+      "400": 115,
+      "500": 23,
+      "600": 55,
+      "700": 32
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 55,
+      "rgb(154, 161, 171)": 134,
+      "rgb(62, 207, 142)": 19,
+      "rgb(255, 143, 156)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 12,
+      "rgb(239, 111, 140)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 7,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 2,
+      "rgb(26, 29, 34)": 1,
+      "rgb(31, 34, 40)": 4,
+      "rgb(62, 207, 142)": 20,
+      "rgb(242, 184, 75)": 5,
+      "rgb(108, 140, 255)": 2,
+      "rgb(89, 96, 107)": 2,
+      "rgb(44, 48, 56)": 1,
+      "rgba(242, 184, 75, 0.13)": 1,
+      "rgb(42, 46, 53)": 9,
+      "rgba(62, 207, 142, 0.12)": 12,
+      "rgb(29, 32, 38)": 12,
+      "rgba(239, 111, 140, 0.14)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×40",
+      "a \"Weigh-in\n186.0 lb at 9:02 am\n✓\" 192×42",
+      "a \"Lifts\nRest day · next Lower A\n\" 192×42",
+      "a \"Meds\n1 of 1 taken\n✓ Done\" 192×42",
+      "a \"How to connect\" 220×19"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"1 × 1 @ 330 lb · RPE 8\" left=463",
+      "\"+111 lb\" left=848",
+      "\"bpm\" left=982",
+      "\"today\" left=1184",
+      "\"✓ 9:37 am\" left=1143",
+      "\"latest test Nov 28 2026 · 1 ou\" left=846",
+      "\"%\" left=624"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Good afternoon",
+      "H2 Nutrition",
+      "H2 Lifts",
+      "H2 Sleep & recovery",
+      "H2 Weight",
+      "H2 Meds",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 49,
+      "Inter strong": 1,
+      "Inter span": 136,
+      "Inter a": 8,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter h2": 6,
+      "Inter small": 23
+    }
+  },
+  "A-dashboard-90d-desktop": {
+    "url": "/",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "today",
+        "kcal",
+        "plan and progress",
+        "a day",
+        "today",
+        "taken",
+        "missed"
+      ],
+      "Title Case": [
+        "Standing Calf Raise"
+      ],
+      "ALL CAPS": [
+        "2,000 IU"
+      ]
+    },
+    "fontSizes": {
+      "13px": 46,
+      "14px": 15,
+      "17px": 13,
+      "12px": 107,
+      "28px": 1,
+      "26px": 6,
+      "18px": 1,
+      "18.0331px": 3,
+      "16.7131px": 6,
+      "11px": 24
+    },
+    "fontWeights": {
+      "400": 115,
+      "500": 23,
+      "600": 52,
+      "700": 32
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 55,
+      "rgb(154, 161, 171)": 134,
+      "rgb(62, 207, 142)": 16,
+      "rgb(255, 143, 156)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 12,
+      "rgb(239, 111, 140)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 7,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 2,
+      "rgb(26, 29, 34)": 1,
+      "rgb(31, 34, 40)": 4,
+      "rgb(62, 207, 142)": 20,
+      "rgb(242, 184, 75)": 5,
+      "rgb(108, 140, 255)": 2,
+      "rgb(89, 96, 107)": 2,
+      "rgb(44, 48, 56)": 1,
+      "rgba(242, 184, 75, 0.13)": 1,
+      "rgb(42, 46, 53)": 9,
+      "rgba(62, 207, 142, 0.12)": 12,
+      "rgb(29, 32, 38)": 12,
+      "rgba(239, 111, 140, 0.14)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×40",
+      "a \"Weigh-in\n186.0 lb at 9:02 am\n✓\" 192×42",
+      "a \"Lifts\nRest day · next Lower A\n\" 192×42",
+      "a \"Meds\n1 of 1 taken\n✓ Done\" 192×42",
+      "a \"How to connect\" 220×19"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"1 × 1 @ 330 lb · RPE 8\" left=463",
+      "\"bpm\" left=982",
+      "\"today\" left=1184",
+      "\"✓ 9:37 am\" left=1143",
+      "\"latest test Nov 28 2026 · 1 ou\" left=846",
+      "\"%\" left=624"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Good afternoon",
+      "H2 Nutrition",
+      "H2 Lifts",
+      "H2 Sleep & recovery",
+      "H2 Weight",
+      "H2 Meds",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 49,
+      "Inter strong": 1,
+      "Inter span": 133,
+      "Inter a": 8,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter h2": 6,
+      "Inter small": 23
+    }
+  },
+  "A-dashboard-bloodwork-open-desktop": {
+    "url": "/",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "today",
+        "today",
+        "kcal",
+        "kcal",
+        "plan and progress",
+        "last night",
+        "so far today",
+        "today",
+        "taken",
+        "missed"
+      ],
+      "Title Case": [
+        "Standing Calf Raise"
+      ],
+      "ALL CAPS": [
+        "2,000 IU"
+      ]
+    },
+    "fontSizes": {
+      "13px": 68,
+      "14px": 18,
+      "17px": 13,
+      "12px": 104,
+      "28px": 1,
+      "26px": 4,
+      "18px": 1,
+      "18.0331px": 3,
+      "16.7131px": 6,
+      "11px": 26
+    },
+    "fontWeights": {
+      "400": 135,
+      "500": 21,
+      "600": 57,
+      "700": 31
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 67,
+      "rgb(154, 161, 171)": 139,
+      "rgb(62, 207, 142)": 19,
+      "rgb(255, 143, 156)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 12,
+      "rgb(239, 111, 140)": 3
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 7,
+      "rgb(22, 24, 28)": 3,
+      "rgb(47, 52, 60)": 2,
+      "rgb(26, 29, 34)": 1,
+      "rgb(31, 34, 40)": 4,
+      "rgb(62, 207, 142)": 21,
+      "rgb(242, 184, 75)": 6,
+      "rgb(49, 54, 62)": 5,
+      "rgb(255, 92, 112)": 1,
+      "rgb(180, 140, 255)": 1,
+      "rgb(233, 201, 166)": 1,
+      "rgb(108, 140, 255)": 2,
+      "rgb(89, 96, 107)": 2,
+      "rgb(44, 48, 56)": 1,
+      "rgba(242, 184, 75, 0.13)": 1,
+      "rgb(42, 46, 53)": 9,
+      "rgba(62, 207, 142, 0.12)": 12,
+      "rgb(29, 32, 38)": 13,
+      "rgba(239, 111, 140, 0.14)": 3
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×40",
+      "a \"Weigh-in\n186.0 lb at 9:02 am\n✓\" 192×42",
+      "a \"Lifts\nRest day · next Lower A\n\" 192×42",
+      "a \"Meds\n1 of 1 taken\n✓ Done\" 192×42",
+      "a \"How to connect\" 220×19"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"1 × 1 @ 330 lb · RPE 8\" left=463",
+      "\"+111 lb\" left=848",
+      "\"bpm\" left=982",
+      "\"✓ 9:37 am\" left=1143",
+      "\"latest test Nov 28 2026 · 1 ou\" left=846",
+      "\"mg/dL\" left=876",
+      "\"%\" left=624",
+      "\"ng/mL\" left=876"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Good afternoon",
+      "H2 Nutrition",
+      "H2 Lifts",
+      "H2 Sleep & recovery",
+      "H2 Weight",
+      "H2 Meds",
+      "H2 Bloodwork"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 47,
+      "Inter strong": 2,
+      "Inter span": 158,
+      "Inter a": 8,
+      "ui-monospace div": 1,
+      "Inter h1": 1,
+      "Inter h2": 6,
+      "Inter small": 21
+    }
+  },
+  "A-console-desktop": {
+    "url": "/console",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "none (demo mode)",
+        "get_settings",
+        "set_settings",
+        "log_meal",
+        "get_meals",
+        "get_nutrition_summary",
+        "set_goal",
+        "get_goals",
+        "log_body_reading",
+        "get_body_readings",
+        "get_daily_metrics",
+        "create_routine",
+        "get_routines",
+        "delete_routine",
+        "log_workout",
+        "get_workouts",
+        "get_exercise_history",
+        "get_med_protocol",
+        "update_med_protocol",
+        "log_medication",
+        "get_med_log",
+        "log_bloodwork",
+        "get_bloodwork",
+        "update_entry",
+        "delete_entry",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "HTTP 200",
+        "7:01:22 PM",
+        "7:01:22 PM",
+        "7:01:22 PM"
+      ]
+    },
+    "fontSizes": {
+      "13px": 43,
+      "14px": 4,
+      "17px": 1,
+      "12px": 50,
+      "28px": 1
+    },
+    "fontWeights": {
+      "400": 54,
+      "600": 41,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 42,
+      "rgb(154, 161, 171)": 24,
+      "rgb(62, 207, 142)": 5,
+      "rgb(143, 150, 160)": 24,
+      "rgb(201, 206, 214)": 2
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 9,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(242, 184, 75)": 13,
+      "rgb(62, 207, 142)": 15,
+      "rgb(29, 32, 38)": 3,
+      "rgba(62, 207, 142, 0.133)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×40",
+      "input \"Search tools\" 290×37",
+      "button \"7:01:22 PM\ntools/list\n200\n22 m\" 1208×32",
+      "button \"7:01:22 PM\nnotifications/initi\" 1208×32",
+      "button \"7:01:22 PM\ninitialize\n200\n22 m\" 1208×32"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [
+      "\"Read the owner's settings: timezone (IAN\" (ellipsis)",
+      "\"Meals logged between two dates (inclusiv\" (ellipsis)",
+      "\"Daily nutrition totals for every day bet\" (ellipsis)",
+      "\"Set a daily goal from a date on: kcal, p\" (ellipsis)",
+      "\"Goals in force on a date (default today)\" (ellipsis)",
+      "\"Log one body reading taken by hand or re\" (ellipsis)",
+      "\"Every body reading (weigh-ins, body fat,\" (ellipsis)",
+      "\"One row per day between two local dates,\" (ellipsis)",
+      "\"Create or replace a routine (a workout t\" (ellipsis)",
+      "\"List the saved routines (workout templat\" (ellipsis)",
+      "\"Delete a saved routine (template) by nam\" (ellipsis)",
+      "\"Log sets that were done: one call can ho\" (ellipsis)",
+      "\"Logged workouts, grouped by date (oldest\" (ellipsis)",
+      "\"Progress per exercise over all logged wo\" (ellipsis)",
+      "\"The medication protocol on a date (defau\" (ellipsis)",
+      "\"Add or change one medication in the prot\" (ellipsis)",
+      "\"Log a dose taken: name, dose (amount tak\" (ellipsis)",
+      "\"Doses taken between two local dates (old\" (ellipsis)",
+      "\"Log lab results from one blood draw: man\" (ellipsis)",
+      "\"Lab results, oldest first (date, marker,\" (ellipsis)",
+      "\"Correct an entry that is ALREADY LOGGED,\" (ellipsis)",
+      "\"Delete an entry that is ALREADY LOGGED, \" (ellipsis)"
+    ],
+    "nearMiss": [
+      "\"Console\" left=1099"
+    ],
+    "lowContrast": [],
+    "raw": [
+      "get_settings",
+      "set_settings",
+      "log_meal",
+      "get_meals",
+      "Meals logged between two dates (inclusive, local dates in the owner's time zone), oldest first, each with entry_id, logged_at, meal_type, description and its numbers (null = not recorded)",
+      "get_nutrition_summary",
+      "Daily nutrition totals for every day between two dates (local dates; days without meals show meals: 0), compared with the goals in force on EACH day (set_goal keeps history, so a goal changed mid-range applies from its since date)",
+      "set_goal",
+      "get_goals",
+      "log_body_reading",
+      "get_body_readings",
+      "Every body reading (weigh-ins, body fat, blood pressure, pulse) between two local dates, oldest first, each with its local time measured_at, entry_id and source (manual or a wearable)",
+      "get_daily_metrics",
+      "One row per day between two local dates, oldest first, for days with any data: steps, active_kcal, resting_hr, hrv_ms, sleep_h (deep_h, rem_h, light_h, awake_h), bed_time, wake_time, weight, body_fat_pct, vo2max, source (wearables fill these; null = no data)",
+      "create_routine"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 3,
+      "Inter strong": 1,
+      "Inter span": 48,
+      "Inter a": 3,
+      "Inter h1": 1,
+      "Inter b": 4,
+      "monospace code": 1,
+      "Inter button": 4,
+      "Inter h2": 3,
+      "ui-monospace b": 24,
+      "Inter summary": 2,
+      "ui-monospace pre": 2,
+      "ui-monospace span": 3
+    }
+  },
+  "A-console-example-run-desktop": {
+    "url": "/console",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "none (demo mode)",
+        "get_settings",
+        "set_settings",
+        "log_meal",
+        "get_meals",
+        "get_nutrition_summary",
+        "set_goal",
+        "get_goals",
+        "log_body_reading",
+        "get_body_readings",
+        "get_daily_metrics",
+        "create_routine",
+        "get_routines",
+        "delete_routine",
+        "log_workout",
+        "get_workouts",
+        "get_exercise_history",
+        "get_med_protocol",
+        "update_med_protocol",
+        "log_medication",
+        "get_med_log",
+        "log_bloodwork",
+        "get_bloodwork",
+        "update_entry",
+        "delete_entry",
+        "log_meal",
+        "writes to your database",
+        "tools/call log_meal",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "HTTP 200",
+        "7:01:24 PM",
+        "7:01:24 PM",
+        "7:01:24 PM",
+        "7:01:23 PM"
+      ]
+    },
+    "fontSizes": {
+      "13px": 47,
+      "14px": 5,
+      "17px": 1,
+      "12px": 54,
+      "28px": 1,
+      "20px": 1
+    },
+    "fontWeights": {
+      "400": 60,
+      "600": 43,
+      "700": 6
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 45,
+      "rgb(154, 161, 171)": 25,
+      "rgb(62, 207, 142)": 6,
+      "rgb(143, 150, 160)": 24,
+      "rgb(242, 184, 75)": 1,
+      "rgb(201, 206, 214)": 5,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 8,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(44, 48, 56)": 1,
+      "rgb(242, 184, 75)": 13,
+      "rgb(62, 207, 142)": 15,
+      "rgb(29, 32, 38)": 7,
+      "rgba(242, 184, 75, 0.133)": 1,
+      "rgb(255, 92, 112)": 1,
+      "rgba(62, 207, 142, 0.133)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×40",
+      "input \"Search tools\" 290×37",
+      "input \"\" 13×13",
+      "button \"7:01:24 PM\ntools/call log_meal\" 1208×32",
+      "button \"7:01:24 PM\ntools/list\n200\n25 m\" 1208×32",
+      "button \"7:01:24 PM\nnotifications/initi\" 1208×32",
+      "button \"7:01:23 PM\ninitialize\n200\n24 m\" 1208×32"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input type=\"checkbox\" id=\"rawcb\" style=\"\">"
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [
+      "\"Read the owner's settings: timezone (IAN\" (ellipsis)",
+      "\"Meals logged between two dates (inclusiv\" (ellipsis)",
+      "\"Daily nutrition totals for every day bet\" (ellipsis)",
+      "\"Set a daily goal from a date on: kcal, p\" (ellipsis)",
+      "\"Goals in force on a date (default today)\" (ellipsis)",
+      "\"Log one body reading taken by hand or re\" (ellipsis)",
+      "\"Every body reading (weigh-ins, body fat,\" (ellipsis)",
+      "\"One row per day between two local dates,\" (ellipsis)",
+      "\"Create or replace a routine (a workout t\" (ellipsis)",
+      "\"List the saved routines (workout templat\" (ellipsis)",
+      "\"Delete a saved routine (template) by nam\" (ellipsis)",
+      "\"Log sets that were done: one call can ho\" (ellipsis)",
+      "\"Logged workouts, grouped by date (oldest\" (ellipsis)",
+      "\"Progress per exercise over all logged wo\" (ellipsis)",
+      "\"The medication protocol on a date (defau\" (ellipsis)",
+      "\"Add or change one medication in the prot\" (ellipsis)",
+      "\"Log a dose taken: name, dose (amount tak\" (ellipsis)",
+      "\"Doses taken between two local dates (old\" (ellipsis)",
+      "\"Log lab results from one blood draw: man\" (ellipsis)",
+      "\"Lab results, oldest first (date, marker,\" (ellipsis)",
+      "\"Correct an entry that is ALREADY LOGGED,\" (ellipsis)",
+      "\"Delete an entry that is ALREADY LOGGED, \" (ellipsis)"
+    ],
+    "nearMiss": [
+      "\"Console\" left=1099"
+    ],
+    "lowContrast": [],
+    "raw": [
+      "get_settings",
+      "set_settings",
+      "log_meal",
+      "get_meals",
+      "Meals logged between two dates (inclusive, local dates in the owner's time zone), oldest first, each with entry_id, logged_at, meal_type, description and its numbers (null = not recorded)",
+      "get_nutrition_summary",
+      "Daily nutrition totals for every day between two dates (local dates; days without meals show meals: 0), compared with the goals in force on EACH day (set_goal keeps history, so a goal changed mid-range applies from its since date)",
+      "set_goal",
+      "get_goals",
+      "log_body_reading",
+      "get_body_readings",
+      "Every body reading (weigh-ins, body fat, blood pressure, pulse) between two local dates, oldest first, each with its local time measured_at, entry_id and source (manual or a wearable)",
+      "get_daily_metrics",
+      "One row per day between two local dates, oldest first, for days with any data: steps, active_kcal, resting_hr, hrv_ms, sleep_h (deep_h, rem_h, light_h, awake_h), bed_time, wake_time, weight, body_fat_pct, vo2max, source (wearables fill these; null = no data)",
+      "create_routine"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 log_meal",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 2,
+      "Inter strong": 1,
+      "Inter span": 52,
+      "Inter a": 3,
+      "Inter h1": 1,
+      "Inter b": 4,
+      "monospace code": 1,
+      "Inter button": 5,
+      "Inter h2": 3,
+      "ui-monospace b": 24,
+      "ui-monospace h2": 1,
+      "Inter p": 1,
+      "Inter label": 1,
+      "Inter summary": 3,
+      "ui-monospace pre": 3,
+      "ui-monospace span": 4
+    }
+  },
+  "A-console-required-error-desktop": {
+    "url": "/console",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "none (demo mode)",
+        "log_meal",
+        "log_meal",
+        "writes to your database",
+        "* required",
+        "description",
+        "string",
+        "meal_type",
+        "one of breakfast, lunch, dinner, snack",
+        "logged_at",
+        "string",
+        "kcal",
+        "number",
+        "protein_g",
+        "number",
+        "carbs_g",
+        "number",
+        "fat_g",
+        "number",
+        "fiber_g",
+        "number",
+        "sugar_g",
+        "number",
+        "sodium_mg",
+        "number",
+        "notes",
+        "string",
+        "entry_id",
+        "string",
+        "force",
+        "boolean",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "7:01:27 PM",
+        "7:01:27 PM",
+        "7:01:27 PM"
+      ]
+    },
+    "fontSizes": {
+      "13px": 46,
+      "14px": 5,
+      "17px": 1,
+      "12px": 48,
+      "28px": 1,
+      "20px": 1
+    },
+    "fontWeights": {
+      "400": 55,
+      "600": 41,
+      "700": 6
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 31,
+      "rgb(154, 161, 171)": 47,
+      "rgb(62, 207, 142)": 4,
+      "rgb(143, 150, 160)": 1,
+      "rgb(242, 184, 75)": 2,
+      "rgb(201, 206, 214)": 2,
+      "rgb(255, 92, 112)": 6,
+      "rgb(255, 138, 148)": 6,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 9,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(242, 184, 75)": 2,
+      "rgb(62, 207, 142)": 3,
+      "rgb(29, 32, 38)": 16,
+      "rgba(242, 184, 75, 0.133)": 1,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×40",
+      "input \"Search tools\" 290×37",
+      "input \"\" 862×37",
+      "select \"Choose…\nbreakfast\nlunch\ndinner\" 862×37",
+      "input \"\" 862×37",
+      "input \"\" 862×37",
+      "input \"\" 862×37",
+      "input \"\" 862×37",
+      "input \"\" 862×37",
+      "input \"\" 862×37",
+      "input \"\" 862×37",
+      "input \"\" 862×37",
+      "input \"\" 862×37",
+      "input \"\" 862×37",
+      "select \"(not set)\ntrue\nfalse\" 862×37",
+      "input \"\" 13×13",
+      "button \"7:01:27 PM\ntools/list\n200\n27 m\" 1208×32",
+      "button \"7:01:27 PM\nnotifications/initi\" 1208×32",
+      "button \"7:01:27 PM\ninitialize\n200\n28 m\" 1208×32"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input id=\"f_description\" type=\"text\" autocomplete=\"off\" aria-required=\"true\" ar",
+      "<input id=\"f_logged_at\" type=\"text\" placeholder=\"YYYY-MM-DD\" autocomplete=\"off\" ",
+      "<input id=\"f_kcal\" type=\"number\" step=\"any\" inputmode=\"decimal\" aria-required=\"t",
+      "<input id=\"f_protein_g\" type=\"number\" step=\"any\" inputmode=\"decimal\" aria-requir",
+      "<input id=\"f_carbs_g\" type=\"number\" step=\"any\" inputmode=\"decimal\" aria-required",
+      "<input id=\"f_fat_g\" type=\"number\" step=\"any\" inputmode=\"decimal\" aria-required=\"",
+      "<input id=\"f_fiber_g\" type=\"number\" step=\"any\" inputmode=\"decimal\" style=\"\">",
+      "<input id=\"f_sugar_g\" type=\"number\" step=\"any\" inputmode=\"decimal\" style=\"\">",
+      "<input id=\"f_sodium_mg\" type=\"number\" step=\"any\" inputmode=\"decimal\" style=\"\">",
+      "<input id=\"f_notes\" type=\"text\" autocomplete=\"off\" style=\"\">",
+      "<input id=\"f_entry_id\" type=\"text\" autocomplete=\"off\" style=\"\">",
+      "<input type=\"checkbox\" id=\"rawcb\" style=\"\">"
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Console\" left=1099",
+      "\"log_meal\" left=46",
+      "\"Log one meal or snack\" left=46"
+    ],
+    "lowContrast": [],
+    "raw": [
+      "log_meal",
+      "log_meal",
+      "Log one meal or snack. Always give kcal, protein_g, carbs_g and fat_g: use the user's numbers, a label or published nutrition, else estimate them from the description and portion (an estimate is fine; this server makes no estimates itself). Also estimate fiber_g, sugar_g and sodium_mg when you can (0 when the food has none). logged_at = when it was eaten, local time YYYY-MM-DDTHH:MM in the owner's time zone (get_settings); default now; at most 1 hour ahead. Numbers out of range for one meal (negative, or e.g. kcal over 5000) are refused with nothing written; numbers that do not add up (kcal vs 4P+4C+9F) are stored and come back as warnings to check. Replies: status 'logged' (written, with entry_id); 'already_logged' (this entry_id is stored already; nothing written); 'possible_duplicate' (the same description and meal_type within an hour of a meal logged in the last 2 hours; NOT written: if the user really ate it again, call again with force=true). To fix a meal use update_entry, to remove one delete_entry (kind 'meal'). entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.",
+      "meal_type",
+      "Enter meal_type: it is required.",
+      "logged_at",
+      "protein_g",
+      "Enter protein_g: it is required.",
+      "carbs_g",
+      "Enter carbs_g: it is required.",
+      "fat_g",
+      "Enter fat_g: it is required.",
+      "fiber_g",
+      "sugar_g",
+      "sodium_mg"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 log_meal",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 22,
+      "Inter strong": 1,
+      "Inter span": 36,
+      "Inter a": 3,
+      "Inter h1": 1,
+      "Inter b": 4,
+      "monospace code": 1,
+      "Inter button": 5,
+      "Inter h2": 3,
+      "ui-monospace b": 1,
+      "ui-monospace h2": 1,
+      "Inter p": 1,
+      "ui-monospace label": 13,
+      "ui-monospace span": 9,
+      "Inter label": 1
+    }
+  },
+  "A-console-search-none-desktop": {
+    "url": "/console",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "none (demo mode)",
+        "tools/list",
+        "notifications/initialized",
+        "initialize"
+      ],
+      "ALL CAPS": [
+        "HTTP 200",
+        "7:01:29 PM",
+        "7:01:29 PM",
+        "7:01:29 PM"
+      ]
+    },
+    "fontSizes": {
+      "13px": 20,
+      "14px": 4,
+      "17px": 1,
+      "12px": 26,
+      "28px": 1
+    },
+    "fontWeights": {
+      "400": 31,
+      "600": 17,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 18,
+      "rgb(154, 161, 171)": 25,
+      "rgb(62, 207, 142)": 5,
+      "rgb(201, 206, 214)": 2
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 9,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 1,
+      "rgb(26, 29, 34)": 1,
+      "rgb(242, 184, 75)": 1,
+      "rgb(62, 207, 142)": 3,
+      "rgb(29, 32, 38)": 3,
+      "rgba(62, 207, 142, 0.133)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×40",
+      "input \"Search tools\" 290×37",
+      "button \"7:01:29 PM\ntools/list\n200\n22 m\" 1208×32",
+      "button \"7:01:29 PM\nnotifications/initi\" 1208×32",
+      "button \"7:01:29 PM\ninitialize\n200\n30 m\" 1208×32"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Console\" left=1099",
+      "\"Server\" left=32"
+    ],
+    "lowContrast": [],
+    "raw": [
+      "{\n  \"result\": {\n    \"tools\": [\n      {\n        \"name\": \"get_settings\",\n        \"description\": \"Read the owner's settings: timezone (IANA name, e.g. 'Europe/Berlin'; all logged times are local to it) and units ('metric' or 'imperial'; the default unit for weights and display).\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {}\n        }\n      },\n      {\n        \"name\": \"set_settings\",\n        \"description\": \"Change the owner's settings. Give only what changes. timezone: an IANA time zone name such as 'America/New_York'. units: 'metric' (kg) or 'imperial' (lb). Returns the settings after the change.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"timezone\": {\n              \"description\": \"IANA time zone name, e.g. 'America/New_York'\",\n              \"type\": \"string\"\n            },\n            \"units\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"metric\",\n                \"imperial\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"log_meal\",\n        \"description\": \"Log one meal or snack. Always give kcal, protein_g, carbs_g and fat_g: use the user's numbers, a label or published nutrition, else estimate them from the description and portion (an estimate is fine; this server makes no estimates itself). Also estimate fiber_g, sugar_g and sodium_mg when you can (0 when the food has none). logged_at = when it was eaten, local time YYYY-MM-DDTHH:MM in the owner's time zone (get_settings); default now; at most 1 hour ahead. Numbers out of range for one meal (negative, or e.g. kcal over 5000) are refused with nothing written; numbers that do not add up (kcal vs 4P+4C+9F) are stored and come back as warnings to check. Replies: status 'logged' (written, with entry_id); 'already_logged' (this entry_id is stored already; nothing written); 'possible_duplicate' (the same description and meal_type within an hour of a meal logged in the last 2 hours; NOT written: if the user really ate it again, call again with force=true). To fix a meal use update_entry, to remove one delete_entry (kind 'meal'). entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"description\": {\n              \"type\": \"string\",\n              \"description\": \"What was eaten, with portion, e.g. 'Chicken burrito bowl, double chicken, no rice'\"\n            },\n            \"meal_type\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"breakfast\",\n                \"lunch\",\n                \"dinner\",\n                \"snack\"\n              ]\n            },\n            \"logged_at\": {\n              \"description\": \"When it was eaten: local YYYY-MM-DDTHH:MM (24-hour, owner's time zone); default now\",\n              \"type\": \"string\"\n            },\n            \"kcal\": {\n              \"type\": \"number\",\n              \"description\": \"Calories of the whole meal; estimate if not given\"\n            },\n            \"protein_g\": {\n              \"type\": \"number\",\n              \"description\": \"Protein, grams; estimate if not given\"\n            },\n            \"carbs_g\": {\n              \"type\": \"number\",\n              \"description\": \"Carbohydrates, grams; estimate if not given\"\n            },\n            \"fat_g\": {\n              \"type\": \"number\",\n              \"description\": \"Fat, grams; estimate if not given\"\n            },\n            \"fiber_g\": {\n              \"description\": \"Fiber, grams (part of carbs); 0 if none\",\n              \"type\": \"number\"\n            },\n            \"sugar_g\": {\n              \"description\": \"Sugar, grams (part of carbs); 0 if none\",\n              \"type\": \"number\"\n            },\n            \"sodium_mg\": {\n              \"description\": \"Sodium in MILLIGRAMS (1 g of salt is about 400 mg sodium)\",\n              \"type\": \"number\"\n            },\n            \"notes\": {\n              \"type\": \"string\"\n            },\n            \"entry_id\": {\n              \"description\": \"Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.\",\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"maxLength\": 200\n            },\n            \"force\": {\n              \"description\": \"true: write even though the same entry was logged in the last 2 hours (only after a possible_duplicate reply, when it really happened again)\",\n              \"type\": \"boolean\"\n            }\n          },\n          \"required\": [\n            \"description\",\n            \"meal_type\",\n            \"kcal\",\n            \"protein_g\",\n            \"carbs_g\",\n            \"fat_g\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_meals\",\n        \"description\": \"Meals logged between two dates (inclusive, local dates in the owner's time zone), oldest first, each with entry_id, logged_at, meal_type, description and its numbers (null = not recorded). Or pass entry_id for one meal. Default: the last 7 days. Up to 2,000 meals; past that truncated: true says the list is partial.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 6 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"entry_id\": {\n              \"description\": \"Return only this meal\",\n              \"type\": \"string\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"get_nutrition_summary\",\n        \"description\": \"Daily nutrition totals for every day between two dates (local dates; days without meals show meals: 0), compared with the goals in force on EACH day (set_goal keeps history, so a goal changed mid-range applies from its since date). Per day: meals, totals {kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg} (null = no meal that day recorded it), goals {kcal, protein...: target}, and vs_goal {metric: {total, target, diff, pct}} (diff = total - target; positive = over). daily_average covers finished days with meals (today is left out while it is not over). Default: the last 7 days; at most 366 days.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 6 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"set_goal\",\n        \"description\": \"Set a daily goal from a date on: kcal, protein/carbs/fat/fiber/sugar (grams), sodium (mg), weight (target body weight, in `unit`), steps, or sleep (hours). History is kept: the goal with the latest since on or before a day applies to that day, so past days keep the goal they had. Setting the same goal and since again overwrites it. target null = no goal from since on. Unrealistic targets (e.g. 25000 kcal) are refused.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"goal\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"kcal\",\n                \"protein\",\n                \"carbs\",\n                \"fat\",\n                \"fiber\",\n                \"sugar\",\n                \"sodium\",\n                \"weight\",\n                \"steps\",\n                \"sleep\"\n              ]\n            },\n            \"target\": {\n              \"description\": \"Daily target in the goal's unit; null removes the goal from since on\",\n              \"type\": [\n                \"number\",\n                \"null\"\n              ]\n            },\n            \"unit\": {\n              \"description\": \"weight: 'kg' or 'lb' (default from settings). Others: optional, must be the goal's unit (kcal, g, mg, steps, h)\",\n              \"type\": \"string\"\n            },\n            \"since\": {\n              \"description\": \"First day it applies (YYYY-MM-DD); default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            }\n          },\n          \"required\": [\n            \"goal\",\n            \"target\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_goals\",\n        \"description\": \"Goals in force on a date (default today): per goal its target, unit and since (the day it started). A goal removed with set_goal target null is left out from that day. history=true also lists every change, oldest first.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"date\": {\n              \"description\": \"YYYY-MM-DD; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"history\": {\n              \"description\": \"true: also return every goal change\",\n              \"type\": \"boolean\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"log_body_reading\",\n        \"description\": \"Log one body reading taken by hand or read off a scale or cuff: weight, body fat %, blood pressure (systolic + diastolic, mmHg) and/or pulse (bpm). Give at least one. weight is in `unit` ('kg' or 'lb'; default from settings.units) and is stored in kg. measured_at = local time YYYY-MM-DDTHH:MM in the owner's time zone; default now. Impossible values (e.g. 1800 lb, systolic 30) are refused with nothing written. Replies: 'logged'; 'already_logged' (same entry_id stored already; nothing written); 'possible_duplicate' (the same values within an hour of a reading logged in the last 2 hours; NOT written; call again with force=true if it was really measured again). Fix with update_entry, remove with delete_entry (kind 'body_reading'). entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"weight\": {\n              \"description\": \"Body weight in `unit`\",\n              \"type\": \"number\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            },\n            \"body_fat_pct\": {\n              \"description\": \"Body fat, percent\",\n              \"type\": \"number\"\n            },\n            \"systolic\": {\n              \"description\": \"Blood pressure, upper number, mmHg\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"diastolic\": {\n              \"description\": \"Blood pressure, lower number, mmHg\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"pulse\": {\n              \"description\": \"Heart rate, beats per minute\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"measured_at\": {\n              \"description\": \"Local YYYY-MM-DDTHH:MM (24-hour, owner's time zone); default now\",\n              \"type\": \"string\"\n            },\n            \"source\": {\n              \"description\": \"Where it came from, e.g. 'manual', 'scale', 'cuff'; default 'manual'\",\n              \"type\": \"string\"\n            },\n            \"entry_id\": {\n              \"description\": \"Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.\",\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"maxLength\": 200\n            },\n            \"force\": {\n              \"description\": \"true: write even though the same entry was logged in the last 2 hours (only after a possible_duplicate reply, when it really happened again)\",\n              \"type\": \"boolean\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"get_body_readings\",\n        \"description\": \"Every body reading (weigh-ins, body fat, blood pressure, pulse) between two local dates, oldest first, each with its local time measured_at, entry_id and source (manual or a wearable). Several per day are possible. weight is in `unit` (default from settings); weight_kg is the stored value. Default: the last 30 days.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 29 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"get_daily_metrics\",\n        \"description\": \"One row per day between two local dates, oldest first, for days with any data: steps, active_kcal, resting_hr, hrv_ms, sleep_h (deep_h, rem_h, light_h, awake_h), bed_time, wake_time, weight, body_fat_pct, vo2max, source (wearables fill these; null = no data). When the day has no daily weight, weight is the day's latest weigh-in from the body readings (weight_from: 'body_reading'). weight is in `unit` (default from settings). For every single reading with its time use get_body_readings. Default: the last 30 days.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 29 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"create_routine\",\n        \"description\": \"Create or replace a routine (a workout template) by name: the name is matched without regard to case; an existing routine's notes and whole item list are replaced. items are in the order they are done; the same exercise may appear more than once (e.g. Squat 1 set x 1 rep @ RPE 8 as a top single, then Squat 5 x 8 back-offs). Per item: sets, rep_min/rep_max (a range like 8-12, or the same number for fixed reps), target_weight in `unit` (default from settings), target_rpe, duration_s (timed items: plank 3 x 60 s = sets 3, duration_s 60), rest_s, notes. A routine is a plan only; log what was done with log_workout.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"name\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"Routine name, e.g. 'Lower A'\"\n            },\n            \"notes\": {\n              \"type\": \"string\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            },\n            \"items\": {\n              \"minItems\": 1,\n              \"maxItems\": 100,\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"object\",\n                \"properties\": {\n                  \"exercise\": {\n                    \"type\": \"string\",\n                    \"minLength\": 1\n                  },\n                  \"sets\": {\n                    \"description\": \"Number of sets\",\n                    \"type\": \"integer\",\n                    \"minimum\": -9007199254740991,\n                    \"maximum\": 9007199254740991\n                  },\n                  \"rep_min\": {\n                    \"description\": \"Reps, or the low end of a range\",\n                    \"type\": \"integer\",\n                    \"minimum\": -9007199254740991,\n                    \"maximum\": 9007199254740991\n                  },\n                  \"rep_max\": {\n                    \"description\": \"High end of a rep range; default rep_min\",\n                    \"type\": \"integer\",\n                    \"minimum\": -9007199254740991,\n                    \"maximum\": 9007199254740991\n                  },\n                  \"target_weight\": {\n                    \"description\": \"Planned load in `unit`\",\n                    \"type\": \"number\"\n                  },\n                  \"target_rpe\": {\n                    \"description\": \"Planned RPE 1-10\",\n                    \"type\": \"number\"\n                  },\n                  \"duration_s\": {\n                    \"description\": \"Seconds per set for timed items (plank 60 s = 60)\",\n                    \"type\": \"integer\",\n                    \"minimum\": -9007199254740991,\n                    \"maximum\": 9007199254740991\n                  },\n                  \"rest_s\": {\n                    \"description\": \"Rest between sets, seconds\",\n                    \"type\": \"integer\",\n                    \"minimum\": -9007199254740991,\n                    \"maximum\": 9007199254740991\n                  },\n                  \"notes\": {\n                    \"type\": \"string\"\n                  }\n                },\n                \"required\": [\n                  \"exercise\"\n                ]\n              },\n              \"description\": \"Exercises in order\"\n            }\n          },\n          \"required\": [\n            \"name\",\n            \"items\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_routines\",\n        \"description\": \"List the saved routines (workout templates) with their items in order: exercise, sets, rep_min/rep_max, target_weight (in `unit`, default from settings), target_rpe, duration_s (timed items), rest_s, notes. name returns just that routine.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"name\": {\n              \"description\": \"Only this routine (case-insensitive)\",\n              \"type\": \"string\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"delete_routine\",\n        \"description\": \"Delete a saved routine (template) by name, for good. Logged workouts that name it are kept. Confirm with the user first. Returns the deleted routine, so it can be created again.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"name\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"Routine name (case-insensitive)\"\n            }\n          },\n          \"required\": [\n            \"name\"\n          ]\n        }\n      },\n      {\n        \"name\": \"log_workout\",\n        \"description\": \"Log sets that were done: one call can hold the whole session or a single set. exercises lists each exercise with its sets IN THE ORDER DONE; the same exercise may appear more than once (e.g. Squat top single 1 x 140 kg @ RPE 8, then Squat 5 x 8 back-offs at 120 kg: log every set as its own item, 5 back-offs = 5 sets). Each set: set_type (warmup | normal (default) | failure | dropset), weight in `unit` ('kg' or 'lb', default from settings; leave out for bodyweight), reps, rpe, or duration_s (planks, cardio) and distance_m (runs, rows: 5 km = 5000). Each set needs reps, duration_s or distance_m. date = the local day (YYYY-MM-DD, default today, not in the future). Set numbers (set_no) count per exercise per day and continue across calls. Logging set by set is fine: a call with ONE set is always written as the next set, even if it is identical to the last one (3 x 10 at 60 kg sent one set per call = sets 1, 2, 3). routine = the routine name if the user follows one (optional). All sets of a call share one entry_id. Replies: 'logged' (written; rows with set_no); 'already_logged' (this entry_id is stored already: nothing written; differences lists sets that differ); 'possible_duplicate' (only for calls with 2 or more sets: the same sets were logged for that day in the last 2 hours without entry_id: NOT written. If it was a re-send, say it is already logged; if the user really did them all again, call again with force=true). Fix a set with update_entry, remove sets with delete_entry (kind 'workout', entry_id, exercise, set_no). entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"date\": {\n              \"description\": \"Local day the workout was done, YYYY-MM-DD; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"routine\": {\n              \"description\": \"Routine name followed, if any\",\n              \"type\": \"string\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            },\n            \"exercises\": {\n              \"minItems\": 1,\n              \"maxItems\": 50,\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"object\",\n                \"properties\": {\n                  \"exercise\": {\n                    \"type\": \"string\",\n                    \"minLength\": 1,\n                    \"description\": \"Exercise name, e.g. 'Back Squat', 'Plank', 'Run'\"\n                  },\n                  \"sets\": {\n                    \"minItems\": 1,\n                    \"maxItems\": 100,\n                    \"type\": \"array\",\n                    \"items\": {\n                      \"type\": \"object\",\n                      \"properties\": {\n                        \"set_type\": {\n                          \"description\": \"warmup | normal (default) | failure (taken to failure) | dropset\",\n                          \"type\": \"string\",\n                          \"enum\": [\n                            \"warmup\",\n                            \"normal\",\n                            \"failure\",\n                            \"dropset\"\n                          ]\n                        },\n                        \"weight\": {\n                          \"description\": \"Load in `unit` (barbell total, or one dumbbell); leave out for bodyweight, timed or cardio sets\",\n                          \"type\": \"number\"\n                        },\n                        \"reps\": {\n                          \"description\": \"Reps done\",\n                          \"type\": \"integer\",\n                          \"minimum\": -9007199254740991,\n                          \"maximum\": 9007199254740991\n                        },\n                        \"rpe\": {\n                          \"description\": \"Rate of perceived exertion 1-10 (e.g. 8 = two reps left), if the user gives it\",\n                          \"type\": \"number\"\n                        },\n                        \"duration_s\": {\n                          \"description\": \"Seconds, for timed sets (plank) or cardio (a 25 min run = 1500)\",\n                          \"type\": \"integer\",\n                          \"minimum\": -9007199254740991,\n                          \"maximum\": 9007199254740991\n                        },\n                        \"distance_m\": {\n                          \"description\": \"Metres, for cardio (5 km = 5000)\",\n                          \"type\": \"number\"\n                        },\n                        \"notes\": {\n                          \"type\": \"string\"\n                        }\n                      }\n                    },\n                    \"description\": \"Sets in the order done\"\n                  }\n                },\n                \"required\": [\n                  \"exercise\",\n                  \"sets\"\n                ]\n              }\n            },\n            \"entry_id\": {\n              \"description\": \"Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.\",\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"maxLength\": 200\n            },\n            \"force\": {\n              \"description\": \"true: write even though the same entry was logged in the last 2 hours (only after a possible_duplicate reply, when it really happened again)\",\n              \"type\": \"boolean\"\n            }\n          },\n          \"required\": [\n            \"exercises\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_workouts\",\n        \"description\": \"Logged workouts, grouped by date (oldest first), then by exercise in the order first done that day, with every set in order (set_no, set_type, weight in `unit`, reps, rpe, duration_s, distance_m, notes, entry_id). Each exercise also has summary lines: identical consecutive sets merge ('5 sets: 120 kg x 8 @ RPE 8'), different sets never do, so a top single and its back-offs stay separate lines. Filter by start_date/end_date (default the last 30 days), exercise and routine (case-insensitive), or entry_id (any date). Up to 5,000 sets.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 29 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"exercise\": {\n              \"description\": \"Only this exercise\",\n              \"type\": \"string\"\n            },\n            \"routine\": {\n              \"description\": \"Only sets logged with this routine\",\n              \"type\": \"string\"\n            },\n            \"entry_id\": {\n              \"description\": \"Only this entry (all dates)\",\n              \"type\": \"string\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"get_exercise_history\",\n        \"description\": \"Progress per exercise over all logged workouts (warm-up sets are left out everywhere here): last_session (date and its working sets in order), best_e1rm (the set with the highest estimated one-rep max, Epley: weight x (1 + reps/30), a single counts as its weight), heaviest (the heaviest set; more reps break a tie), longest_duration_s and longest_distance_m for timed or cardio sets, and recent_sessions (up to 10, newest first, with each day's best e1rm). exercise picks one exercise (case-insensitive); without it every exercise logged in the last 90 days. Weights in `unit` (default from settings). Use it to suggest the next session's weights.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"exercise\": {\n              \"description\": \"Exercise name; default every exercise trained in the last 90 days\",\n              \"type\": \"string\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"get_med_protocol\",\n        \"description\": \"The medication protocol on a date (default today): per medication the row in effect: name, dose (amount per intake), unit, times_per_day, days (weekdays; null = daily) or every_n_days (counted from the first day of the unbroken run: a dose change keeps the cycle, a stop and restart starts a new one), schedule (the same as text), start, end (null = open), notes; paused: true when dose is 0. due_on_date = intakes due that day. upcoming lists rows that start after the date (a new medication or a planned dose change); stopped lists medications with no row in effect and none planned. history=true returns every row (all dose changes).\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"date\": {\n              \"description\": \"YYYY-MM-DD; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"name\": {\n              \"description\": \"Only this medication (case-insensitive)\",\n              \"type\": \"string\"\n            },\n            \"history\": {\n              \"description\": \"true: every protocol row over time, oldest first\",\n              \"type\": \"boolean\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"update_med_protocol\",\n        \"description\": \"Add or change one medication in the protocol, matched by name (case-insensitive). dose = amount per intake (0 = paused: never due, not stopped); unit e.g. mg, mcg, IU, mL, tab; times_per_day = intakes on a scheduled day ('250 mg twice daily' = dose 250, times_per_day 2); days = weekdays (['Mon','Thu']; [] or all 7 = daily) OR every_n_days (2 = every other day, counted from start; 1 = daily), not both. start = first day of this dose/schedule (default today). A change of dose, unit, times_per_day, days or every_n_days starts a NEW row from start and ends the row in effect the day before, so past days keep the old dose; fields not given carry over (a fixed course keeps its end). Notes or end alone edit the row in effect. Sending the same change again changes nothing (status unchanged). stop=true ends every open row (last day = end, default yesterday; today when it started today) and cancels rows planned after today; an end before a row that already started is refused. A stopped medication stays listed as stopped. After a stop (start after its last day), a call with dose (or anything) restarts it from start (status restarted), carrying the last dose and schedule unless given; a restart of a plan stopped before it began replaces it with a row from start. A restart is open-ended unless end is given. A call dated on or before a stop's last day (inside the stopped row): with only name/start, or with end, reopens it (restarted); with dose, unit, times_per_day, days, every_n_days or notes it keeps the stop (a taper: the new row ends on the stop's last day; status changed; the same values again = unchanged); stop=true with a later end moves a planned stop (status 'stop moved'). To CANCEL a planned stop: send name only (no dose; start defaults to today, or a day of the stopped row when that row starts later); resending the dose does not cancel it (status unchanged, the stop stays). To RESTART after a stop: send name with start = the first day back (default today; add dose etc. only if it changes). A new medication needs dose.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"name\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"Medication or supplement name, e.g. 'Vitamin D'\"\n            },\n            \"dose\": {\n              \"description\": \"Amount per intake in unit; 0 = paused\",\n              \"type\": \"number\"\n            },\n            \"unit\": {\n              \"description\": \"e.g. mg, mcg, IU, g, mL, tab\",\n              \"type\": \"string\"\n            },\n            \"times_per_day\": {\n              \"description\": \"Intakes on a scheduled day (default 1)\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"days\": {\n              \"description\": \"Weekdays it is taken, e.g. ['Mon','Wed','Fri']; [] = daily\",\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\",\n                \"enum\": [\n                  \"Mon\",\n                  \"Tue\",\n                  \"Wed\",\n                  \"Thu\",\n                  \"Fri\",\n                  \"Sat\",\n                  \"Sun\"\n                ]\n              }\n            },\n            \"every_n_days\": {\n              \"description\": \"Every N days from start (2 = every other day); 1 = daily\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"start\": {\n              \"description\": \"First day of this dose/schedule, YYYY-MM-DD; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end\": {\n              \"description\": \"Last day (a fixed course); null clears it\",\n              \"anyOf\": [\n                {\n                  \"type\": \"string\",\n                  \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\",\n                  \"description\": \"YYYY-MM-DD\"\n                },\n                {\n                  \"type\": \"null\"\n                }\n              ]\n            },\n            \"notes\": {\n              \"description\": \"e.g. 'with breakfast'\",\n              \"type\": \"string\"\n            },\n            \"stop\": {\n              \"description\": \"true: stop the medication (last day = end, default yesterday)\",\n              \"type\": \"boolean\"\n            }\n          },\n          \"required\": [\n            \"name\"\n          ]\n        }\n      },\n      {\n        \"name\": \"log_medication\",\n        \"description\": \"Log a dose taken: name, dose (amount taken), unit, taken_at (local YYYY-MM-DDTHH:MM, default now, not in the future), notes. Without dose, the dose and unit of the protocol row in effect that day are used (on a paused day: the last dose before the pause, with a warning that it is paused); a dose without unit takes the protocol's unit. Replies: 'logged'; 'already_logged' (same entry_id stored already; nothing written); 'possible_duplicate' (the same medication, dose and unit, taken within 2 hours of a dose logged in the last 2 hours, without entry_id: NOT written; if it was a re-send it is already logged; if it was really taken again call again with force=true). Fix with update_entry, remove with delete_entry (kind 'med_log'). entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"name\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"Medication name as in the protocol (case-insensitive)\"\n            },\n            \"dose\": {\n              \"description\": \"Amount taken; default the protocol dose\",\n              \"type\": \"number\"\n            },\n            \"unit\": {\n              \"description\": \"Default the protocol unit\",\n              \"type\": \"string\"\n            },\n            \"taken_at\": {\n              \"description\": \"Local YYYY-MM-DDTHH:MM (24-hour, owner's time zone); default now\",\n              \"type\": \"string\"\n            },\n            \"notes\": {\n              \"type\": \"string\"\n            },\n            \"entry_id\": {\n              \"description\": \"Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.\",\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"maxLength\": 200\n            },\n            \"force\": {\n              \"description\": \"true: write even though the same entry was logged in the last 2 hours (only after a possible_duplicate reply, when it really happened again)\",\n              \"type\": \"boolean\"\n            }\n          },\n          \"required\": [\n            \"name\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_med_log\",\n        \"description\": \"Doses taken between two local dates (oldest first, each with entry_id), plus adherence per day against the protocol row in effect that day: due (intakes scheduled: times_per_day on a scheduled day; 0 on other weekdays, off days of every_n_days and paused days), taken (doses logged that day), missed (due - taken, past days only; today shows left instead). summary per medication: due, taken (up to due), missed, left (today and later, not yet taken), adherence_pct = taken / (taken + missed): doses still left today do not count against it. Default: the last 7 days. name = only this medication.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default 6 days before end_date\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"name\": {\n              \"description\": \"Only this medication (case-insensitive)\",\n              \"type\": \"string\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"log_bloodwork\",\n        \"description\": \"Log lab results from one blood draw: many markers in one call, sharing one entry_id. Per marker: marker (e.g. 'LDL', 'HbA1c', 'CRP'), value_text as printed on the report (keeps '<' or '>', e.g. '<5'), and/or value (the number; parsed from value_text when not given: '<5' -> 5), unit, ref_low/ref_high (the lab's reference range), group (free text, e.g. 'Lipids', 'Inflammation'). date = day of the draw (YYYY-MM-DD, default today), lab = lab name. Each result comes back with flag low/high/normal against its range. Replies: 'logged'; 'already_logged' (this entry_id is stored, or the exact same results for that date were logged before without entry_id: nothing written, the earlier entry is returned). Fix one marker with update_entry (kind 'bloodwork', entry_id, marker), remove with delete_entry. There is no force: the same results for a date are one entry. entry_id: leave it out on a first send (the server makes one and returns it, and a re-send of the same entry without entry_id is caught as a duplicate, nothing written); pass the returned entry_id again only to retry that same call. Never make up a fresh entry_id per call.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"date\": {\n              \"description\": \"Day of the blood draw, YYYY-MM-DD; default today\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"lab\": {\n              \"description\": \"Lab name\",\n              \"type\": \"string\"\n            },\n            \"results\": {\n              \"minItems\": 1,\n              \"maxItems\": 200,\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"object\",\n                \"properties\": {\n                  \"marker\": {\n                    \"type\": \"string\",\n                    \"minLength\": 1,\n                    \"description\": \"Marker name, e.g. 'LDL'\"\n                  },\n                  \"value_text\": {\n                    \"description\": \"As printed, may carry < or >, e.g. '<5'\",\n                    \"type\": \"string\"\n                  },\n                  \"value\": {\n                    \"description\": \"The number; default parsed from value_text\",\n                    \"type\": \"number\"\n                  },\n                  \"unit\": {\n                    \"description\": \"e.g. mg/dL, mmol/L, %\",\n                    \"type\": \"string\"\n                  },\n                  \"ref_low\": {\n                    \"description\": \"Reference range low end\",\n                    \"type\": \"number\"\n                  },\n                  \"ref_high\": {\n                    \"description\": \"Reference range high end\",\n                    \"type\": \"number\"\n                  },\n                  \"group\": {\n                    \"description\": \"Free text, e.g. 'Lipids'\",\n                    \"type\": \"string\"\n                  }\n                },\n                \"required\": [\n                  \"marker\"\n                ]\n              }\n            },\n            \"entry_id\": {\n              \"description\": \"Leave out on a first send; the reply returns one. Pass it again only to retry the same call: the repeat returns the stored entry and writes nothing.\",\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"maxLength\": 200\n            }\n          },\n          \"required\": [\n            \"results\"\n          ]\n        }\n      },\n      {\n        \"name\": \"get_bloodwork\",\n        \"description\": \"Lab results, oldest first (date, marker, value_text as printed, value, unit, ref_low, ref_high, flag low/high/normal, lab, group, entry_id). latest = the newest result per marker with its flag. With marker: trend = that marker over time (date, value, value_text, flag) and change from the first to the last value. Filter by start_date/end_date (default all dates), marker and group (case-insensitive). Up to 5,000 results.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"start_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default no lower limit\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"end_date\": {\n              \"description\": \"YYYY-MM-DD, inclusive; default no upper limit\",\n              \"type\": \"string\",\n              \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"\n            },\n            \"marker\": {\n              \"description\": \"Only this marker, with its trend\",\n              \"type\": \"string\"\n            },\n            \"group\": {\n              \"description\": \"Only this group\",\n              \"type\": \"string\"\n            }\n          }\n        }\n      },\n      {\n        \"name\": \"update_entry\",\n        \"description\": \"Correct an entry that is ALREADY LOGGED, found by kind + entry_id (the log_* and get_* tools return entry_id). Only the fields given in changes are written; every other field keeps its value. null (or \\\"\\\" for text) clears a field that may be empty. Values are checked like the log tools check them (bounds, local time format, not in the future); if any change is refused, nothing changes. Weights in changes are in `unit` (default from settings). Fields per kind: meal: description, meal_type (breakfast|lunch|dinner|snack), logged_at, kcal, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg, notes; body_reading: measured_at, weight (in unit), body_fat_pct, systolic, diastolic, pulse, source; workout: date, routine, exercise, set_type (warmup|normal|failure|dropset), weight (in unit), reps, rpe, duration_s, distance_m, notes; med_log: taken_at, name, dose, unit, notes; bloodwork: date, lab, marker, value, value_text, unit, ref_low, ref_high, group. A workout entry holds many sets: date and routine change the whole entry; exercise renames (give exercise = the current name when the entry has several exercises); sets moved to another date or exercise get the next set numbers there (reply lists renumbered); set fields (weight, reps, rpe, set_type, duration_s, distance_m, notes) need exercise + set_no to pick the one set (see get_workouts). A bloodwork entry holds many markers: date and lab change the whole entry; the other fields need marker to pick one result; a new value_text also sets value (its number), a new value alone sets value_text. Never adds rows (use the log_* tools) and never changes entry_id.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"kind\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"meal\",\n                \"body_reading\",\n                \"workout\",\n                \"med_log\",\n                \"bloodwork\"\n              ],\n              \"description\": \"Which log the entry is in\"\n            },\n            \"entry_id\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"The entry's entry_id\"\n            },\n            \"changes\": {\n              \"type\": \"object\",\n              \"propertyNames\": {\n                \"type\": \"string\"\n              },\n              \"additionalProperties\": {\n                \"type\": [\n                  \"string\",\n                  \"number\",\n                  \"null\"\n                ]\n              },\n              \"description\": \"Only the fields to change, e.g. {\\\"kcal\\\": 650, \\\"protein_g\\\": 42}; valid fields depend on kind\"\n            },\n            \"unit\": {\n              \"description\": \"Unit of the weight values: 'kg' or 'lb'. Default: from settings.units (metric = kg, imperial = lb)\",\n              \"type\": \"string\",\n              \"enum\": [\n                \"kg\",\n                \"lb\"\n              ]\n            },\n            \"exercise\": {\n              \"description\": \"kind 'workout' only: just this exercise's sets of the entry\",\n              \"type\": \"string\"\n            },\n            \"set_no\": {\n              \"description\": \"kind 'workout' only: just this set number (as get_workouts shows it); give exercise too\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"marker\": {\n              \"description\": \"kind 'bloodwork' only: just this marker's result of the entry\",\n              \"type\": \"string\"\n            }\n          },\n          \"required\": [\n            \"kind\",\n            \"entry_id\",\n            \"changes\"\n          ]\n        }\n      },\n      {\n        \"name\": \"delete_entry\",\n        \"description\": \"Delete an entry that is ALREADY LOGGED, by kind + entry_id: removes every row of that entry for good (there is no undo). For a workout entry (many sets), exercise removes only that exercise's sets of the entry, and exercise + set_no only that one set. For a bloodwork entry (many markers), marker removes only that result. Confirm with the user before deleting. Returns the deleted rows, so a mistaken delete can be logged again from them.\",\n        \"inputSchema\": {\n          \"type\": \"object\",\n          \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n          \"properties\": {\n            \"kind\": {\n              \"type\": \"string\",\n              \"enum\": [\n                \"meal\",\n                \"body_reading\",\n                \"workout\",\n                \"med_log\",\n                \"bloodwork\"\n              ],\n              \"description\": \"Which log the entry is in\"\n            },\n            \"entry_id\": {\n              \"type\": \"string\",\n              \"minLength\": 1,\n              \"description\": \"The entry's entry_id\"\n            },\n            \"exercise\": {\n              \"description\": \"kind 'workout' only: just this exercise's sets of the entry\",\n              \"type\": \"string\"\n            },\n            \"set_no\": {\n              \"description\": \"kind 'workout' only: just this set number (as get_workouts shows it); give exercise too\",\n              \"type\": \"integer\",\n              \"minimum\": -9007199254740991,\n              \"maximum\": 9007199254740991\n            },\n            \"marker\": {\n              \"description\": \"kind 'bloodwork' only: just this marker's result of the entry\",\n              \"type\": \"string\"\n            }\n          },\n          \"required\": [\n            \"kind\",\n            \"entry_id\"\n          ]\n        }\n      }\n    ]\n  },\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2\n}"
+    ],
+    "headings": [
+      "H1 MCP console",
+      "H2 Tools",
+      "H2 Result",
+      "H2 History"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 4,
+      "Inter strong": 1,
+      "Inter span": 24,
+      "Inter a": 3,
+      "Inter h1": 1,
+      "Inter b": 4,
+      "monospace code": 1,
+      "Inter button": 4,
+      "Inter h2": 3,
+      "Inter summary": 2,
+      "ui-monospace pre": 2,
+      "ui-monospace span": 3
+    }
+  },
+  "A-settings-desktop": {
+    "url": "/settings",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "/mcp",
+        "~/.cursor/mcp.json"
+      ],
+      "Title Case": [
+        "Health Auto Export"
+      ],
+      "ALL CAPS": [
+        "REST API",
+        "URL:",
+        "JSON",
+        "JSON"
+      ]
+    },
+    "fontSizes": {
+      "13px": 50,
+      "14px": 11,
+      "17px": 1,
+      "12px": 19,
+      "28px": 1
+    },
+    "fontWeights": {
+      "400": 46,
+      "600": 12,
+      "700": 24
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 20,
+      "rgb(154, 161, 171)": 14,
+      "rgb(18, 20, 24)": 3,
+      "rgb(201, 206, 214)": 43
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 5,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 7,
+      "rgb(29, 32, 38)": 21,
+      "rgb(255, 92, 112)": 3
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×41",
+      "input \"\" 13×13",
+      "input \"\" 13×13"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input type=\"radio\" name=\"units\" value=\"metric\" disabled=\"\" style=\"\">",
+      "<input type=\"radio\" name=\"units\" value=\"imperial\" checked=\"\" disabled=\"\" style=\"",
+      "<button type=\"button\" class=\"cp\" data-copy=\"http://127.0.0.1:8791/ingest/apple-h",
+      "<button type=\"button\" class=\"cp\" data-copy=\"Authorization: Bearer &lt;your inges",
+      "<button type=\"button\" class=\"cp\" data-copy=\"http://127.0.0.1:8791/ingest/health-",
+      "<button type=\"button\" class=\"cp\" data-copy=\"Authorization: Bearer &lt;your inges"
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Settings\" left=1180"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Settings",
+      "H2 Time zone and units",
+      "H2 Wearable ingest",
+      "H2 Connect your AI",
+      "H2 Export"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 2,
+      "Inter strong": 17,
+      "Inter span": 9,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter h2": 4,
+      "Inter p": 5,
+      "Inter legend": 1,
+      "Inter label": 2,
+      "Inter button": 8,
+      "Inter summary": 2,
+      "Inter li": 14,
+      "ui-monospace code": 13
+    }
+  },
+  "A-settings-guides-open-desktop": {
+    "url": "/settings",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health",
+        "/mcp",
+        "~/.cursor/mcp.json"
+      ],
+      "Title Case": [
+        "Health Auto Export"
+      ],
+      "ALL CAPS": [
+        "REST API",
+        "URL:",
+        "JSON",
+        "JSON"
+      ]
+    },
+    "fontSizes": {
+      "13px": 50,
+      "14px": 11,
+      "17px": 1,
+      "12px": 19,
+      "28px": 1
+    },
+    "fontWeights": {
+      "400": 46,
+      "600": 12,
+      "700": 24
+    },
+    "textColours": {
+      "rgb(248, 220, 166)": 2,
+      "rgb(241, 242, 244)": 20,
+      "rgb(154, 161, 171)": 14,
+      "rgb(18, 20, 24)": 3,
+      "rgb(201, 206, 214)": 43
+    },
+    "bgColours": {
+      "rgb(58, 42, 16)": 1,
+      "rgb(35, 39, 46)": 5,
+      "rgb(22, 24, 28)": 1,
+      "rgb(47, 52, 60)": 7,
+      "rgb(29, 32, 38)": 21,
+      "rgb(255, 92, 112)": 3
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×41",
+      "input \"\" 13×13",
+      "input \"\" 13×13"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [
+      "<input type=\"radio\" name=\"units\" value=\"metric\" disabled=\"\" style=\"\">",
+      "<input type=\"radio\" name=\"units\" value=\"imperial\" checked=\"\" disabled=\"\" style=\""
+    ],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [
+      "\"Settings\" left=1180"
+    ],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Settings",
+      "H2 Time zone and units",
+      "H2 Wearable ingest",
+      "H2 Connect your AI",
+      "H2 Export"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter div": 2,
+      "Inter strong": 17,
+      "Inter span": 9,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter h2": 4,
+      "Inter p": 5,
+      "Inter legend": 1,
+      "Inter label": 2,
+      "Inter button": 8,
+      "Inter summary": 2,
+      "Inter li": 14,
+      "ui-monospace code": 13
+    }
+  },
+  "A-error-404-desktop": {
+    "url": "/no-such-page",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 3,
+      "17px": 1,
+      "12px": 2,
+      "13px": 3,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 3,
+      "600": 3,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 3,
+      "rgb(154, 161, 171)": 6,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(22, 24, 28)": 1,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×41"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Page not found"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 4,
+      "Inter a": 4,
+      "Inter h1": 1,
+      "Inter p": 1
+    }
+  },
+  "A-signout-desktop": {
+    "url": "/signout",
+    "viewport": "1280×800",
+    "capitalisation": {
+      "all lowercase": [
+        "open-health"
+      ]
+    },
+    "fontSizes": {
+      "14px": 4,
+      "17px": 1,
+      "12px": 1,
+      "24px": 1
+    },
+    "fontWeights": {
+      "400": 3,
+      "700": 4
+    },
+    "textColours": {
+      "rgb(241, 242, 244)": 3,
+      "rgb(154, 161, 171)": 3,
+      "rgb(18, 20, 24)": 1
+    },
+    "bgColours": {
+      "rgb(35, 39, 46)": 2,
+      "rgb(255, 92, 112)": 1
+    },
+    "smallTargets": [
+      "a \"oh\nopen-health\nYour health log\" 154×41"
+    ],
+    "unlabelled": [],
+    "noAlt": [],
+    "iconButtons": [],
+    "pageOverflow": null,
+    "offscreen": [],
+    "clipped": [],
+    "nearMiss": [],
+    "lowContrast": [],
+    "raw": [],
+    "headings": [
+      "H1 Sign out?"
+    ],
+    "rowMismatch": [],
+    "captionWidth": [],
+    "families": {
+      "Inter span": 3,
+      "Inter h1": 1,
+      "Inter p": 1,
+      "Inter button": 1,
+      "Inter a": 1
+    }
+  }
+}

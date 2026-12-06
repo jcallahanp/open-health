@@ -1,0 +1,3113 @@
+{
+ "D-dash-phone": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 60,
+   "14px": 31,
+   "18px": 14,
+   "12px": 163,
+   "24px": 1,
+   "26px": 4,
+   "20px": 9
+  },
+  "docW": 390,
+  "vw": 390,
+  "listRows": [
+   {
+    "list": "list",
+    "name": "Egg white omelette with spinach and feta",
+    "nameW": 219,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "396",
+    "valW": 25,
+    "liOverflow": false
+   },
+   {
+    "list": "list",
+    "name": "Chicken caesar salad",
+    "nameW": 217,
+    "longestWordW": 50,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "557",
+    "valW": 25,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 175,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "1 × 1 @ 330 lb · RPE 8",
+    "valW": 139,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 163,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 5 @ 265 lb · RPE 7.5",
+    "valW": 151,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Romanian Deadlift",
+    "nameW": 150,
+    "longestWordW": 62,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 8-10 @ 240 lb · RPE 7",
+    "valW": 164,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Leg Press",
+    "nameW": 141,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 10-12 @ 390 lb · RPE 8",
+    "valW": 173,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Standing Calf Raise",
+    "nameW": 189,
+    "longestWordW": 56,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 12-15 @ 180 lb",
+    "valW": 125,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 263,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Creatine",
+    "nameW": 210,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "5 g",
+    "valW": 20,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Magnesium glycinate",
+    "nameW": 182,
+    "longestWordW": 73,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "200 mg",
+    "valW": 48,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Vitamin D3",
+    "nameW": 172,
+    "longestWordW": 48,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2,000 IU",
+    "valW": 54,
+    "liOverflow": false
+   }
+  ]
+ },
+ "D-range_30-phone": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 46,
+   "14px": 31,
+   "18px": 14,
+   "12px": 163,
+   "24px": 1,
+   "20px": 13,
+   "26px": 2
+  },
+  "docW": 390,
+  "vw": 390,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 175,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "1 × 1 @ 330 lb · RPE 8",
+    "valW": 139,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 163,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 5 @ 265 lb · RPE 7.5",
+    "valW": 151,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Romanian Deadlift",
+    "nameW": 150,
+    "longestWordW": 62,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 8-10 @ 240 lb · RPE 7",
+    "valW": 164,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Leg Press",
+    "nameW": 141,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 10-12 @ 390 lb · RPE 8",
+    "valW": 173,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Standing Calf Raise",
+    "nameW": 189,
+    "longestWordW": 56,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 12-15 @ 180 lb",
+    "valW": 125,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 263,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Creatine",
+    "nameW": 210,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "5 g",
+    "valW": 20,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Magnesium glycinate",
+    "nameW": 182,
+    "longestWordW": 73,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "200 mg",
+    "valW": 48,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Vitamin D3",
+    "nameW": 172,
+    "longestWordW": 48,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2,000 IU",
+    "valW": 54,
+    "liOverflow": false
+   }
+  ]
+ },
+ "D-range_90-phone": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 46,
+   "14px": 31,
+   "18px": 14,
+   "12px": 163,
+   "24px": 1,
+   "20px": 13,
+   "26px": 2
+  },
+  "docW": 390,
+  "vw": 390,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 175,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "1 × 1 @ 330 lb · RPE 8",
+    "valW": 139,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 163,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 5 @ 265 lb · RPE 7.5",
+    "valW": 151,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Romanian Deadlift",
+    "nameW": 150,
+    "longestWordW": 62,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 8-10 @ 240 lb · RPE 7",
+    "valW": 164,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Leg Press",
+    "nameW": 141,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 10-12 @ 390 lb · RPE 8",
+    "valW": 173,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Standing Calf Raise",
+    "nameW": 189,
+    "longestWordW": 56,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 12-15 @ 180 lb",
+    "valW": 125,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 263,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Creatine",
+    "nameW": 210,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "5 g",
+    "valW": 20,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Magnesium glycinate",
+    "nameW": 182,
+    "longestWordW": 73,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "200 mg",
+    "valW": 48,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Vitamin D3",
+    "nameW": 172,
+    "longestWordW": 48,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2,000 IU",
+    "valW": 54,
+    "liOverflow": false
+   }
+  ]
+ },
+ "D-console-phone": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 21,
+  "fontSizes": {
+   "13px": 36,
+   "14px": 4,
+   "18px": 1,
+   "12px": 48,
+   "24px": 1
+  },
+  "docW": 390,
+  "vw": 390,
+  "toolRows": [
+   {
+    "name": "get_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_meal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_meals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_nutrition_summary",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_goal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_goals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_body_reading",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_body_readings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_daily_metrics",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "create_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_routines",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_workout",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_workouts",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_exercise_history",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_medication",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_log",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   }
+  ],
+  "listRows": []
+ },
+ "D-settings-phone": {
+  "smallTargets": [
+   "input \"\" 13×13",
+   "input \"\" 13×13"
+  ],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 47,
+   "14px": 14,
+   "18px": 1,
+   "12px": 19,
+   "24px": 1
+  },
+  "docW": 390,
+  "vw": 390,
+  "listRows": []
+ },
+ "D-dash-desktop": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 60,
+   "14px": 31,
+   "18px": 14,
+   "12px": 163,
+   "28px": 1,
+   "26px": 4,
+   "20px": 9
+  },
+  "docW": 1280,
+  "vw": 1280,
+  "listRows": [
+   {
+    "list": "list",
+    "name": "Egg white omelette with spinach and feta",
+    "nameW": 167,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "396",
+    "valW": 25,
+    "liOverflow": false
+   },
+   {
+    "list": "list",
+    "name": "Chicken caesar salad",
+    "nameW": 165,
+    "longestWordW": 50,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "557",
+    "valW": 25,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 123,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "1 × 1 @ 330 lb · RPE 8",
+    "valW": 139,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 111,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 5 @ 265 lb · RPE 7.5",
+    "valW": 151,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Romanian Deadlift",
+    "nameW": 110,
+    "longestWordW": 62,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "3 × 8-10 @ 240 lb · RPE 7",
+    "valW": 152,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Leg Press",
+    "nameW": 110,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 10-12 @ 390 lb · RPE 8",
+    "valW": 152,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Standing Calf Raise",
+    "nameW": 137,
+    "longestWordW": 56,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 12-15 @ 180 lb",
+    "valW": 125,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 211,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Creatine",
+    "nameW": 140,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "5 g",
+    "valW": 20,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Magnesium glycinate",
+    "nameW": 112,
+    "longestWordW": 73,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "200 mg",
+    "valW": 48,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Vitamin D3",
+    "nameW": 102,
+    "longestWordW": 48,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2,000 IU",
+    "valW": 54,
+    "liOverflow": false
+   }
+  ]
+ },
+ "D-range_30-desktop": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 46,
+   "14px": 31,
+   "18px": 14,
+   "12px": 163,
+   "28px": 1,
+   "20px": 13,
+   "26px": 2
+  },
+  "docW": 1280,
+  "vw": 1280,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 123,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "1 × 1 @ 330 lb · RPE 8",
+    "valW": 139,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 111,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 5 @ 265 lb · RPE 7.5",
+    "valW": 151,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Romanian Deadlift",
+    "nameW": 110,
+    "longestWordW": 62,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "3 × 8-10 @ 240 lb · RPE 7",
+    "valW": 152,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Leg Press",
+    "nameW": 110,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 10-12 @ 390 lb · RPE 8",
+    "valW": 152,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Standing Calf Raise",
+    "nameW": 137,
+    "longestWordW": 56,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 12-15 @ 180 lb",
+    "valW": 125,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 211,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Creatine",
+    "nameW": 140,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "5 g",
+    "valW": 20,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Magnesium glycinate",
+    "nameW": 112,
+    "longestWordW": 73,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "200 mg",
+    "valW": 48,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Vitamin D3",
+    "nameW": 102,
+    "longestWordW": 48,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2,000 IU",
+    "valW": 54,
+    "liOverflow": false
+   }
+  ]
+ },
+ "D-range_90-desktop": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 46,
+   "14px": 31,
+   "18px": 14,
+   "12px": 163,
+   "28px": 1,
+   "20px": 13,
+   "26px": 2
+  },
+  "docW": 1280,
+  "vw": 1280,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 123,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "1 × 1 @ 330 lb · RPE 8",
+    "valW": 139,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 111,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 5 @ 265 lb · RPE 7.5",
+    "valW": 151,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Romanian Deadlift",
+    "nameW": 110,
+    "longestWordW": 62,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "3 × 8-10 @ 240 lb · RPE 7",
+    "valW": 152,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Leg Press",
+    "nameW": 110,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 10-12 @ 390 lb · RPE 8",
+    "valW": 152,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Standing Calf Raise",
+    "nameW": 137,
+    "longestWordW": 56,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 12-15 @ 180 lb",
+    "valW": 125,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 211,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Creatine",
+    "nameW": 140,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "5 g",
+    "valW": 20,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Magnesium glycinate",
+    "nameW": 112,
+    "longestWordW": 73,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "200 mg",
+    "valW": 48,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Vitamin D3",
+    "nameW": 102,
+    "longestWordW": 48,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2,000 IU",
+    "valW": 54,
+    "liOverflow": false
+   }
+  ]
+ },
+ "D-console-desktop": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 22,
+  "fontSizes": {
+   "13px": 42,
+   "14px": 4,
+   "18px": 1,
+   "12px": 45,
+   "28px": 1
+  },
+  "docW": 1280,
+  "vw": 1280,
+  "toolRows": [
+   {
+    "name": "get_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_meal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_meals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_nutrition_summary",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_goal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_goals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_body_reading",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_body_readings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_daily_metrics",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "create_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_routines",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_workout",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_workouts",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_exercise_history",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_medication",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_log",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   }
+  ],
+  "listRows": []
+ },
+ "D-settings-desktop": {
+  "smallTargets": [
+   "input \"\" 13×13",
+   "input \"\" 13×13"
+  ],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 47,
+   "14px": 14,
+   "18px": 1,
+   "12px": 19,
+   "28px": 1
+  },
+  "docW": 1280,
+  "vw": 1280,
+  "listRows": []
+ },
+ "D-dash-w320": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 60,
+   "14px": 31,
+   "18px": 14,
+   "12px": 163,
+   "24px": 1,
+   "26px": 4,
+   "20px": 9
+  },
+  "docW": 320,
+  "vw": 320,
+  "listRows": [
+   {
+    "list": "list",
+    "name": "Egg white omelette with spinach and feta",
+    "nameW": 149,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "396",
+    "valW": 25,
+    "liOverflow": false
+   },
+   {
+    "list": "list",
+    "name": "Chicken caesar salad",
+    "nameW": 147,
+    "longestWordW": 50,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "557",
+    "valW": 25,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 105,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "1 × 1 @ 330 lb · RPE 8",
+    "valW": 139,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 102,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 5 @ 265 lb · RPE 7.5",
+    "valW": 142,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Romanian Deadlift",
+    "nameW": 102,
+    "longestWordW": 62,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "3 × 8-10 @ 240 lb · RPE 7",
+    "valW": 142,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Leg Press",
+    "nameW": 102,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 10-12 @ 390 lb · RPE 8",
+    "valW": 142,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Standing Calf Raise",
+    "nameW": 120,
+    "longestWordW": 56,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "3 × 12-15 @ 180 lb",
+    "valW": 124,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 193,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Creatine",
+    "nameW": 140,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "5 g",
+    "valW": 20,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Magnesium glycinate",
+    "nameW": 112,
+    "longestWordW": 73,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "200 mg",
+    "valW": 48,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Vitamin D3",
+    "nameW": 102,
+    "longestWordW": 48,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2,000 IU",
+    "valW": 54,
+    "liOverflow": false
+   }
+  ]
+ },
+ "D-range_30-w320": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 46,
+   "14px": 31,
+   "18px": 14,
+   "12px": 163,
+   "24px": 1,
+   "20px": 13,
+   "26px": 2
+  },
+  "docW": 320,
+  "vw": 320,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 105,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "1 × 1 @ 330 lb · RPE 8",
+    "valW": 139,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 102,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 5 @ 265 lb · RPE 7.5",
+    "valW": 142,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Romanian Deadlift",
+    "nameW": 102,
+    "longestWordW": 62,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "3 × 8-10 @ 240 lb · RPE 7",
+    "valW": 142,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Leg Press",
+    "nameW": 102,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 10-12 @ 390 lb · RPE 8",
+    "valW": 142,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Standing Calf Raise",
+    "nameW": 120,
+    "longestWordW": 56,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "3 × 12-15 @ 180 lb",
+    "valW": 124,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 193,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Creatine",
+    "nameW": 140,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "5 g",
+    "valW": 20,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Magnesium glycinate",
+    "nameW": 112,
+    "longestWordW": 73,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "200 mg",
+    "valW": 48,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Vitamin D3",
+    "nameW": 102,
+    "longestWordW": 48,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2,000 IU",
+    "valW": 54,
+    "liOverflow": false
+   }
+  ]
+ },
+ "D-range_90-w320": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 46,
+   "14px": 31,
+   "18px": 14,
+   "12px": 163,
+   "24px": 1,
+   "20px": 13,
+   "26px": 2
+  },
+  "docW": 320,
+  "vw": 320,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 105,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "1 × 1 @ 330 lb · RPE 8",
+    "valW": 139,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Squat",
+    "nameW": 102,
+    "longestWordW": 37,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 5 @ 265 lb · RPE 7.5",
+    "valW": 142,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Romanian Deadlift",
+    "nameW": 102,
+    "longestWordW": 62,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "3 × 8-10 @ 240 lb · RPE 7",
+    "valW": 142,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Leg Press",
+    "nameW": 102,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 10-12 @ 390 lb · RPE 8",
+    "valW": 142,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Standing Calf Raise",
+    "nameW": 120,
+    "longestWordW": 56,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "3 × 12-15 @ 180 lb",
+    "valW": 124,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 193,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Creatine",
+    "nameW": 140,
+    "longestWordW": 53,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "5 g",
+    "valW": 20,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Magnesium glycinate",
+    "nameW": 112,
+    "longestWordW": 73,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "200 mg",
+    "valW": 48,
+    "liOverflow": false
+   },
+   {
+    "list": "list meds",
+    "name": "Vitamin D3",
+    "nameW": 102,
+    "longestWordW": 48,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2,000 IU",
+    "valW": 54,
+    "liOverflow": false
+   }
+  ]
+ },
+ "D-console-w320": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 23,
+  "fontSizes": {
+   "13px": 36,
+   "14px": 4,
+   "18px": 1,
+   "12px": 48,
+   "24px": 1
+  },
+  "docW": 320,
+  "vw": 320,
+  "toolRows": [
+   {
+    "name": "get_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_meal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_meals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_nutrition_summary",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_goal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_goals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_body_reading",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_body_readings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_daily_metrics",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "create_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_routines",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_workout",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_workouts",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_exercise_history",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_medication",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_log",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   }
+  ],
+  "listRows": []
+ },
+ "D-settings-w320": {
+  "smallTargets": [
+   "input \"\" 13×13",
+   "input \"\" 13×13"
+  ],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "13px": 47,
+   "14px": 14,
+   "18px": 1,
+   "12px": 19,
+   "24px": 1
+  },
+  "docW": 320,
+  "vw": 320,
+  "listRows": []
+ },
+ "XP-dash-phone": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "14px": 12,
+   "18px": 2,
+   "12px": 32,
+   "13px": 36,
+   "24px": 1,
+   "26px": 1,
+   "20px": 3
+  },
+  "docW": 390,
+  "vw": 390,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Conventional Deadlift",
+    "nameW": 163,
+    "longestWordW": 83,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "5 × 5 @ 405 lb · RPE 8.5",
+    "valW": 151,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Single-Arm Landmine Rotational Press",
+    "nameW": 191,
+    "longestWordW": 71,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "4 × 8-12 @ 95 lb · RPE 8",
+    "valW": 123,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Back Squat to competition depth",
+    "nameW": 187,
+    "longestWordW": 75,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "5 × 3 @ 455 lb · RPE 9",
+    "valW": 127,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 263,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   }
+  ]
+ },
+ "XP-dash-desktop": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "14px": 12,
+   "18px": 2,
+   "12px": 32,
+   "13px": 36,
+   "28px": 1,
+   "26px": 1,
+   "20px": 3
+  },
+  "docW": 1280,
+  "vw": 1280,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Conventional Deadlift",
+    "nameW": 124,
+    "longestWordW": 83,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "5 × 5 @ 405 lb · RPE 8.5",
+    "valW": 138,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Single-Arm Landmine Rotational Press",
+    "nameW": 159,
+    "longestWordW": 71,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "4 × 8-12 @ 95 lb · RPE 8",
+    "valW": 103,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Back Squat to competition depth",
+    "nameW": 156,
+    "longestWordW": 75,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "5 × 3 @ 455 lb · RPE 9",
+    "valW": 106,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 211,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   }
+  ]
+ },
+ "XP-dash-w320": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "14px": 12,
+   "18px": 2,
+   "12px": 32,
+   "13px": 36,
+   "24px": 1,
+   "26px": 1,
+   "20px": 3
+  },
+  "docW": 320,
+  "vw": 320,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Conventional Deadlift",
+    "nameW": 115,
+    "longestWordW": 83,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "5 × 5 @ 405 lb · RPE 8.5",
+    "valW": 129,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Single-Arm Landmine Rotational Press",
+    "nameW": 148,
+    "longestWordW": 71,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "4 × 8-12 @ 95 lb · RPE 8",
+    "valW": 96,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Back Squat to competition depth",
+    "nameW": 145,
+    "longestWordW": 75,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "5 × 3 @ 455 lb · RPE 9",
+    "valW": 99,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 193,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "3 × 60 s",
+    "valW": 51,
+    "liOverflow": false
+   }
+  ]
+ },
+ "XS-dash-phone": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "14px": 13,
+   "18px": 2,
+   "12px": 35,
+   "13px": 35,
+   "24px": 1,
+   "26px": 1,
+   "20px": 3
+  },
+  "docW": 390,
+  "vw": 390,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Conventional Deadlift",
+    "nameW": 130,
+    "longestWordW": 83,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "5 sets · top 405 lb × 5 @ RPE 9",
+    "valW": 184,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Single-Arm Landmine Rotational Press",
+    "nameW": 175,
+    "longestWordW": 71,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "4 sets · top 95 lb × 10 @ RPE 9",
+    "valW": 139,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Back Squat to competition depth",
+    "nameW": 159,
+    "longestWordW": 75,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "12 sets · top 900 lb × 1 @ RPE 9",
+    "valW": 155,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 215,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2 sets · top 60 s",
+    "valW": 99,
+    "liOverflow": false
+   }
+  ]
+ },
+ "XS-console-phone": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 21,
+  "fontSizes": {
+   "14px": 4,
+   "18px": 1,
+   "12px": 48,
+   "13px": 34,
+   "24px": 1
+  },
+  "docW": 390,
+  "vw": 390,
+  "toolRows": [
+   {
+    "name": "get_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_meal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_meals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_nutrition_summary",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_goal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_goals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_body_reading",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_body_readings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_daily_metrics",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "create_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_routines",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_workout",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_workouts",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_exercise_history",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_medication",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_log",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   }
+  ],
+  "listRows": []
+ },
+ "XS-dash-desktop": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "14px": 13,
+   "18px": 2,
+   "12px": 35,
+   "13px": 35,
+   "28px": 1,
+   "26px": 1,
+   "20px": 3
+  },
+  "docW": 1280,
+  "vw": 1280,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Conventional Deadlift",
+    "nameW": 110,
+    "longestWordW": 83,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "5 sets · top 405 lb × 5 @ RPE 9",
+    "valW": 152,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Single-Arm Landmine Rotational Press",
+    "nameW": 146,
+    "longestWordW": 71,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "4 sets · top 95 lb × 10 @ RPE 9",
+    "valW": 116,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Back Squat to competition depth",
+    "nameW": 133,
+    "longestWordW": 75,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "12 sets · top 900 lb × 1 @ RPE 9",
+    "valW": 129,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 163,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2 sets · top 60 s",
+    "valW": 99,
+    "liOverflow": false
+   }
+  ]
+ },
+ "XS-console-desktop": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 22,
+  "fontSizes": {
+   "14px": 4,
+   "18px": 1,
+   "12px": 45,
+   "13px": 40,
+   "28px": 1
+  },
+  "docW": 1280,
+  "vw": 1280,
+  "toolRows": [
+   {
+    "name": "get_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_meal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_meals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_nutrition_summary",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_goal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_goals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_body_reading",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_body_readings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_daily_metrics",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "create_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_routines",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_workout",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_workouts",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_exercise_history",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_medication",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_log",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   }
+  ],
+  "listRows": []
+ },
+ "XS-dash-w320": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 0,
+  "fontSizes": {
+   "14px": 13,
+   "18px": 2,
+   "12px": 35,
+   "13px": 35,
+   "24px": 1,
+   "26px": 1,
+   "20px": 3
+  },
+  "docW": 320,
+  "vw": 320,
+  "listRows": [
+   {
+    "list": "list ex",
+    "name": "Conventional Deadlift",
+    "nameW": 102,
+    "longestWordW": 83,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "5 sets · top 405 lb × 5 @ RPE 9",
+    "valW": 142,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Single-Arm Landmine Rotational Press",
+    "nameW": 136,
+    "longestWordW": 71,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "4 sets · top 95 lb × 10 @ RPE 9",
+    "valW": 108,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Back Squat to competition depth",
+    "nameW": 123,
+    "longestWordW": 75,
+    "midWordBreak": false,
+    "nameLines": 2,
+    "val": "12 sets · top 900 lb × 1 @ RPE 9",
+    "valW": 121,
+    "liOverflow": false
+   },
+   {
+    "list": "list ex",
+    "name": "Plank",
+    "nameW": 145,
+    "longestWordW": 35,
+    "midWordBreak": false,
+    "nameLines": 1,
+    "val": "2 sets · top 60 s",
+    "valW": 99,
+    "liOverflow": false
+   }
+  ]
+ },
+ "XS-console-w320": {
+  "smallTargets": [],
+  "lowContrast": 0,
+  "pageOverflow": null,
+  "clippedEllipsis": 23,
+  "fontSizes": {
+   "14px": 4,
+   "18px": 1,
+   "12px": 48,
+   "13px": 34,
+   "24px": 1
+  },
+  "docW": 320,
+  "vw": 320,
+  "toolRows": [
+   {
+    "name": "get_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_settings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_meal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_meals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_nutrition_summary",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "set_goal",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_goals",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_body_reading",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_body_readings",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_daily_metrics",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "create_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_routines",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_routine",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_workout",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_workouts",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_exercise_history",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_med_protocol",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_medication",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_med_log",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "log_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "get_bloodwork",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "update_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   },
+   {
+    "name": "delete_entry",
+    "rowH": 53,
+    "rowScrollH": 53,
+    "rowClientH": 53,
+    "descH": 16.8,
+    "descFont": 12,
+    "descLineH": "16.8px",
+    "descClippedByRow": false
+   }
+  ],
+  "listRows": []
+ }
+}

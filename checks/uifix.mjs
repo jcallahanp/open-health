@@ -1,4 +1,5 @@
-// UI audit 2026-12-05 fixes: lift change compares like with like (the Blocker), set counts, the empty-account first step.
+// UI audit 2026-12-05 fixes: lift change compares like with like (the Blocker), set counts, the empty-account first step,
+// and the recheck Majors (tool rows, list rows; CSS rules).
 // Usage: node checks/uifix.mjs <base url>   (a local wrangler dev with LOCAL_NO_AUTH=1 on a fresh database, time zone UTC).
 // Prints one PASS/FAIL line per check; exit 1 on any FAIL.
 import { check, client, failedAny, want } from "./lib.mjs";
@@ -48,6 +49,17 @@ await check("uifix_set_count", async () => {
 	want(!/2 sets/.test(tx) && !/kg x \d/.test(tx), "no '2 sets', no letter x as times sign");
 	want(/Lifts Bench Press · 1 set done|1 set done/.test(text(h)), "Today list: 1 set done");
 	return "1 set counted, × used";
+});
+
+await check("uifix_rows_fit", async () => {
+	// Recheck 2026-12-05 N1/N2 (CSS rules; CI has no browser): tool rows keep their height inside the scrolling list,
+	// list-row values shrink and wrap so names never split narrower than ~9em, the brand link is a full tap target.
+	const con = await page("console"), dash = await page();
+	want(/\.ti\{flex:none;/.test(con), ".ti{flex:none} so the .tl flex column cannot squeeze rows to --tap (descriptions clipped)");
+	want(/\.list \.lv,\.list \.lp\{[^}]*flex:0 1 auto[;}]/.test(dash), "list values .lv/.lp shrink and wrap between words (not flex:none)");
+	want(/\.list \.ln\{[^}]*min-width:min\(9em,40%\)/.test(dash) && !/\.list \.ln\{[^}]*hyphens:auto/.test(dash), "list names keep a 9em floor, no hyphenation");
+	want(/\.brand\{[^}]*min-height:var\(--tap\)/.test(dash), "brand link at least --tap tall");
+	return "tool rows flex:none; list values shrink; names 9em floor; brand 44 px";
 });
 
 process.exit(failedAny());

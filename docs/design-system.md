@@ -50,7 +50,7 @@ Enforced: `bash checks/run.sh values` runs `checks/values.mjs` (vendored from th
 | Chart | `<figure class="chart k-…">`: caption + key on top, the SVG, top and bottom scale values on the right, first and last date below | bars from a zero baseline; a day with nothing logged is a gap, a logged 0 a mark on the baseline; colours only via `k-` classes |
 | Status | `.pill` `ok` / `warn` / `bad` / `info` / `off` / `crisis` (filled) | text says the status; colour adds to it |
 | Nothing to show | `.empty` | one boxed style, full sentences with a full stop |
-| List row | `.list li` with `.lt` time, `.ln` name (`.clamp` 2 lines + title for long names), `.lv` / `.lp` values | |
+| List row | `.list li` with `.lt` time, `.ln` name (`.clamp` 2 lines + title for long names), `.lv` / `.lp` values | the value shrinks and wraps between its parts (no-break spaces inside "405 lb × 5"), the name keeps a `min(9em, 40%)` floor so it never splits mid-word; short values beside a pill (meds) stay on one line |
 | Form field | `input`, `select`, `textarea` (min `--tap`), `.f` label wrapper, `.fe` field or form error in `--err` | |
 | Notice | `.callout` `info` / `warn` / `ok` / `bad` | time zone prompt, new token, rotate confirm, write warning, errors |
 | Value to copy | `.val` + `.cp` (`copyVal()`, `COPY_JS`) | URLs, tokens, headers |

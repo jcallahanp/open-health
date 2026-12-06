@@ -100,7 +100,7 @@ ${TOPBAR_CSS}
 .exb:hover{background:var(--line)}.exb:disabled{opacity:.5;cursor:default}
 .cols{display:grid;grid-template-columns:330px minmax(0,1fr);gap:var(--s4);align-items:start}.stack{display:flex;flex-direction:column;gap:var(--s4);min-width:0}
 .tl{display:flex;flex-direction:column;gap:2px;max-height:68vh;overflow:auto;margin:0 calc(-1 * var(--s2));padding:0 var(--s2)}
-.ti{border:0;background:transparent;color:var(--text);text-align:left;font:inherit;padding:var(--s2);min-height:var(--tap);border-radius:var(--r-sm);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ti{flex:none;border:0;background:transparent;color:var(--text);text-align:left;font:inherit;padding:var(--s2);min-height:var(--tap);border-radius:var(--r-sm);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
 .ti:hover{background:var(--surface-2)}.ti[aria-pressed=true]{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--primary)}
 .ti b{font-family:var(--mono);font-size:var(--t-sm);font-weight:600;display:flex;gap:var(--s2);align-items:center}
 .ti span{color:var(--muted);font-size:var(--t-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -73,8 +73,8 @@ details[open]>summary::before{transform:rotate(45deg)}summary:hover::before{bord
 .pill.info{color:var(--info-text);background:var(--info-bg)}.pill.off{color:var(--muted);background:var(--off)}.pill.crisis{color:var(--on-primary);background:var(--bad)}
 .empty{font-size:var(--t-sm);color:var(--muted);background:var(--surface-2);border-radius:var(--r);padding:var(--s3) var(--s4)}
 .list li{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) 0;border-top:1px solid var(--line);font-size:var(--t-sm)}
-.list .lt{color:var(--muted);flex:none;min-width:58px;white-space:nowrap}.list .ln{flex:1;min-width:0;overflow-wrap:break-word;hyphens:auto}
-.list .lv,.list .lp{color:var(--muted);flex:none;text-align:right}
+.list .lt{color:var(--muted);flex:none;min-width:58px;white-space:nowrap}.list .ln{flex:1 1 auto;min-width:min(9em,40%);overflow-wrap:break-word}
+.list .lv,.list .lp{color:var(--muted);flex:0 1 auto;text-align:right}
 .clamp{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .f{display:flex;flex-direction:column;gap:var(--s1);border:0;padding:0;margin:0;min-width:0}.f>label,.f>.lbl,.f>legend{font-size:var(--t-md);font-weight:600;padding:0}
 input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:var(--tap);width:100%;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--surface-2);color:inherit;padding:0 var(--s3);font:inherit}
@@ -122,7 +122,7 @@ export function topbar(current: Page | null, o: { demo: boolean; signOut: boolea
 // Included in every page's <style> (after TOKENS_CSS and BASE_CSS).
 export const TOPBAR_CSS = `.demo{background:var(--demo-bg);color:var(--demo-text);text-align:center;padding:var(--s2) var(--s4);font-size:var(--t-sm)}
 .tb{max-width:var(--max);margin:0 auto;padding:var(--s4) var(--gutter) 0;display:flex;align-items:center;gap:var(--s3) var(--s5);flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:var(--s3);color:var(--text);text-decoration:none}
+.brand{display:flex;align-items:center;gap:var(--s3);min-height:var(--tap);color:var(--text);text-decoration:none}
 .logo{width:40px;height:40px;border-radius:50%;border:3px solid var(--primary);display:grid;place-items:center;font-weight:700;background:var(--surface);flex:none}
 .bn{display:block;font-size:var(--t-lg);font-weight:700}.bs{display:block;font-size:var(--t-xs);color:var(--muted)}
 .pages,.seg{display:inline-flex;background:var(--side);border-radius:var(--r);padding:var(--s1);gap:2px}.pages{margin-left:auto}
@@ -139,7 +139,7 @@ ${BASE_CSS}
 .c h1{font-size:var(--t-fig-sm);font-weight:700;letter-spacing:-.01em}
 .m{color:var(--muted);font-size:var(--t-md)}
 .acts{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}.acts .btn{flex:1 1 auto}
-.brand{display:flex;align-items:center;gap:var(--s3);color:var(--text);text-decoration:none}
+.brand{display:flex;align-items:center;gap:var(--s3);min-height:var(--tap);color:var(--text);text-decoration:none}
 .logo{width:40px;height:40px;border-radius:50%;border:3px solid var(--primary);display:grid;place-items:center;font-weight:700;background:var(--surface)}
 .bn{display:block;font-size:var(--t-lg);font-weight:700}.bs{display:block;font-size:var(--t-xs);color:var(--muted)}`;
 

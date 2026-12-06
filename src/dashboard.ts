@@ -114,6 +114,8 @@ const pill = (text: string, kind: "ok" | "warn" | "bad" | "info" | "off" | "cris
 // Key figure: large (the card's lead figure) by default; rows of 3-4 (.r3/.r4) use the small size (CSS).
 const stat = (k: string, v: string, unit = "", sub = "") =>
 	`<div class="st"><div class="k">${e(k)}</div><div class="v num"><span class="n">${v}</span>${unit ? `<small>${e(unit)}</small>` : ""}</div>${sub ? `<div class="s num">${sub}</div>` : ""}</div>`;
+// A list value wraps only between its parts ("5 sets · top 405 lb × 5 @ RPE 8.5"): no break inside "405 lb × 5" or "@ RPE 8.5".
+const keep = (t: string) => e(t).replace(/(\d) (?=[a-zA-Z%]+\b)|(×|@|RPE) (?=\d|RPE)|(\S) (?=×)/g, (m, a, b, c) => `${a ?? b ?? c}\u00a0`);
 const empty = (t: string) => `<div class="empty">${e(t)}</div>`;
 const cap1 = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const card = (id: string, cls: string, title: string, note: string, body: string) =>
@@ -475,7 +477,7 @@ function lifts(c: Ctx) {
 		for (const s of todaySets) groups.set(lc(s.exercise), [...(groups.get(lc(s.exercise)) ?? []), s]);
 		const rows = [...groups.values()].map((g) => {
 			const top = g.reduce((b, s) => ((s.weight_kg ?? 0) > (b.weight_kg ?? 0) ? s : b), g[0]);
-			return `<li><span class="ln">${e(g[0].exercise)}</span><span class="lp num">${g.length} ${g.length === 1 ? "set" : "sets"} · top ${e(setText(top, u))}</span></li>`;
+			return `<li><span class="ln">${e(g[0].exercise)}</span><span class="lp num">${keep(`${g.length} ${g.length === 1 ? "set" : "sets"} · top ${setText(top, u)}`)}</span></li>`;
 		}).join("");
 		session = `<div class="sess"><div class="sn" title="${e(name)}">${e(name)}</div><div class="k">Today · logged</div></div><ul class="list ex">${rows}</ul>`;
 	} else {
@@ -487,7 +489,7 @@ function lifts(c: Ctx) {
 			return `${i.sets ?? 1} × ${reps}${load}${i.target_rpe ? ` · RPE ${numx(i.target_rpe, 1)}` : ""}`;
 		};
 		session = r
-			? `<div class="sess"><div class="sn" title="${e(r.name)}">${e(r.name)}</div><div class="k">${trainingDay(c) ? "Next session · today" : "Next session"}</div></div><ul class="list ex">${items.map((i) => `<li><span class="ln">${e(i.exercise)}</span><span class="lp num">${e(plan(i))}</span></li>`).join("")}</ul>`
+			? `<div class="sess"><div class="sn" title="${e(r.name)}">${e(r.name)}</div><div class="k">${trainingDay(c) ? "Next session · today" : "Next session"}</div></div><ul class="list ex">${items.map((i) => `<li><span class="ln">${e(i.exercise)}</span><span class="lp num">${keep(plan(i))}</span></li>`).join("")}</ul>`
 			: empty("No routines yet. Ask your AI to create one, for example \"make me a 3-day full-body routine\".");
 	}
 
@@ -660,7 +662,7 @@ ${TOPBAR_CSS}
 .r3 .v,.r4 .v{font-size:var(--t-fig-sm)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5)}.col{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
 .macs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s4)}.mk{display:flex;justify-content:space-between;gap:var(--s2);font-size:var(--t-sm);margin-bottom:var(--s1);flex-wrap:wrap}
-.list.ex .ln,.list.meds .ln{font-weight:600}
+.list.ex .ln,.list.meds .ln{font-weight:600}.list.meds .lp{flex:none}
 .sess{display:flex;flex-direction:column;gap:2px;min-width:0}.sn{font-size:var(--t-lg);font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word}
 .stg{display:flex;height:10px;border-radius:var(--r-pill);overflow:hidden;gap:2px}.stg>span{background:var(--c)}
 .stl,.legend{display:flex;gap:var(--s1) var(--s3);flex-wrap:wrap;font-size:var(--t-xs);color:var(--muted)}
